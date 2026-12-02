@@ -135,6 +135,9 @@ public class JournalEditorFragment extends Fragment {
     }
 
     private void saveEntry() {
+        if (entryId > 0 && existingEntry == null) {
+            return;
+        }
         binding.tilJournalTitle.setError(null);
         String title = ValidationUtils.safeTrim(
                 binding.etJournalTitle.getText() == null ? "" : binding.etJournalTitle.getText().toString()
@@ -188,7 +191,7 @@ public class JournalEditorFragment extends Fragment {
                 .setNegativeButton(R.string.action_cancel, null)
                 .setPositiveButton(R.string.action_delete, (dialog, which) -> {
                     viewModel.delete(entry);
-                    if (isAdded()) {
+                    if (isAdded() && getView() != null) {
                         Navigation.findNavController(requireView()).popBackStack();
                     }
                 })

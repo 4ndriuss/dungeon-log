@@ -85,10 +85,10 @@ public class DashboardFragment extends Fragment {
         binding.btnEmptyLoadSample.setOnClickListener(v -> {
             binding.btnEmptyLoadSample.setEnabled(false);
             SampleDataSeeder.seedSampleCharacter(requireContext(), id -> {
-                if (binding != null) {
+                if (isAdded() && binding != null) {
                     binding.btnEmptyLoadSample.setEnabled(true);
                     viewModel.refreshActiveCharacterSelection();
-                    Snackbar.make(binding.getRoot(), "Sample cleric Lyra Dawnbringer added", Snackbar.LENGTH_SHORT).show();
+                    Snackbar.make(binding.getRoot(), R.string.sample_cleric_added, Snackbar.LENGTH_SHORT).show();
                 }
             });
         });
@@ -122,19 +122,18 @@ public class DashboardFragment extends Fragment {
         binding.cardActiveHero.setVisibility(View.VISIBLE);
 
         binding.tvHeroName.setText(hero.name);
-        String subtitle = buildSubtitle(hero);
-        binding.tvHeroSubtitle.setText(subtitle);
+        binding.tvHeroSubtitle.setText(buildSubtitle(hero));
         binding.tvHeroAc.setText(String.valueOf(hero.armorClass));
 
         int maxHp = Math.max(1, hero.maxHp);
         int currentHp = Math.max(0, hero.currentHp);
-        binding.tvHeroHp.setText(currentHp + " / " + maxHp);
+        binding.tvHeroHp.setText(getString(R.string.format_fraction_spaced, currentHp, maxHp));
         binding.progressHeroHp.setMax(maxHp);
         binding.progressHeroHp.setProgress(Math.min(currentHp, maxHp));
 
         if (hero.tempHp > 0) {
             binding.tvHeroTempHp.setVisibility(View.VISIBLE);
-            binding.tvHeroTempHp.setText("+" + hero.tempHp + " Temp");
+            binding.tvHeroTempHp.setText(getString(R.string.dashboard_temp_hp, hero.tempHp));
         } else {
             binding.tvHeroTempHp.setVisibility(View.GONE);
         }
@@ -142,8 +141,7 @@ public class DashboardFragment extends Fragment {
 
     @NonNull
     private String buildSubtitle(@NonNull CharacterEntity hero) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("Lv ").append(hero.level);
+        StringBuilder sb = new StringBuilder(getString(R.string.format_level_short, hero.level));
         if (!hero.species.isEmpty()) {
             sb.append(" · ").append(hero.species);
         }

@@ -8,6 +8,29 @@
     <string name="inventory_filter_all">All</string>
     <string name="inventory_filter_equipped">Equipped</string>
     <string name="inventory_delete_title">Delete Item?</string>
-    <string name="inventory_delete_message">Remove this item from the character\'s pack?</string>
+    <string name="inventory_delete_message">Remove this item from the character\'s pack?\n\n%1$s</string>
     <string name="inventory_equipped_label">Equipped</string>
+
+    <string name="inventory_carried_weight">Carried Weight</string>
+    <string name="inventory_default_weight">0 lb</string>
+    <string name="inventory_default_item_count">0 items</string>
+    <string name="inventory_default_coins">0 PP · 0 GP · 0 EP · 0 SP · 0 CP</string>
+    <string name="inventory_hint_item_name">Item Name *</string>
+    <string name="inventory_hint_qty">Quantity</string>
+    <string name="inventory_hint_weight">Weight (lb)</string>
+    <string name="inventory_hint_description">Description (Optional)</string>
+    <string name="inventory_hint_pp">Platinum (PP)</string>
+    <string name="inventory_hint_gp">Gold (GP)</string>
+    <string name="inventory_hint_ep">Electrum (EP)</string>
+    <string name="inventory_hint_sp">Silver (SP)</string>
+    <string name="inventory_hint_cp">Copper (CP)</string>
+    <string name="inventory_item_weight_detail">%1$s each · Total %2$s</string>
+    <string name="inventory_error_weight_range">0–99,999</string>
+    <string name="inventory_cd_qty_minus">Decrease item quantity</string>
+    <string name="inventory_cd_qty_plus">Increase item quantity</string>
+
+    <plurals name="inventory_item_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
 </resources>

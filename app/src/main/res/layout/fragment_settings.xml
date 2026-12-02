@@ -3,20 +3,21 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_canvas"
+    android:clipToPadding="false"
     android:padding="@dimen/space_lg">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:paddingBottom="@dimen/space_xl">
 
         <TextView
             style="@style/TextAppearance.DungeonLog.SectionHeader"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/space_sm"
-            android:text="Appearance" />
+            android:text="@string/settings_section_appearance" />
 
         <com.google.android.material.card.MaterialCardView
             style="@style/Widget.DungeonLog.Card.Slate"
@@ -32,7 +33,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Theme Mode"
+                    android:text="@string/settings_theme_title"
                     android:textColor="@color/text_primary"
                     android:textSize="15sp"
                     android:textStyle="bold" />
@@ -41,7 +42,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Switch between Obsidian Night and Parchment Daylight"
+                    android:text="@string/settings_theme_subtitle"
                     android:textColor="@color/text_secondary"
                     android:textSize="13sp" />
 
@@ -57,7 +58,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:minHeight="@dimen/touch_target_min"
-                        android:text="Dark Obsidian (Default)"
+                        android:text="@string/settings_theme_dark"
                         android:textColor="@color/text_primary" />
 
                     <com.google.android.material.radiobutton.MaterialRadioButton
@@ -65,7 +66,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:minHeight="@dimen/touch_target_min"
-                        android:text="Light Parchment"
+                        android:text="@string/settings_theme_light"
                         android:textColor="@color/text_primary" />
 
                     <com.google.android.material.radiobutton.MaterialRadioButton
@@ -73,7 +74,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:minHeight="@dimen/touch_target_min"
-                        android:text="Follow Device System"
+                        android:text="@string/settings_theme_system"
                         android:textColor="@color/text_primary" />
                 </RadioGroup>
             </LinearLayout>
@@ -85,7 +86,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_xl"
             android:layout_marginBottom="@dimen/space_sm"
-            android:text="Safety &amp; Sample Data" />
+            android:text="@string/settings_section_safety" />
 
         <com.google.android.material.card.MaterialCardView
             style="@style/Widget.DungeonLog.Card.Slate"
@@ -103,7 +104,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:minHeight="@dimen/touch_target_min"
-                    android:text="Confirm before deleting characters, items, spells, or notes"
+                    android:text="@string/settings_confirm_delete"
                     android:textColor="@color/text_primary" />
 
                 <View
@@ -115,7 +116,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Starter Character"
+                    android:text="@string/settings_starter_title"
                     android:textColor="@color/text_primary"
                     android:textSize="15sp"
                     android:textStyle="bold" />
@@ -124,7 +125,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Insert a pre-built Level 5 Cleric with gear, spells, and journal notes to explore the app."
+                    android:text="@string/settings_starter_subtitle"
                     android:textColor="@color/text_secondary"
                     android:textSize="13sp" />
 
@@ -134,7 +135,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_md"
-                    android:text="Add Sample Character (Lyra Dawnbringer)"
+                    android:text="@string/settings_seed_button"
                     app:icon="@drawable/ic_add"
                     app:iconTint="@color/accent_gold" />
             </LinearLayout>
@@ -146,7 +147,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_xl"
             android:layout_marginBottom="@dimen/space_sm"
-            android:text="About DungeonLog" />
+            android:text="@string/settings_section_about" />
 
         <com.google.android.material.card.MaterialCardView
             style="@style/Widget.DungeonLog.Card.Slate"
@@ -162,7 +163,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="DungeonLog v1.0 · Offline-First Tabletop Companion"
+                    android:text="@string/settings_about_version"
                     android:textColor="@color/text_primary"
                     android:textSize="14sp"
                     android:textStyle="bold" />

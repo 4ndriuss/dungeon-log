@@ -2,8 +2,7 @@
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/bg_canvas">
+    android:layout_height="match_parent">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -27,6 +26,7 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:baselineAligned="false"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
@@ -40,14 +40,14 @@
                             style="@style/TextAppearance.DungeonLog.StatLabel"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Carried Weight" />
+                            android:text="@string/inventory_carried_weight" />
 
                         <TextView
                             android:id="@+id/tv_inventory_total_weight"
                             style="@style/TextAppearance.DungeonLog.StatValue"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="0 lb"
+                            android:text="@string/inventory_default_weight"
                             android:textColor="@color/accent_gold" />
                     </LinearLayout>
 
@@ -59,7 +59,7 @@
                         android:fontFeatureSettings="tnum"
                         android:paddingHorizontal="10dp"
                         android:paddingVertical="4dp"
-                        android:text="0 items"
+                        android:text="@string/inventory_default_item_count"
                         android:textColor="@color/text_secondary"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -83,7 +83,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:fontFeatureSettings="tnum"
-                        android:text="0 PP · 0 GP · 0 EP · 0 SP · 0 CP"
+                        android:text="@string/inventory_default_coins"
                         android:textColor="@color/text_primary"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -93,7 +93,7 @@
                         style="@style/Widget.Material3.Button.TextButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:minHeight="48dp"
+                        android:minHeight="@dimen/touch_target_min"
                         android:text="@string/inventory_edit_coins"
                         android:textColor="@color/accent_gold" />
                 </LinearLayout>

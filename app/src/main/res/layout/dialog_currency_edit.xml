@@ -15,13 +15,14 @@
             android:id="@+id/til_pp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Platinum (PP)">
+            android:hint="@string/inventory_hint_pp">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/et_pp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="number" />
+                android:inputType="number"
+                android:maxLines="1" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
@@ -29,13 +30,14 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_sm"
-            android:hint="Gold (GP)">
+            android:hint="@string/inventory_hint_gp">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/et_gp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="number" />
+                android:inputType="number"
+                android:maxLines="1" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
@@ -43,13 +45,14 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_sm"
-            android:hint="Electrum (EP)">
+            android:hint="@string/inventory_hint_ep">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/et_ep"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="number" />
+                android:inputType="number"
+                android:maxLines="1" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
@@ -57,13 +60,14 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_sm"
-            android:hint="Silver (SP)">
+            android:hint="@string/inventory_hint_sp">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/et_sp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="number" />
+                android:inputType="number"
+                android:maxLines="1" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
@@ -71,13 +75,14 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_sm"
-            android:hint="Copper (CP)">
+            android:hint="@string/inventory_hint_cp">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/et_cp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="number" />
+                android:inputType="number"
+                android:maxLines="1" />
         </com.google.android.material.textfield.TextInputLayout>
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

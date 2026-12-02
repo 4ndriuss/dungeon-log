@@ -17,6 +17,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:baselineAligned="false"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -35,8 +36,9 @@
                     <TextView
                         android:id="@+id/tv_char_name"
                         style="@style/TextAppearance.DungeonLog.SectionHeader"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_weight="1"
                         android:ellipsize="end"
                         android:maxLines="1" />
 
@@ -48,7 +50,7 @@
                         android:background="@color/accent_gold_container"
                         android:paddingHorizontal="8dp"
                         android:paddingVertical="2dp"
-                        android:text="Active"
+                        android:text="@string/character_active_badge"
                         android:textColor="@color/accent_gold_on_container"
                         android:textSize="11sp"
                         android:textStyle="bold"

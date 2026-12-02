@@ -5,6 +5,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.EditText;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -26,8 +27,13 @@ import com.example.dungeonlog.utils.PreferencesManager;
 import com.example.dungeonlog.utils.ValidationUtils;
 import com.example.dungeonlog.viewmodel.InventoryViewModel;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.textfield.TextInputLayout;
 
 public class InventoryFragment extends Fragment {
+
+    private static final int MAX_ITEM_QUANTITY = ItemAdapter.MAX_QUANTITY;
+    private static final double MAX_ITEM_WEIGHT = 99999.0;
+    private static final int MAX_COIN_AMOUNT = 9999999;
 
     private FragmentInventoryBinding binding;
     private InventoryViewModel viewModel;
@@ -71,7 +77,7 @@ public class InventoryFragment extends Fragment {
 
             @Override
             public void onChangeQuantity(@NonNull ItemEntity item, int newQuantity) {
-                viewModel.setQuantity(item.id, newQuantity);
+                viewModel.setQuantity(item.id, ValidationUtils.clamp(newQuantity, 0, MAX_ITEM_QUANTITY));
             }
 
             @Override
@@ -94,7 +100,9 @@ public class InventoryFragment extends Fragment {
 
         viewModel.getAllItems().observe(getViewLifecycleOwner(), items -> {
             int count = items == null ? 0 : items.size();
-            binding.tvInventoryItemCount.setText(count == 1 ? "1 item" : count + " items");
+            binding.tvInventoryItemCount.setText(
+                    getResources().getQuantityString(R.plurals.inventory_item_count, count, count)
+            );
         });
 
         viewModel.getFilteredItems().observe(getViewLifecycleOwner(), items -> {
@@ -108,8 +116,14 @@ public class InventoryFragment extends Fragment {
             currentCharacter = character;
             if (character != null) {
                 binding.tvInventoryCoins.setText(
-                        character.pp + " PP · " + character.gp + " GP · " + character.ep
-                                + " EP · " + character.sp + " SP · " + character.cp + " CP"
+                        getString(
+                                R.string.format_currency_summary,
+                                character.pp,
+                                character.gp,
+                                character.ep,
+                                character.sp,
+                                character.cp
+                        )
                 );
             }
         });
@@ -155,25 +169,41 @@ public class InventoryFragment extends Fragment {
                 String name = ValidationUtils.safeTrim(getText(dialogBinding.etItemName));
                 if (name.isEmpty()) {
                     dialogBinding.tilItemName.setError(getString(R.string.error_required));
+                    dialogBinding.etItemName.requestFocus();
                     return;
                 }
 
-                Integer qty = ValidationUtils.parseIntOrNull(getText(dialogBinding.etItemQty));
-                if (qty == null || qty < 0) {
-                    dialogBinding.tilItemQty.setError("0 or higher");
+                Integer qty = validateBoundedInt(dialogBinding.tilItemQty, dialogBinding.etItemQty, MAX_ITEM_QUANTITY);
+                if (qty == null) {
+                    dialogBinding.etItemQty.requestFocus();
                     return;
                 }
 
-                Double weight = ValidationUtils.parseDoubleOrNull(getText(dialogBinding.etItemWeight));
-                if (weight == null || weight < 0.0) {
-                    dialogBinding.tilItemWeight.setError("0.0 or higher");
+                String rawWeight = ValidationUtils.safeTrim(getText(dialogBinding.etItemWeight));
+                if (rawWeight.isEmpty()) {
+                    dialogBinding.tilItemWeight.setError(getString(R.string.error_required));
+                    dialogBinding.etItemWeight.requestFocus();
+                    return;
+                }
+                Double weight = ValidationUtils.parseDoubleOrNull(rawWeight);
+                if (weight == null) {
+                    dialogBinding.tilItemWeight.setError(getString(R.string.error_invalid_number));
+                    dialogBinding.etItemWeight.requestFocus();
+                    return;
+                }
+                if (weight < 0.0 || weight > MAX_ITEM_WEIGHT) {
+                    dialogBinding.tilItemWeight.setError(getString(R.string.inventory_error_weight_range));
+                    dialogBinding.etItemWeight.requestFocus();
                     return;
                 }
 
                 String description = ValidationUtils.safeTrim(getText(dialogBinding.etItemDescription));
                 boolean equipped = dialogBinding.cbItemEquipped.isChecked();
 
-                ItemEntity item = existing != null ? existing : new ItemEntity();
+                ItemEntity item = new ItemEntity();
+                if (existing != null) {
+                    item.id = existing.id;
+                }
                 item.characterId = characterId;
                 item.name = name;
                 item.quantity = qty;
@@ -211,26 +241,19 @@ public class InventoryFragment extends Fragment {
         dialog.setOnShowListener(d -> {
             Button saveBtn = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
             saveBtn.setOnClickListener(v -> {
-                Integer pp = ValidationUtils.parseIntOrNull(getText(dialogBinding.etPp));
-                Integer gp = ValidationUtils.parseIntOrNull(getText(dialogBinding.etGp));
-                Integer ep = ValidationUtils.parseIntOrNull(getText(dialogBinding.etEp));
-                Integer sp = ValidationUtils.parseIntOrNull(getText(dialogBinding.etSp));
-                Integer cp = ValidationUtils.parseIntOrNull(getText(dialogBinding.etCp));
-
-                boolean valid = true;
                 dialogBinding.tilPp.setError(null);
                 dialogBinding.tilGp.setError(null);
                 dialogBinding.tilEp.setError(null);
                 dialogBinding.tilSp.setError(null);
                 dialogBinding.tilCp.setError(null);
 
-                if (pp == null || pp < 0) { dialogBinding.tilPp.setError("0+"); valid = false; }
-                if (gp == null || gp < 0) { dialogBinding.tilGp.setError("0+"); valid = false; }
-                if (ep == null || ep < 0) { dialogBinding.tilEp.setError("0+"); valid = false; }
-                if (sp == null || sp < 0) { dialogBinding.tilSp.setError("0+"); valid = false; }
-                if (cp == null || cp < 0) { dialogBinding.tilCp.setError("0+"); valid = false; }
+                Integer pp = validateBoundedInt(dialogBinding.tilPp, dialogBinding.etPp, MAX_COIN_AMOUNT);
+                Integer gp = validateBoundedInt(dialogBinding.tilGp, dialogBinding.etGp, MAX_COIN_AMOUNT);
+                Integer ep = validateBoundedInt(dialogBinding.tilEp, dialogBinding.etEp, MAX_COIN_AMOUNT);
+                Integer sp = validateBoundedInt(dialogBinding.tilSp, dialogBinding.etSp, MAX_COIN_AMOUNT);
+                Integer cp = validateBoundedInt(dialogBinding.tilCp, dialogBinding.etCp, MAX_COIN_AMOUNT);
 
-                if (!valid) {
+                if (pp == null || gp == null || ep == null || sp == null || cp == null) {
                     return;
                 }
                 viewModel.updateCurrency(cp, sp, ep, gp, pp);
@@ -241,6 +264,27 @@ public class InventoryFragment extends Fragment {
         dialog.show();
     }
 
+    @Nullable
+    private Integer validateBoundedInt(@NonNull TextInputLayout til, @NonNull EditText editText, int max) {
+        String raw = ValidationUtils.safeTrim(getText(editText));
+        if (raw.isEmpty()) {
+            til.setError(getString(R.string.error_required));
+            return null;
+        }
+        Integer value = ValidationUtils.parseIntOrNull(raw);
+        if (value == null) {
+            til.setError(raw.matches("-?\\d+")
+                    ? getString(R.string.error_range_int, 0, max)
+                    : getString(R.string.error_invalid_number));
+            return null;
+        }
+        if (!ValidationUtils.isInRange(value, 0, max)) {
+            til.setError(getString(R.string.error_range_int, 0, max));
+            return null;
+        }
+        return value;
+    }
+
     private void confirmDelete(@NonNull ItemEntity item) {
         if (!preferencesManager.isConfirmDeleteEnabled()) {
             viewModel.deleteItem(item);
@@ -248,14 +292,14 @@ public class InventoryFragment extends Fragment {
         }
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.inventory_delete_title)
-                .setMessage(getString(R.string.inventory_delete_message) + "\n\n" + item.name)
+                .setMessage(getString(R.string.inventory_delete_message, item.name))
                 .setNegativeButton(R.string.action_cancel, null)
                 .setPositiveButton(R.string.action_delete, (dialog, which) -> viewModel.deleteItem(item))
                 .show();
     }
 
     @NonNull
-    private String getText(@NonNull android.widget.EditText editText) {
+    private String getText(@NonNull EditText editText) {
         return editText.getText() == null ? "" : editText.getText().toString();
     }
 

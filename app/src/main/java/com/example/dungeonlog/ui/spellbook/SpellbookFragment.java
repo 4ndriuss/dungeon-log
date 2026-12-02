@@ -177,10 +177,12 @@ public class SpellbookFragment extends Fragment {
         int[] usedSlots = DndMath.parseIntArrayCsv(c.spellSlotsUsed, DndMath.SPELL_SLOT_LEVELS);
 
         boolean hasAny = false;
+        int touchSize = dp(48);
         for (int i = 0; i < DndMath.SPELL_SLOT_LEVELS; i++) {
             if (maxSlots[i] <= 0) continue;
             hasAny = true;
             final int levelIdx = i;
+            int spellLevel = i + 1;
             int remaining = Math.max(0, maxSlots[i] - usedSlots[i]);
 
             LinearLayout tile = new LinearLayout(requireContext());
@@ -195,13 +197,13 @@ public class SpellbookFragment extends Fragment {
             tile.setLayoutParams(tileLp);
 
             TextView tvLv = new TextView(requireContext());
-            tvLv.setText("LV " + (i + 1));
+            tvLv.setText(getString(R.string.format_level_short_caps, spellLevel));
             tvLv.setTextSize(11f);
             tvLv.setTypeface(tvLv.getTypeface(), android.graphics.Typeface.BOLD);
             tvLv.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_secondary));
 
             TextView tvCount = new TextView(requireContext());
-            tvCount.setText(remaining + "/" + maxSlots[i]);
+            tvCount.setText(getString(R.string.format_fraction_compact, remaining, maxSlots[i]));
             tvCount.setFontFeatureSettings("tnum");
             tvCount.setTextSize(16f);
             tvCount.setTypeface(tvCount.getTypeface(), android.graphics.Typeface.BOLD);
@@ -212,20 +214,22 @@ public class SpellbookFragment extends Fragment {
             controls.setGravity(Gravity.CENTER);
 
             MaterialButton btnUse = new MaterialButton(requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
-            btnUse.setText("−");
+            btnUse.setText(R.string.symbol_minus);
+            btnUse.setContentDescription(getString(R.string.spell_slot_cd_use, spellLevel));
             btnUse.setInsetTop(0);
             btnUse.setInsetBottom(0);
             btnUse.setPadding(0, 0, 0, 0);
-            btnUse.setLayoutParams(new LinearLayout.LayoutParams(dp(40), dp(40)));
+            btnUse.setLayoutParams(new LinearLayout.LayoutParams(touchSize, touchSize));
             btnUse.setEnabled(remaining > 0);
             btnUse.setOnClickListener(v -> viewModel.adjustSpellSlotUsed(c, levelIdx, 1));
 
             MaterialButton btnRestore = new MaterialButton(requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
-            btnRestore.setText("+");
+            btnRestore.setText(R.string.symbol_plus);
+            btnRestore.setContentDescription(getString(R.string.spell_slot_cd_restore, spellLevel));
             btnRestore.setInsetTop(0);
             btnRestore.setInsetBottom(0);
             btnRestore.setPadding(0, 0, 0, 0);
-            LinearLayout.LayoutParams plusLp = new LinearLayout.LayoutParams(dp(40), dp(40));
+            LinearLayout.LayoutParams plusLp = new LinearLayout.LayoutParams(touchSize, touchSize);
             plusLp.setMarginStart(dp(4));
             btnRestore.setLayoutParams(plusLp);
             btnRestore.setEnabled(usedSlots[i] > 0);
@@ -242,7 +246,7 @@ public class SpellbookFragment extends Fragment {
 
         if (!hasAny) {
             TextView empty = new TextView(requireContext());
-            empty.setText("Tap Configure to set max spell slots for Levels 1–9.");
+            empty.setText(R.string.spellbook_slots_empty);
             empty.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_secondary));
             empty.setTextSize(13f);
             empty.setPadding(0, dp(4), 0, dp(4));
@@ -280,16 +284,34 @@ public class SpellbookFragment extends Fragment {
                 String name = ValidationUtils.safeTrim(getText(dialogBinding.etSpellName));
                 if (name.isEmpty()) {
                     dialogBinding.tilSpellName.setError(getString(R.string.error_required));
+                    dialogBinding.etSpellName.requestFocus();
                     return;
                 }
 
-                Integer level = ValidationUtils.parseIntOrNull(getText(dialogBinding.etSpellLevel));
-                if (level == null || !ValidationUtils.isInRange(level, 0, 9)) {
-                    dialogBinding.tilSpellLevel.setError("0–9");
+                String rawLevel = ValidationUtils.safeTrim(getText(dialogBinding.etSpellLevel));
+                if (rawLevel.isEmpty()) {
+                    dialogBinding.tilSpellLevel.setError(getString(R.string.error_required));
+                    dialogBinding.etSpellLevel.requestFocus();
+                    return;
+                }
+                Integer level = ValidationUtils.parseIntOrNull(rawLevel);
+                if (level == null) {
+                    dialogBinding.tilSpellLevel.setError(rawLevel.matches("-?\\d+")
+                            ? getString(R.string.error_range_int, 0, 9)
+                            : getString(R.string.error_invalid_number));
+                    dialogBinding.etSpellLevel.requestFocus();
+                    return;
+                }
+                if (!ValidationUtils.isInRange(level, 0, 9)) {
+                    dialogBinding.tilSpellLevel.setError(getString(R.string.error_range_int, 0, 9));
+                    dialogBinding.etSpellLevel.requestFocus();
                     return;
                 }
 
-                SpellEntity spell = existing != null ? existing : new SpellEntity();
+                SpellEntity spell = new SpellEntity();
+                if (existing != null) {
+                    spell.id = existing.id;
+                }
                 spell.characterId = characterId;
                 spell.name = name;
                 spell.level = level;
@@ -319,14 +341,17 @@ public class SpellbookFragment extends Fragment {
         container.setOrientation(LinearLayout.VERTICAL);
         container.setPadding(dp(24), dp(12), dp(24), dp(4));
 
+        TextInputLayout[] layouts = new TextInputLayout[DndMath.SPELL_SLOT_LEVELS];
         TextInputEditText[] inputs = new TextInputEditText[DndMath.SPELL_SLOT_LEVELS];
         for (int i = 0; i < DndMath.SPELL_SLOT_LEVELS; i++) {
             TextInputLayout til = new TextInputLayout(requireContext());
-            til.setHint("Level " + (i + 1) + " Max Slots (0–9)");
+            til.setHint(getString(R.string.format_level_max_slots_hint, i + 1));
             TextInputEditText et = new TextInputEditText(til.getContext());
             et.setInputType(InputType.TYPE_CLASS_NUMBER);
+            et.setMaxLines(1);
             et.setText(String.valueOf(currentMax[i]));
             til.addView(et);
+            layouts[i] = til;
             inputs[i] = et;
             container.addView(til);
         }
@@ -334,19 +359,59 @@ public class SpellbookFragment extends Fragment {
         NestedScrollView scroll = new NestedScrollView(requireContext());
         scroll.addView(container);
 
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Configure Spell Slots")
+        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.spell_slots_configure_title)
                 .setView(scroll)
                 .setNegativeButton(R.string.action_cancel, null)
-                .setPositiveButton(R.string.action_save, (dialog, which) -> {
-                    int[] updated = new int[DndMath.SPELL_SLOT_LEVELS];
-                    for (int i = 0; i < DndMath.SPELL_SLOT_LEVELS; i++) {
-                        String txt = getText(inputs[i]);
-                        updated[i] = ValidationUtils.clamp(ValidationUtils.parseIntOrDefault(txt, 0), 0, 9);
+                .setPositiveButton(R.string.action_save, null)
+                .create();
+
+        dialog.setOnShowListener(d -> {
+            Button saveBtn = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            saveBtn.setOnClickListener(v -> {
+                int[] updated = new int[DndMath.SPELL_SLOT_LEVELS];
+                boolean valid = true;
+                TextInputEditText firstInvalid = null;
+
+                for (int i = 0; i < DndMath.SPELL_SLOT_LEVELS; i++) {
+                    layouts[i].setError(null);
+                    String raw = ValidationUtils.safeTrim(getText(inputs[i]));
+                    if (raw.isEmpty()) {
+                        layouts[i].setError(getString(R.string.error_required));
+                        valid = false;
+                        if (firstInvalid == null) firstInvalid = inputs[i];
+                        continue;
                     }
-                    viewModel.updateSpellSlotsMax(c, updated);
-                })
-                .show();
+                    Integer val = ValidationUtils.parseIntOrNull(raw);
+                    if (val == null) {
+                        layouts[i].setError(raw.matches("-?\\d+")
+                                ? getString(R.string.error_range_int, 0, 9)
+                                : getString(R.string.error_invalid_number));
+                        valid = false;
+                        if (firstInvalid == null) firstInvalid = inputs[i];
+                        continue;
+                    }
+                    if (!ValidationUtils.isInRange(val, 0, 9)) {
+                        layouts[i].setError(getString(R.string.error_range_int, 0, 9));
+                        valid = false;
+                        if (firstInvalid == null) firstInvalid = inputs[i];
+                        continue;
+                    }
+                    updated[i] = val;
+                }
+
+                if (!valid) {
+                    if (firstInvalid != null) {
+                        firstInvalid.requestFocus();
+                    }
+                    return;
+                }
+                viewModel.updateSpellSlotsMax(c, updated);
+                dialog.dismiss();
+            });
+        });
+
+        dialog.show();
     }
 
     private void confirmDelete(@NonNull SpellEntity spell) {
@@ -356,7 +421,7 @@ public class SpellbookFragment extends Fragment {
         }
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.spellbook_delete_title)
-                .setMessage(getString(R.string.spellbook_delete_message) + "\n\n" + spell.name)
+                .setMessage(getString(R.string.spellbook_delete_message, spell.name))
                 .setNegativeButton(R.string.action_cancel, null)
                 .setPositiveButton(R.string.action_delete, (dialog, which) -> viewModel.deleteSpell(spell))
                 .show();

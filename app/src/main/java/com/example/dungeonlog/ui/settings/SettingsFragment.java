@@ -61,9 +61,9 @@ public class SettingsFragment extends Fragment {
         binding.btnSeedSample.setOnClickListener(v -> {
             binding.btnSeedSample.setEnabled(false);
             SampleDataSeeder.seedSampleCharacter(requireContext(), characterId -> {
-                if (binding != null) {
+                if (isAdded() && binding != null) {
                     binding.btnSeedSample.setEnabled(true);
-                    Snackbar.make(binding.getRoot(), "Added Lyra Dawnbringer with gear, spells, and notes", Snackbar.LENGTH_SHORT).show();
+                    Snackbar.make(binding.getRoot(), R.string.settings_seed_snackbar, Snackbar.LENGTH_SHORT).show();
                 }
             });
         });

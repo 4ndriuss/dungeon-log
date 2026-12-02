@@ -15,7 +15,7 @@
             android:id="@+id/til_spell_name"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Spell Name *">
+            android:hint="@string/spellbook_hint_name">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/et_spell_name"
@@ -29,6 +29,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_md"
+            android:baselineAligned="false"
             android:orientation="horizontal">
 
             <com.google.android.material.textfield.TextInputLayout
@@ -37,14 +38,15 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="@dimen/space_sm"
                 android:layout_weight="1"
-                android:hint="Level (0–9) *">
+                android:hint="@string/spellbook_hint_level">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/et_spell_level"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="number"
-                    android:text="0" />
+                    android:maxLines="1"
+                    android:text="@string/default_zero" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -52,7 +54,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1.5"
-                android:hint="School (e.g. Evocation)">
+                android:hint="@string/spellbook_hint_school">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/et_spell_school"
@@ -67,6 +69,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_md"
+            android:baselineAligned="false"
             android:orientation="horizontal">
 
             <com.google.android.material.textfield.TextInputLayout
@@ -75,7 +78,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="@dimen/space_sm"
                 android:layout_weight="1"
-                android:hint="Casting Time">
+                android:hint="@string/spellbook_hint_casting_time">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/et_spell_casting_time"
@@ -90,7 +93,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:hint="Range">
+                android:hint="@string/spellbook_hint_range">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/et_spell_range"
@@ -105,6 +108,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_md"
+            android:baselineAligned="false"
             android:orientation="horizontal">
 
             <com.google.android.material.textfield.TextInputLayout
@@ -113,7 +117,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="@dimen/space_sm"
                 android:layout_weight="1"
-                android:hint="Duration">
+                android:hint="@string/spellbook_hint_duration">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/et_spell_duration"
@@ -128,7 +132,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:hint="Components (V, S, M)">
+                android:hint="@string/spellbook_hint_components">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/et_spell_components"
@@ -152,7 +156,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_sm"
-            android:hint="Spell Effect / Notes">
+            android:hint="@string/spellbook_hint_description">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/et_spell_description"

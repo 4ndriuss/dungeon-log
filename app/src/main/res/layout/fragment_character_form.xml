@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_canvas"
     android:clipToPadding="false"
     android:padding="@dimen/space_lg">
 
@@ -18,13 +16,13 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/space_sm"
-            android:text="Identity" />
+            android:text="@string/character_section_identity" />
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/til_name"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Character Name *">
+            android:hint="@string/character_hint_name">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/et_name"
@@ -38,6 +36,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_md"
+            android:baselineAligned="false"
             android:orientation="horizontal">
 
             <com.google.android.material.textfield.TextInputLayout
@@ -46,7 +45,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="@dimen/space_sm"
                 android:layout_weight="1"
-                android:hint="Species / Race">
+                android:hint="@string/character_hint_species">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/et_species"
@@ -61,7 +60,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:hint="Class">
+                android:hint="@string/character_hint_class">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/et_class"
@@ -76,6 +75,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_md"
+            android:baselineAligned="false"
             android:orientation="horizontal">
 
             <com.google.android.material.textfield.TextInputLayout
@@ -84,7 +84,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="@dimen/space_sm"
                 android:layout_weight="2"
-                android:hint="Background">
+                android:hint="@string/character_hint_background">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/et_background"
@@ -99,14 +99,15 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:hint="Level *">
+                android:hint="@string/character_hint_level">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/et_level"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="number"
-                    android:text="1" />
+                    android:maxLines="1"
+                    android:text="@string/default_one" />
             </com.google.android.material.textfield.TextInputLayout>
         </LinearLayout>
 
@@ -116,11 +117,12 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_xl"
             android:layout_marginBottom="@dimen/space_sm"
-            android:text="Combat Vitals" />
+            android:text="@string/character_section_vitals" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:baselineAligned="false"
             android:orientation="horizontal">
 
             <com.google.android.material.textfield.TextInputLayout
@@ -129,14 +131,15 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="@dimen/space_sm"
                 android:layout_weight="1"
-                android:hint="Max HP *">
+                android:hint="@string/character_hint_max_hp">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/et_max_hp"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="number"
-                    android:text="10" />
+                    android:maxLines="1"
+                    android:text="@string/character_default_score" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -145,14 +148,15 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="@dimen/space_sm"
                 android:layout_weight="1"
-                android:hint="Current HP *">
+                android:hint="@string/character_hint_current_hp">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/et_current_hp"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="number"
-                    android:text="10" />
+                    android:maxLines="1"
+                    android:text="@string/character_default_score" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -160,14 +164,15 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:hint="AC *">
+                android:hint="@string/character_hint_ac">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/et_ac"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="number"
-                    android:text="10" />
+                    android:maxLines="1"
+                    android:text="@string/character_default_score" />
             </com.google.android.material.textfield.TextInputLayout>
         </LinearLayout>
 
@@ -175,6 +180,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_md"
+            android:baselineAligned="false"
             android:orientation="horizontal">
 
             <com.google.android.material.textfield.TextInputLayout
@@ -183,14 +189,15 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="@dimen/space_sm"
                 android:layout_weight="1"
-                android:hint="Initiative">
+                android:hint="@string/character_hint_initiative">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/et_initiative"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="numberSigned"
-                    android:text="0" />
+                    android:maxLines="1"
+                    android:text="@string/default_zero" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -199,14 +206,15 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="@dimen/space_sm"
                 android:layout_weight="1"
-                android:hint="Speed (ft)">
+                android:hint="@string/character_hint_speed">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/et_speed"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="number"
-                    android:text="30" />
+                    android:maxLines="1"
+                    android:text="@string/character_default_speed" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -214,14 +222,15 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:hint="Prof Bonus">
+                android:hint="@string/character_hint_proficiency">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/et_proficiency"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="number"
-                    android:text="2" />
+                    android:maxLines="1"
+                    android:text="@string/character_default_proficiency" />
             </com.google.android.material.textfield.TextInputLayout>
         </LinearLayout>
 
@@ -231,12 +240,13 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_xl"
             android:layout_marginBottom="@dimen/space_sm"
-            android:text="Ability Scores (1–30)" />
+            android:text="@string/character_section_abilities_range" />
 
         <!-- Row 1: STR, DEX, CON -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:baselineAligned="false"
             android:orientation="horizontal">
 
             <LinearLayout
@@ -250,14 +260,15 @@
                     android:id="@+id/til_str"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="STR">
+                    android:hint="@string/label_str">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/et_str"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="number"
-                        android:text="10" />
+                        android:maxLines="1"
+                        android:text="@string/character_default_score" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <TextView
@@ -266,7 +277,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:gravity="center"
-                    android:text="+0"
+                    android:text="@string/default_mod_zero"
                     android:textColor="@color/accent_gold"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -283,14 +294,15 @@
                     android:id="@+id/til_dex"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="DEX">
+                    android:hint="@string/label_dex">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/et_dex"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="number"
-                        android:text="10" />
+                        android:maxLines="1"
+                        android:text="@string/character_default_score" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <TextView
@@ -299,7 +311,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:gravity="center"
-                    android:text="+0"
+                    android:text="@string/default_mod_zero"
                     android:textColor="@color/accent_gold"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -315,14 +327,15 @@
                     android:id="@+id/til_con"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="CON">
+                    android:hint="@string/label_con">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/et_con"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="number"
-                        android:text="10" />
+                        android:maxLines="1"
+                        android:text="@string/character_default_score" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <TextView
@@ -331,7 +344,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:gravity="center"
-                    android:text="+0"
+                    android:text="@string/default_mod_zero"
                     android:textColor="@color/accent_gold"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -343,6 +356,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_md"
+            android:baselineAligned="false"
             android:orientation="horizontal">
 
             <LinearLayout
@@ -356,14 +370,15 @@
                     android:id="@+id/til_int"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="INT">
+                    android:hint="@string/label_int">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/et_int"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="number"
-                        android:text="10" />
+                        android:maxLines="1"
+                        android:text="@string/character_default_score" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <TextView
@@ -372,7 +387,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:gravity="center"
-                    android:text="+0"
+                    android:text="@string/default_mod_zero"
                     android:textColor="@color/accent_gold"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -389,14 +404,15 @@
                     android:id="@+id/til_wis"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="WIS">
+                    android:hint="@string/label_wis">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/et_wis"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="number"
-                        android:text="10" />
+                        android:maxLines="1"
+                        android:text="@string/character_default_score" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <TextView
@@ -405,7 +421,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:gravity="center"
-                    android:text="+0"
+                    android:text="@string/default_mod_zero"
                     android:textColor="@color/accent_gold"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -421,14 +437,15 @@
                     android:id="@+id/til_cha"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="CHA">
+                    android:hint="@string/label_cha">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/et_cha"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="number"
-                        android:text="10" />
+                        android:maxLines="1"
+                        android:text="@string/character_default_score" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <TextView
@@ -437,7 +454,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:gravity="center"
-                    android:text="+0"
+                    android:text="@string/default_mod_zero"
                     android:textColor="@color/accent_gold"
                     android:textSize="13sp"
                     android:textStyle="bold" />

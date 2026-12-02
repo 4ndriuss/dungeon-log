@@ -1,5 +1,6 @@
 package com.example.dungeonlog.ui.character;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -9,8 +10,11 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.dungeonlog.R;
 import com.example.dungeonlog.data.entity.CharacterEntity;
 import com.example.dungeonlog.databinding.ItemCharacterBinding;
+
+import java.util.List;
 
 public class CharacterAdapter extends ListAdapter<CharacterEntity, CharacterAdapter.CharacterViewHolder> {
 
@@ -29,9 +33,17 @@ public class CharacterAdapter extends ListAdapter<CharacterEntity, CharacterAdap
     }
 
     public void setActiveCharacterId(int activeCharacterId) {
-        if (this.activeCharacterId != activeCharacterId) {
-            this.activeCharacterId = activeCharacterId;
-            notifyDataSetChanged();
+        if (this.activeCharacterId == activeCharacterId) {
+            return;
+        }
+        int previousId = this.activeCharacterId;
+        this.activeCharacterId = activeCharacterId;
+        List<CharacterEntity> items = getCurrentList();
+        for (int i = 0; i < items.size(); i++) {
+            int id = items.get(i).id;
+            if (id == previousId || id == activeCharacterId) {
+                notifyItemChanged(i);
+            }
         }
     }
 
@@ -60,10 +72,11 @@ public class CharacterAdapter extends ListAdapter<CharacterEntity, CharacterAdap
         }
 
         void bind(@NonNull CharacterEntity c, int activeId, @NonNull CharacterClickListener listener) {
+            Context context = binding.getRoot().getContext();
             binding.tvCharName.setText(c.name);
             binding.tvActiveBadge.setVisibility(c.id == activeId ? View.VISIBLE : View.GONE);
 
-            StringBuilder subtitle = new StringBuilder("Lv ").append(c.level);
+            StringBuilder subtitle = new StringBuilder(context.getString(R.string.format_level_short, c.level));
             if (!c.species.isEmpty()) {
                 subtitle.append(" · ").append(c.species);
             }
@@ -74,9 +87,11 @@ public class CharacterAdapter extends ListAdapter<CharacterEntity, CharacterAdap
 
             int maxHp = Math.max(1, c.maxHp);
             int curHp = Math.max(0, c.currentHp);
-            String hpText = "HP " + curHp + " / " + maxHp + (c.tempHp > 0 ? " (+" + c.tempHp + ")" : "");
+            String hpText = c.tempHp > 0
+                    ? context.getString(R.string.character_hp_summary_with_temp, curHp, maxHp, c.tempHp)
+                    : context.getString(R.string.character_hp_summary, curHp, maxHp);
             binding.tvCharHp.setText(hpText);
-            binding.tvCharAc.setText("AC " + c.armorClass);
+            binding.tvCharAc.setText(context.getString(R.string.format_ac_value, c.armorClass));
 
             binding.progressCharHp.setMax(maxHp);
             binding.progressCharHp.setProgress(Math.min(curHp, maxHp));

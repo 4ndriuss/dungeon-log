@@ -3,7 +3,6 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_canvas"
     android:clipToPadding="false"
     android:padding="@dimen/space_lg">
 
@@ -28,6 +27,7 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:baselineAligned="false"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
@@ -72,6 +72,7 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:baselineAligned="false"
                     android:orientation="horizontal">
 
                     <LinearLayout
@@ -85,15 +86,17 @@
                             android:id="@+id/tv_vital_hp"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:ellipsize="end"
                             android:fontFeatureSettings="tnum"
+                            android:maxLines="1"
                             android:textColor="@color/hp_crimson"
-                            android:textSize="18sp"
+                            android:textSize="17sp"
                             android:textStyle="bold" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="HP"
+                            android:text="@string/label_hp"
                             android:textColor="@color/text_on_parchment_muted"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -111,14 +114,15 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:fontFeatureSettings="tnum"
+                            android:maxLines="1"
                             android:textColor="@color/text_on_parchment"
-                            android:textSize="18sp"
+                            android:textSize="17sp"
                             android:textStyle="bold" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="AC"
+                            android:text="@string/label_ac"
                             android:textColor="@color/text_on_parchment_muted"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -136,14 +140,15 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:fontFeatureSettings="tnum"
+                            android:maxLines="1"
                             android:textColor="@color/text_on_parchment"
-                            android:textSize="18sp"
+                            android:textSize="17sp"
                             android:textStyle="bold" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="INIT"
+                            android:text="@string/character_vital_init"
                             android:textColor="@color/text_on_parchment_muted"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -160,15 +165,17 @@
                             android:id="@+id/tv_vital_speed"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:ellipsize="end"
                             android:fontFeatureSettings="tnum"
+                            android:maxLines="1"
                             android:textColor="@color/text_on_parchment"
-                            android:textSize="18sp"
+                            android:textSize="17sp"
                             android:textStyle="bold" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="SPEED"
+                            android:text="@string/character_vital_speed"
                             android:textColor="@color/text_on_parchment_muted"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -186,14 +193,15 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:fontFeatureSettings="tnum"
+                            android:maxLines="1"
                             android:textColor="@color/text_on_parchment"
-                            android:textSize="18sp"
+                            android:textSize="17sp"
                             android:textStyle="bold" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="PROF"
+                            android:text="@string/character_vital_prof"
                             android:textColor="@color/text_on_parchment_muted"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -216,8 +224,10 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="@dimen/space_xs"
                 android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
                 android:paddingHorizontal="6dp"
-                android:text="Combat"
+                android:text="@string/character_action_combat"
                 android:textSize="13sp"
                 app:icon="@drawable/ic_combat"
                 app:iconPadding="4dp"
@@ -231,8 +241,10 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="@dimen/space_xs"
                 android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
                 android:paddingHorizontal="6dp"
-                android:text="Spells"
+                android:text="@string/character_action_spells"
                 android:textSize="13sp"
                 app:icon="@drawable/ic_spellbook"
                 app:iconPadding="4dp"
@@ -245,8 +257,10 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
                 android:paddingHorizontal="6dp"
-                android:text="Pack"
+                android:text="@string/character_action_pack"
                 android:textSize="13sp"
                 app:icon="@drawable/ic_inventory"
                 app:iconPadding="4dp"
@@ -261,7 +275,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_xl"
             android:layout_marginBottom="@dimen/space_sm"
-            android:text="Ability Scores" />
+            android:text="@string/character_section_abilities" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -286,7 +300,7 @@
                         style="@style/TextAppearance.DungeonLog.StatLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="STR" />
+                        android:text="@string/label_str" />
 
                     <TextView
                         android:id="@+id/tv_sheet_str_mod"
@@ -322,7 +336,7 @@
                         style="@style/TextAppearance.DungeonLog.StatLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="DEX" />
+                        android:text="@string/label_dex" />
 
                     <TextView
                         android:id="@+id/tv_sheet_dex_mod"
@@ -357,7 +371,7 @@
                         style="@style/TextAppearance.DungeonLog.StatLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="CON" />
+                        android:text="@string/label_con" />
 
                     <TextView
                         android:id="@+id/tv_sheet_con_mod"
@@ -400,7 +414,7 @@
                         style="@style/TextAppearance.DungeonLog.StatLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="INT" />
+                        android:text="@string/label_int" />
 
                     <TextView
                         android:id="@+id/tv_sheet_int_mod"
@@ -436,7 +450,7 @@
                         style="@style/TextAppearance.DungeonLog.StatLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="WIS" />
+                        android:text="@string/label_wis" />
 
                     <TextView
                         android:id="@+id/tv_sheet_wis_mod"
@@ -471,7 +485,7 @@
                         style="@style/TextAppearance.DungeonLog.StatLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="CHA" />
+                        android:text="@string/label_cha" />
 
                     <TextView
                         android:id="@+id/tv_sheet_cha_mod"
@@ -496,13 +510,13 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_xl"
-            android:text="Saving Throws" />
+            android:text="@string/character_section_saves" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/space_sm"
-            android:text="Tap to toggle proficiency"
+            android:text="@string/character_saves_hint"
             android:textColor="@color/text_secondary"
             android:textSize="12sp" />
 
@@ -519,13 +533,13 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_xl"
-            android:text="Skills" />
+            android:text="@string/character_section_skills" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/space_sm"
-            android:text="Tap any skill row to toggle proficiency"
+            android:text="@string/character_skills_hint"
             android:textColor="@color/text_secondary"
             android:textSize="12sp" />
 
@@ -549,7 +563,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_xl"
             android:layout_marginBottom="@dimen/space_sm"
-            android:text="Coin Pouch" />
+            android:text="@string/character_section_coin_pouch" />
 
         <com.google.android.material.card.MaterialCardView
             style="@style/Widget.DungeonLog.Card.Slate"
@@ -575,7 +589,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_xl"
             android:minHeight="@dimen/touch_target_min"
-            android:text="Delete Character"
+            android:text="@string/character_action_delete"
             android:textColor="@color/danger_red"
             app:icon="@drawable/ic_delete"
             app:iconGravity="textStart"

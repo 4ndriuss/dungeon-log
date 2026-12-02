@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="dashboard_action_combat">Combat</string>
+    <string name="dashboard_action_sheet">Sheet</string>
+    <string name="dashboard_empty_title">Ready for the Table</string>
+    <string name="dashboard_empty_body">Create your first adventurer to track hit points, spells, gear, and session notes offline.</string>
+    <string name="dashboard_load_sample">Load Sample Cleric (Lyra)</string>
+    <string name="dashboard_section_ledger">Campaign Ledger</string>
+    <string name="dashboard_stat_characters">Characters</string>
+    <string name="dashboard_stat_journal">Journal Notes</string>
+    <string name="dashboard_section_quick_actions">Quick Actions</string>
+    <string name="dashboard_action_new_hero">New Hero</string>
+    <string name="dashboard_action_new_note">New Note</string>
+    <string name="dashboard_action_dice_roller">Open Dice Roller</string>
+    <string name="dashboard_last_roll_label">Last Roll</string>
+    <string name="dashboard_temp_hp" tools:ignore="PluralsCandidate">+%1$d Temp</string>
+</resources>

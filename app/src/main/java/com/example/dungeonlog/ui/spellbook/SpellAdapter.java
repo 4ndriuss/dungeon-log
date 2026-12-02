@@ -1,5 +1,6 @@
 package com.example.dungeonlog.ui.spellbook;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -9,6 +10,7 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.dungeonlog.R;
 import com.example.dungeonlog.data.entity.SpellEntity;
 import com.example.dungeonlog.databinding.ItemSpellBinding;
 
@@ -73,7 +75,10 @@ public class SpellAdapter extends ListAdapter<SpellEntity, SpellAdapter.SpellVie
                 @NonNull SpellActionListener listener,
                 @NonNull Runnable onToggleExpand
         ) {
-            binding.tvSpellLevel.setText(spell.level == 0 ? "CANTRIP" : "LV " + spell.level);
+            Context context = binding.getRoot().getContext();
+            binding.tvSpellLevel.setText(spell.level == 0
+                    ? context.getString(R.string.spellbook_cantrip_badge)
+                    : context.getString(R.string.format_level_short_caps, spell.level));
             binding.tvSpellSchool.setText(spell.school);
             binding.tvSpellName.setText(spell.name);
 

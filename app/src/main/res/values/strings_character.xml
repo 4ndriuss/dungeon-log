@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Character List & Item -->
+    <string name="character_empty_title">No Adventurers Yet</string>
+    <string name="character_empty_body">Create your first character sheet or load a sample hero to explore DungeonLog.</string>
+    <string name="character_load_sample">Load Sample Cleric</string>
+    <string name="character_active_badge">Active</string>
+    <string name="character_delete_title">Delete %1$s?</string>
+    <string name="character_delete_list_message">This also permanently removes their inventory items and spellbook entries.</string>
+    <string name="character_delete_sheet_message">This permanently removes the character, their inventory, and their spells.</string>
+    <string name="character_deleted_snackbar">%1$s deleted</string>
+    <string name="character_hp_summary">HP %1$d / %2$d</string>
+    <string name="character_hp_summary_with_temp">HP %1$d / %2$d (+%3$d)</string>
+
+    <!-- Character Form -->
+    <string name="character_section_identity">Identity</string>
+    <string name="character_hint_name">Character Name *</string>
+    <string name="character_hint_species">Species / Race</string>
+    <string name="character_hint_class">Class</string>
+    <string name="character_hint_background">Background</string>
+    <string name="character_hint_level">Level *</string>
+    <string name="character_section_vitals">Combat Vitals</string>
+    <string name="character_hint_max_hp">Max HP *</string>
+    <string name="character_hint_current_hp">Current HP *</string>
+    <string name="character_hint_ac">AC *</string>
+    <string name="character_hint_initiative">Initiative</string>
+    <string name="character_hint_speed">Speed (ft)</string>
+    <string name="character_hint_proficiency">Prof Bonus</string>
+    <string name="character_section_abilities_range">Ability Scores (1–30)</string>
+    <string name="character_default_score">10</string>
+    <string name="character_default_speed">30</string>
+    <string name="character_default_proficiency">2</string>
+    <string name="character_mod_placeholder">--</string>
+    <string name="character_error_current_hp_exceeds_max">Cannot exceed Max HP</string>
+
+    <!-- Character Sheet -->
+    <string name="character_vital_init">INIT</string>
+    <string name="character_vital_speed">SPEED</string>
+    <string name="character_vital_prof">PROF</string>
+    <string name="character_action_combat">Combat</string>
+    <string name="character_action_spells">Spells</string>
+    <string name="character_action_pack">Pack</string>
+    <string name="character_section_abilities">Ability Scores</string>
+    <string name="character_section_saves">Saving Throws</string>
+    <string name="character_saves_hint">Tap to toggle proficiency</string>
+    <string name="character_section_skills">Skills</string>
+    <string name="character_skills_hint">Tap any skill row to toggle proficiency</string>
+    <string name="character_section_coin_pouch">Coin Pouch</string>
+    <string name="character_action_delete">Delete Character</string>
+    <string name="character_speed_ft">%1$dft</string>
+    <string name="character_save_chip">%1$s %2$s</string>
+    <string name="character_skill_label">%1$s (%2$s)</string>
+    <string name="character_proficient_badge">PRO</string>
+    <string name="character_unproficient_badge">—</string>
+</resources>

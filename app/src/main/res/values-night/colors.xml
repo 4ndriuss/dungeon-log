@@ -17,7 +17,6 @@
 
     <!-- Brand & Accents -->
     <color name="accent_gold">#E0B054</color>
-    <color name="accent_gold_dark">#B98932</color>
     <color name="accent_gold_on">#1B1408</color>
     <color name="accent_gold_container">#3A2D15</color>
     <color name="accent_gold_on_container">#F5D68E</color>

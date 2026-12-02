@@ -3,14 +3,14 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_canvas"
     android:clipToPadding="false"
     android:padding="@dimen/space_lg">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:paddingBottom="@dimen/space_xl">
 
         <!-- Active Character Hero Card (Parchment) -->
         <com.google.android.material.card.MaterialCardView
@@ -29,6 +29,7 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:baselineAligned="false"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
@@ -68,7 +69,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:letterSpacing="0.08"
-                            android:text="AC"
+                            android:text="@string/label_ac"
                             android:textColor="@color/text_on_parchment"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -94,7 +95,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="HP"
+                        android:text="@string/label_hp"
                         android:textColor="@color/text_on_parchment_muted"
                         android:textSize="12sp"
                         android:textStyle="bold" />
@@ -144,7 +145,10 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="@dimen/space_sm"
                         android:layout_weight="1"
-                        android:text="Combat"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:paddingHorizontal="8dp"
+                        android:text="@string/dashboard_action_combat"
                         app:icon="@drawable/ic_combat"
                         app:iconTint="@color/accent_gold_on" />
 
@@ -154,8 +158,11 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:maxLines="1"
                         android:minHeight="@dimen/touch_target_min"
-                        android:text="Sheet"
+                        android:paddingHorizontal="8dp"
+                        android:text="@string/dashboard_action_sheet"
                         android:textColor="@color/text_on_parchment"
                         app:cornerRadius="10dp"
                         app:strokeColor="@color/text_on_parchment_muted" />
@@ -181,14 +188,14 @@
                     style="@style/TextAppearance.DungeonLog.ParchmentTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Ready for the Table" />
+                    android:text="@string/dashboard_empty_title" />
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_sm"
                     android:lineSpacingMultiplier="1.25"
-                    android:text="Create your first adventurer to track hit points, spells, gear, and session notes offline."
+                    android:text="@string/dashboard_empty_body"
                     android:textColor="@color/text_on_parchment_muted"
                     android:textSize="14sp" />
 
@@ -209,7 +216,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_sm"
                     android:minHeight="@dimen/touch_target_min"
-                    android:text="Load Sample Cleric (Lyra)"
+                    android:text="@string/dashboard_load_sample"
                     android:textColor="@color/text_on_parchment"
                     app:cornerRadius="10dp"
                     app:strokeColor="@color/text_on_parchment_muted" />
@@ -223,7 +230,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_xl"
             android:layout_marginBottom="@dimen/space_sm"
-            android:text="Campaign Ledger" />
+            android:text="@string/dashboard_section_ledger" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -251,14 +258,14 @@
                         style="@style/TextAppearance.DungeonLog.StatValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="0" />
+                        android:text="@string/default_zero" />
 
                     <TextView
                         style="@style/TextAppearance.DungeonLog.StatLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Characters" />
+                        android:text="@string/dashboard_stat_characters" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -282,14 +289,14 @@
                         style="@style/TextAppearance.DungeonLog.StatValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="0" />
+                        android:text="@string/default_zero" />
 
                     <TextView
                         style="@style/TextAppearance.DungeonLog.StatLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Journal Notes" />
+                        android:text="@string/dashboard_stat_journal" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
@@ -301,7 +308,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_xl"
             android:layout_marginBottom="@dimen/space_sm"
-            android:text="Quick Actions" />
+            android:text="@string/dashboard_section_quick_actions" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -315,7 +322,10 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="@dimen/space_sm"
                 android:layout_weight="1"
-                android:text="New Hero"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:paddingHorizontal="8dp"
+                android:text="@string/dashboard_action_new_hero"
                 app:icon="@drawable/ic_add"
                 app:iconTint="@color/accent_gold" />
 
@@ -325,7 +335,10 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="New Note"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:paddingHorizontal="8dp"
+                android:text="@string/dashboard_action_new_note"
                 app:icon="@drawable/ic_journal"
                 app:iconTint="@color/accent_gold" />
         </LinearLayout>
@@ -336,7 +349,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_sm"
-            android:text="Open Dice Roller"
+            android:text="@string/dashboard_action_dice_roller"
             app:icon="@drawable/ic_dice"
             app:iconTint="@color/accent_gold" />
 
@@ -352,6 +365,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:baselineAligned="false"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:padding="@dimen/space_lg">
@@ -366,7 +380,7 @@
                         style="@style/TextAppearance.DungeonLog.StatLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Last Roll" />
+                        android:text="@string/dashboard_last_roll_label" />
 
                     <TextView
                         android:id="@+id/tv_last_roll_expression"
