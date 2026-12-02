@@ -11,9 +11,9 @@ This guide operationalizes **Section 14 (Definition of Done)** and **Phase 5 (Po
 Run all automated checks from the repository root before starting manual device QA (use `./gradlew` on macOS/Linux or `.\gradlew.bat` on Windows PowerShell):
 
 - [ ] `./gradlew assembleDebug` succeeds with 0 errors.
-- [ ] `./gradlew testDebugUnitTest` passes all local unit tests (`DndMathTest`, `DiceRollerLogicTest`, `InventorySpellbookLogicTest`, `JournalFilterTest`, `ValidationUtilsTest`, `ExampleUnitTest`).
+- [ ] `./gradlew testDebugUnitTest` passes all 62 local unit tests across 7 suites (`CombatLogicTest`, `DiceRollerLogicTest`, `DndMathTest`, `EdgeCaseValidationTest`, `InventorySpellbookLogicTest`, `JournalFilterTest`, `ValidationUtilsTest`).
 - [ ] `./gradlew lintDebug` completes with no fatal/blocking lint issues.
-- [ ] `./gradlew connectedDebugAndroidTest` passes on a running emulator or physical device.
+- [ ] `./gradlew connectedDebugAndroidTest` passes all 11 instrumented tests (`DungeonLogDatabaseTest`, `DungeonLogAppContextTest`) on a running emulator or physical device.
 
 ---
 
@@ -27,7 +27,7 @@ Run all automated checks from the repository root before starting manual device 
 | **Manage inventory and spells** | **Inventory**: Add, edit, toggle Equipped, tap `−`/`+` quantity, filter `All`/`Equipped`, edit `PP/GP/EP/SP/CP`, delete.<br>**Spellbook**: Add cantrip (`0`) and leveled spells (`1–9`), tap card to expand description, toggle Prepared, search by name/school/description, filter by chips, configure/adjust/reset slots, delete. | Live carried weight (`SUM(weight * quantity)`) and currency update immediately; spell search + chip filters combine accurately; slot changes stay synced between Spellbook and Combat Tracker. | [ ] |
 | **Roll common dice with modifiers** | Open **Dice**, test every die (`d4`, `d6`, `d8`, `d10`, `d12`, `d20`, `d100`), adjust count (`1–20`), adjust modifier (`-20` to `+20`) and tap reset, roll repeatedly, clear history. | Formula preview matches controls; breakdown shows individual rolls + modifier; total animates; single `1d20` displays **Natural 20** (emerald) or **Natural 1** (crimson) badge when rolled; history persists up to 50 recent rolls and mirrors the latest roll on Home Dashboard. | [ ] |
 | **Create and search journal entries** | Create entries across all 4 categories (`Session`, `NPC`, `Location`, `Note`), link one to a character and leave one `Campaign-wide`, add comma-separated tags, search by title/body/tag, combine with category chips, edit, delete. | Tags normalize and render as `#tag`; character name badge appears when linked; search + category chip filter updates in real time without lag. | [ ] |
-| **Handle invalid input without crashing** | Execute all negative/empty/out-of-range cases in [Section 1.6](#16-invalid-input--boundary-validation). | Inline `TextInputLayout` errors appear (or invalid dialog inputs are safely ignored); app never crashes or corrupts saved rows. | [ ] |
+| **Handle invalid input without crashing** | Execute all negative/empty/out-of-range cases in [Section 1.6](#16-invalid-input--boundary-validation). | Inline `TextInputLayout` errors appear and dialogs stay open until valid input is entered or canceled; app never crashes or corrupts saved rows. | [ ] |
 | **Usable on common Android phone sizes** | Verify on both Compact and Standard AVDs plus rotation (Sections [1.2](#12-compact--standard-screen-sizes) and [1.3](#13-landscape--configuration-rotation)). | No clipped labels, overlapping controls, or unreachable buttons; all scrollable views reach their bottom actions cleanly. | [ ] |
 
 ---
@@ -121,7 +121,7 @@ Test each invalid input and confirm the app blocks invalid writes gracefully wit
 | **Character Form** | Level `0`, `21`, or blank | Shows `"1–20"` or `"Enter a valid number"` inline error; blocks save. | [ ] |
 | **Character Form** | Max HP `0` or `1000`; Current HP `-1` or `1000` | Inline range errors (`1–999` / `0–999`); if valid Current HP > Max HP, Current HP is safely clamped to `maxHp` on save. | [ ] |
 | **Character Form** | AC `0`/`51`; Initiative `-21`/`31`; Speed `-1`/`301`; Proficiency `0`/`13`; any Ability Score `0`/`31` | Shows inline range error (`1–50`, `-20–30`, `0–300`, `1–12`, `1–30`) and `--` in modifier preview for invalid ability scores. | [ ] |
-| **Combat Tracker — Damage / Heal / Temp HP dialogs** | Empty input, non-numeric input, or negative value (`-5`) | Confirming safely ignores invalid input without crashing or altering HP. | [ ] |
+| **Combat Tracker — Damage / Heal / Temp HP dialogs** | Empty input, non-numeric input, negative value (`-5`), or extreme value (`> 9999`) | Dialog stays open and displays an inline `TextInputLayout` error (`This field is required`, `Enter a valid number`, or allowed range); does not alter HP or crash. | [ ] |
 | **Combat Tracker — Configure Spell Slots** | Empty input or value `> 9` (e.g., `99`) | Empty defaults to `0`; values clamp cleanly to `0–9`, and `spellSlotsUsed` clamps `≤ spellSlotsMax`. | [ ] |
 | **Inventory — Add/Edit Item dialog** | Blank Name; Quantity `-1` or blank; Weight `-0.5`, `.`, or blank | Dialog stays open and displays inline errors (`This field is required`, `0 or higher`, `0.0 or higher`). | [ ] |
 | **Inventory — Edit Coins dialog** | Blank or negative value in any of `PP`, `GP`, `EP`, `SP`, `CP` | Dialog stays open and flags invalid coin inputs with `"0+"`. | [ ] |

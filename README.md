@@ -290,7 +290,7 @@ app/src/main/java/com/example/dungeonlog/
 | Android SDK | `minSdk` / `targetSdk` / `compileSdk` | `24` / `37` / `37` |
 | Build Tooling | Android Gradle Plugin / Gradle | `9.3.3` / `9.5.0` |
 | UI & Styling | XML + ViewBinding, Material Components, ConstraintLayout, RecyclerView | `1.14.0` / `2.2.2` / `1.4.0` |
-| Core AndroidX | AppCompat | `1.8.0` |
+| Core AndroidX | AppCompat, Core SplashScreen | `1.8.0` / `1.2.0` |
 | Persistence | Room (`room-runtime`, `room-compiler`), SharedPreferences | `2.8.5` |
 | Architecture | Lifecycle (`viewmodel`, `livedata`, `common-java8`) | `2.11.1` |
 | Navigation | Navigation Component (`navigation-fragment`, `navigation-ui`) | `2.10.2` |
@@ -340,13 +340,16 @@ Use `./gradlew` on macOS/Linux or `.\gradlew.bat` on Windows PowerShell:
 
 ## Testing & QA
 
-Local unit tests under `app/src/test/java/com/example/dungeonlog/` cover core tabletop math, filtering, and validation logic:
+Local unit tests (`62` tests across `7` suites under `app/src/test/java/com/example/dungeonlog/`) and instrumented Room persistence tests (`11` tests across `2` suites under `app/src/androidTest/java/com/example/dungeonlog/`) verify core tabletop math, validation, filtering, and database integrity:
 
 - `DndMathTest` — ability modifiers (including odd/negative scores), modifier formatting, proficiency tiers, damage/Temp HP absorption, healing clamping, CSV round-trips, and dice rolls.
+- `CombatLogicTest` — damage/Temp HP absorption, healing clamping, Long Rest Hit Dice recovery and spell slot reset, condition toggling, and saving throw / skill modifier calculations.
+- `EdgeCaseValidationTest` — whitespace, negative/overflow numeric strings, `NaN`/`Infinity` doubles, malformed CSV inputs, and boundary clamping.
 - `DiceRollerLogicTest` — bounds for `d4`–`d100`, multi-dice positive/negative modifiers, and single-`d20` Natural 20 / Natural 1 detection.
 - `InventorySpellbookLogicTest` — carried weight calculation, equipped filtering, spell filtering (prepared, level, search), and spell slot clamping.
 - `JournalFilterTest` — category filtering, case-insensitive title/content/tag search, and combined filters.
 - `ValidationUtilsTest` — blank checks, integer/double parsing (`NaN`/invalid input safety), clamping, and inclusive range validation.
+- `DungeonLogDatabaseTest` & `DungeonLogAppContextTest` (`androidTest`) — in-memory Room persistence for all 5 entities, SQL carried-weight totals, foreign-key `CASCADE` (items/spells) and `SET NULL` (journal entries) behavior, and dice roll ordering/clearing.
 
 For the full manual QA verification matrix (screen sizes, landscape rotation, theme switching, persistence across force-stop, invalid inputs, and delete confirmations) and portfolio screenshot capture workflow, see [docs/QA_AND_SCREENSHOT_GUIDE.md](docs/QA_AND_SCREENSHOT_GUIDE.md).
 
@@ -359,7 +362,7 @@ For the full manual QA verification matrix (screen sizes, landscape rotation, th
 - [x] **Phase 2 — Character Sheet**: Multi-character roster, validated Create/Edit character form with live modifier previews, and scrollable Character Sheet with interactive saves and skills.
 - [x] **Phase 3 — Session Tools**: Combat Tracker (HP/Temp HP, Hit Dice, Conditions, Spell Slots, Long Rest), Inventory & 5-coin currency pouch, Spellbook with search/filters/slots, and Dice Roller with persisted history.
 - [x] **Phase 4 — Campaign Notes**: Categorized Campaign Journal (`SESSION`, `NPC`, `LOCATION`, `NOTE`), character association (`SET_NULL`), tag normalization, search/filter chips, and empty states.
-- [x] **Phase 5 — Polish & Portfolio Readiness**: Dark Obsidian & Light Parchment themes, Settings with destructive-action safeguards and sample hero seeder, validation & unit tests, QA checklist, and portfolio documentation.
+- [x] **Phase 5 — Polish & Portfolio Readiness**: Custom fantasy adaptive app icon & AndroidX Splash Screen, Dark Obsidian & Light Parchment themes, hardened dialog/form validation, modular string resources & Android Lint cleanup, expanded unit & Room persistence instrumented tests, QA checklist, and portfolio documentation.
 
 ### Future Enhancements (Phase 6)
 - [ ] **Cloud Sync & Accounts**: Firebase Authentication and Cloud Firestore multi-device synchronization.
