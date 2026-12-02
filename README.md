@@ -309,7 +309,7 @@ app/src/main/java/com/example/dungeonlog/
 ### Clone & Run
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/4ndriuss/dungeon-log.git
 cd dungeon-log
 ```
 
