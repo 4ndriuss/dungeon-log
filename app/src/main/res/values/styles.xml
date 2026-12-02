@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Card Styles (never nest cards) -->
+    <style name="Widget.DungeonLog.Card.Slate" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardBackgroundColor">@color/surface_card</item>
+        <item name="strokeColor">@color/stroke_subtle</item>
+        <item name="strokeWidth">@dimen/card_stroke</item>
+        <item name="cardCornerRadius">@dimen/card_radius</item>
+        <item name="cardElevation">0dp</item>
+    </style>
+
+    <style name="Widget.DungeonLog.Card.Parchment" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardBackgroundColor">@color/surface_parchment</item>
+        <item name="strokeColor">@color/surface_parchment_stroke</item>
+        <item name="strokeWidth">1.5dp</item>
+        <item name="cardCornerRadius">@dimen/card_radius</item>
+        <item name="cardElevation">2dp</item>
+    </style>
+
+    <!-- Button Styles -->
+    <style name="Widget.DungeonLog.Button.Gold" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/accent_gold</item>
+        <item name="android:textColor">@color/accent_gold_on</item>
+        <item name="android:minHeight">@dimen/touch_target_min</item>
+        <item name="cornerRadius">10dp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Widget.DungeonLog.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="strokeColor">@color/stroke_subtle</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:minHeight">@dimen/touch_target_min</item>
+        <item name="cornerRadius">10dp</item>
+    </style>
+
+    <style name="Widget.DungeonLog.Button.Combat" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:minHeight">@dimen/combat_button_height</item>
+        <item name="android:minWidth">@dimen/touch_target_min</item>
+        <item name="cornerRadius">10dp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+    </style>
+
+    <!-- Typography Hierarchy -->
+    <style name="TextAppearance.DungeonLog.DisplayTitle" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:fontFamily">serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <style name="TextAppearance.DungeonLog.SectionHeader" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:fontFamily">serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <style name="TextAppearance.DungeonLog.ParchmentTitle" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:fontFamily">serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text_on_parchment</item>
+    </style>
+
+    <style name="TextAppearance.DungeonLog.StatValue" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <style name="TextAppearance.DungeonLog.StatLabel" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.08</item>
+    </style>
+</resources>

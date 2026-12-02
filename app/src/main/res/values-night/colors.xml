@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark (Obsidian Navy & Warm Parchment) Semantic Palette -->
+    <color name="bg_canvas">#111622</color>
+    <color name="surface_bar">#182030</color>
+    <color name="surface_card">#1F293B</color>
+    <color name="surface_card_elevated">#28354B</color>
+    <color name="surface_parchment">#F3E8D2</color>
+    <color name="surface_parchment_stroke">#C9B58C</color>
+    <color name="stroke_subtle">#313F58</color>
+
+    <!-- Text Tokens -->
+    <color name="text_primary">#F4F0E6</color>
+    <color name="text_secondary">#B4BECF</color>
+    <color name="text_on_parchment">#231A10</color>
+    <color name="text_on_parchment_muted">#5B4935</color>
+
+    <!-- Brand & Accents -->
+    <color name="accent_gold">#E0B054</color>
+    <color name="accent_gold_dark">#B98932</color>
+    <color name="accent_gold_on">#1B1408</color>
+    <color name="accent_gold_container">#3A2D15</color>
+    <color name="accent_gold_on_container">#F5D68E</color>
+
+    <!-- Semantic Combat & D&D Colors -->
+    <color name="hp_crimson">#DC5A41</color>
+    <color name="hp_crimson_container">#3E1E1B</color>
+    <color name="hp_temp_blue">#58A0EB</color>
+    <color name="hp_temp_blue_container">#1B2F45</color>
+    <color name="heal_emerald">#45B67E</color>
+    <color name="heal_emerald_container">#183628</color>
+    <color name="spell_violet">#9D82E6</color>
+    <color name="spell_violet_container">#2B2344</color>
+    <color name="danger_red">#E05252</color>
+</resources>

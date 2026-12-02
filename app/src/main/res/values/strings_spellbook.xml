@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Owned by Spellbook module (Kiro) -->
+    <string name="spellbook_empty_title">No spells inscribed</string>
+    <string name="spellbook_empty_body">Record cantrips and leveled spells to track preparations and spell slots during sessions.</string>
+    <string name="spellbook_add_spell">Add Spell</string>
+    <string name="spellbook_edit_spell">Edit Spell</string>
+</resources>

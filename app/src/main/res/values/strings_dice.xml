@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Owned by Dice Roller module (GitHub Copilot) -->
+    <string name="dice_roll_button">Roll Dice</string>
+    <string name="dice_recent_rolls">Recent Rolls</string>
+    <string name="dice_clear_history">Clear History</string>
+    <string name="dice_empty_history">No rolls yet. Pick a die and roll to begin.</string>
+</resources>

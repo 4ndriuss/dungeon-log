@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DungeonLog</string>
+
+    <!-- Bottom Nav & Screen Titles -->
+    <string name="nav_dashboard">Home</string>
+    <string name="nav_characters">Characters</string>
+    <string name="nav_journal">Journal</string>
+    <string name="nav_dice">Dice</string>
+    <string name="nav_settings">Settings</string>
+
+    <string name="title_dashboard">DungeonLog</string>
+    <string name="title_characters">Characters</string>
+    <string name="title_character_create">New Character</string>
+    <string name="title_character_edit">Edit Character</string>
+    <string name="title_character_sheet">Character Sheet</string>
+    <string name="title_combat_tracker">Combat Tracker</string>
+    <string name="title_spellbook">Spellbook</string>
+    <string name="title_inventory">Inventory</string>
+    <string name="title_journal">Campaign Journal</string>
+    <string name="title_journal_editor">Journal Entry</string>
+    <string name="title_dice_roller">Dice Roller</string>
+    <string name="title_settings">Settings</string>
+
+    <!-- Common Actions -->
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_add">Add</string>
+    <string name="action_close">Close</string>
+    <string name="action_confirm">Confirm</string>
+    <string name="action_create_character">Create Character</string>
+
+    <!-- Common Validation -->
+    <string name="error_required">This field is required</string>
+    <string name="error_invalid_number">Enter a valid number</string>
+    <string name="error_out_of_range">Value is out of allowed range</string>
+
+    <!-- Shared Stub Copy -->
+    <string name="stub_coming_soon">Module ready for implementation</string>
+
+    <!-- Legal Disclaimer -->
+    <string name="disclaimer_dnd">DungeonLog is an unofficial fan-made companion app and is not affiliated with or endorsed by Wizards of the Coast. Dungeons &amp; Dragons is a trademark of Wizards of the Coast LLC.</string>
+</resources>

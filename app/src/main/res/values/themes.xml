@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.DungeonLog" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/accent_gold</item>
+        <item name="colorOnPrimary">@color/accent_gold_on</item>
+        <item name="colorPrimaryContainer">@color/accent_gold_container</item>
+        <item name="colorOnPrimaryContainer">@color/accent_gold_on_container</item>
+
+        <item name="colorSecondary">@color/spell_violet</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorSecondaryContainer">@color/spell_violet_container</item>
+        <item name="colorOnSecondaryContainer">@color/text_primary</item>
+
+        <item name="colorTertiary">@color/heal_emerald</item>
+        <item name="colorError">@color/danger_red</item>
+
+        <item name="android:colorBackground">@color/bg_canvas</item>
+        <item name="android:windowBackground">@color/bg_canvas</item>
+        <item name="colorSurface">@color/surface_card</item>
+        <item name="colorSurfaceVariant">@color/surface_card_elevated</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="colorOutline">@color/stroke_subtle</item>
+        <item name="colorOutlineVariant">@color/stroke_subtle</item>
+
+        <item name="android:statusBarColor">@color/surface_bar</item>
+        <item name="android:navigationBarColor">@color/surface_bar</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

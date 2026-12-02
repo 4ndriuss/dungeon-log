@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Owned by Journal module (Coordinator) -->
+    <string name="journal_empty_title">No campaign notes yet</string>
+    <string name="journal_empty_body">Log session recaps, key NPCs, locations, and mysteries so nothing gets lost between games.</string>
+    <string name="journal_add_entry">New Entry</string>
+    <string name="journal_edit_entry">Edit Entry</string>
+    <string name="journal_search_hint">Search title, notes, or tags…</string>
+    <string name="journal_delete_title">Delete Journal Entry?</string>
+    <string name="journal_delete_message">This note will be permanently removed from your campaign journal.</string>
+    <string name="journal_filter_all">All</string>
+    <string name="journal_category_session">Session</string>
+    <string name="journal_category_npc">NPC</string>
+    <string name="journal_category_location">Location</string>
+    <string name="journal_category_note">Note</string>
+    <string name="journal_no_character">Campaign-wide (No character)</string>
+</resources>

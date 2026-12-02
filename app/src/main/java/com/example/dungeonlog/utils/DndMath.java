@@ -1,0 +1,250 @@
+package com.example.dungeonlog.utils;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Random;
+import java.util.Set;
+
+public final class DndMath {
+
+    public static final int SPELL_SLOT_LEVELS = 9;
+    public static final int[] SUPPORTED_DICE = {4, 6, 8, 10, 12, 20, 100};
+
+    private DndMath() {
+    }
+
+    public static int abilityModifier(int abilityScore) {
+        return Math.floorDiv(abilityScore - 10, 2);
+    }
+
+    @NonNull
+    public static String formatModifier(int modifier) {
+        return modifier >= 0 ? "+" + modifier : String.valueOf(modifier);
+    }
+
+    public static int proficiencyBonusForLevel(int level) {
+        int clamped = Math.max(1, Math.min(20, level));
+        return 2 + (clamped - 1) / 4;
+    }
+
+    /**
+     * Applies damage against tempHp first, then currentHp (clamped at 0).
+     * Returns int[]{newCurrentHp, newTempHp}.
+     */
+    @NonNull
+    public static int[] applyDamage(int currentHp, int tempHp, int damageAmount) {
+        int dmg = Math.max(0, damageAmount);
+        int absorbed = Math.min(Math.max(0, tempHp), dmg);
+        int remaining = dmg - absorbed;
+        int newTemp = Math.max(0, tempHp) - absorbed;
+        int newCurrent = Math.max(0, currentHp - remaining);
+        return new int[]{newCurrent, newTemp};
+    }
+
+    /**
+     * Applies healing clamped at maxHp.
+     */
+    public static int applyHealing(int currentHp, int maxHp, int healAmount) {
+        int heal = Math.max(0, healAmount);
+        return Math.min(Math.max(1, maxHp), Math.max(0, currentHp) + heal);
+    }
+
+    @NonNull
+    public static int[] parseIntArrayCsv(@Nullable String csv, int length) {
+        int[] result = new int[length];
+        if (csv == null || csv.trim().isEmpty()) {
+            return result;
+        }
+        String[] parts = csv.split(",");
+        for (int i = 0; i < Math.min(parts.length, length); i++) {
+            try {
+                result[i] = Math.max(0, Integer.parseInt(parts[i].trim()));
+            } catch (NumberFormatException ignored) {
+                result[i] = 0;
+            }
+        }
+        return result;
+    }
+
+    @NonNull
+    public static String toIntArrayCsv(@NonNull int[] values) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < values.length; i++) {
+            if (i > 0) {
+                sb.append(',');
+            }
+            sb.append(Math.max(0, values[i]));
+        }
+        return sb.toString();
+    }
+
+    @NonNull
+    public static Set<String> parseCsvSet(@Nullable String csv) {
+        Set<String> set = new LinkedHashSet<>();
+        if (csv == null || csv.trim().isEmpty()) {
+            return set;
+        }
+        for (String token : csv.split(",")) {
+            String trimmed = token.trim();
+            if (!trimmed.isEmpty()) {
+                set.add(trimmed);
+            }
+        }
+        return set;
+    }
+
+    @NonNull
+    public static String toCsvString(@NonNull Set<String> values) {
+        StringBuilder sb = new StringBuilder();
+        boolean first = true;
+        for (String value : values) {
+            if (value == null || value.trim().isEmpty()) {
+                continue;
+            }
+            if (!first) {
+                sb.append(',');
+            }
+            sb.append(value.trim());
+            first = false;
+        }
+        return sb.toString();
+    }
+
+    @NonNull
+    public static String formatWeight(double weight) {
+        if (Math.abs(weight - Math.rint(weight)) < 0.005) {
+            return String.format(Locale.US, "%d lb", (long) Math.rint(weight));
+        }
+        return String.format(Locale.US, "%.1f lb", weight);
+    }
+
+    @NonNull
+    public static String formatDiceExpression(int count, int sides, int modifier) {
+        String base = count + "d" + sides;
+        if (modifier > 0) {
+            return base + " + " + modifier;
+        } else if (modifier < 0) {
+            return base + " - " + Math.abs(modifier);
+        }
+        return base;
+    }
+
+    @NonNull
+    public static DiceResult rollDice(int count, int sides, int modifier, @NonNull Random random) {
+        int safeCount = Math.max(1, Math.min(20, count));
+        int safeSides = Math.max(2, sides);
+        List<Integer> rolls = new ArrayList<>(safeCount);
+        int sum = 0;
+        for (int i = 0; i < safeCount; i++) {
+            int value = random.nextInt(safeSides) + 1;
+            rolls.add(value);
+            sum += value;
+        }
+        int total = sum + modifier;
+        String expression = formatDiceExpression(safeCount, safeSides, modifier);
+        StringBuilder breakdown = new StringBuilder();
+        breakdown.append('[');
+        for (int i = 0; i < rolls.size(); i++) {
+            if (i > 0) {
+                breakdown.append(", ");
+            }
+            breakdown.append(rolls.get(i));
+        }
+        breakdown.append(']');
+        if (modifier > 0) {
+            breakdown.append(" + ").append(modifier);
+        } else if (modifier < 0) {
+            breakdown.append(" - ").append(Math.abs(modifier));
+        }
+        boolean isNatural20 = safeCount == 1 && safeSides == 20 && rolls.get(0) == 20;
+        boolean isNatural1 = safeCount == 1 && safeSides == 20 && rolls.get(0) == 1;
+        return new DiceResult(
+                expression,
+                breakdown.toString(),
+                Collections.unmodifiableList(rolls),
+                modifier,
+                total,
+                isNatural20,
+                isNatural1
+        );
+    }
+
+    public static final class DiceResult {
+        @NonNull
+        public final String expression;
+        @NonNull
+        public final String breakdown;
+        @NonNull
+        public final List<Integer> rolls;
+        public final int modifier;
+        public final int total;
+        public final boolean isNatural20;
+        public final boolean isNatural1;
+
+        public DiceResult(
+                @NonNull String expression,
+                @NonNull String breakdown,
+                @NonNull List<Integer> rolls,
+                int modifier,
+                int total,
+                boolean isNatural20,
+                boolean isNatural1
+        ) {
+            this.expression = expression;
+            this.breakdown = breakdown;
+            this.rolls = rolls;
+            this.modifier = modifier;
+            this.total = total;
+            this.isNatural20 = isNatural20;
+            this.isNatural1 = isNatural1;
+        }
+    }
+
+    public static final List<String> STANDARD_CONDITIONS = Collections.unmodifiableList(Arrays.asList(
+            "Blinded",
+            "Charmed",
+            "Deafened",
+            "Exhaustion",
+            "Frightened",
+            "Grappled",
+            "Incapacitated",
+            "Invisible",
+            "Paralyzed",
+            "Petrified",
+            "Poisoned",
+            "Prone",
+            "Restrained",
+            "Stunned",
+            "Unconscious"
+    ));
+
+    public static final String[] ABILITY_KEYS = {"STR", "DEX", "CON", "INT", "WIS", "CHA"};
+
+    public static final String[][] SKILLS = {
+            {"Acrobatics", "DEX"},
+            {"Animal Handling", "WIS"},
+            {"Arcana", "INT"},
+            {"Athletics", "STR"},
+            {"Deception", "CHA"},
+            {"History", "INT"},
+            {"Insight", "WIS"},
+            {"Intimidation", "CHA"},
+            {"Investigation", "INT"},
+            {"Medicine", "WIS"},
+            {"Nature", "INT"},
+            {"Perception", "WIS"},
+            {"Performance", "CHA"},
+            {"Persuasion", "CHA"},
+            {"Religion", "INT"},
+            {"Sleight of Hand", "DEX"},
+            {"Stealth", "DEX"},
+            {"Survival", "WIS"}
+    };
+}

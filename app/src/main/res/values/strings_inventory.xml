@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Owned by Inventory module (Kiro) -->
+    <string name="inventory_empty_title">Pack is empty</string>
+    <string name="inventory_empty_body">Add weapons, armor, potions, and gear to track carried weight and equipped loadouts.</string>
+    <string name="inventory_add_item">Add Item</string>
+    <string name="inventory_edit_item">Edit Item</string>
+</resources>

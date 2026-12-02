@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/dashboardFragment">
+
+    <action
+        android:id="@+id/action_global_settings"
+        app:destination="@id/settingsFragment" />
+
+    <fragment
+        android:id="@+id/dashboardFragment"
+        android:name="com.example.dungeonlog.ui.dashboard.DashboardFragment"
+        android:label="@string/title_dashboard">
+        <action
+            android:id="@+id/action_dashboard_to_characterSheet"
+            app:destination="@id/characterSheetFragment" />
+        <action
+            android:id="@+id/action_dashboard_to_combatTracker"
+            app:destination="@id/combatTrackerFragment" />
+        <action
+            android:id="@+id/action_dashboard_to_characterForm"
+            app:destination="@id/characterFormFragment" />
+        <action
+            android:id="@+id/action_dashboard_to_journalEditor"
+            app:destination="@id/journalEditorFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/characterListFragment"
+        android:name="com.example.dungeonlog.ui.character.CharacterListFragment"
+        android:label="@string/title_characters">
+        <action
+            android:id="@+id/action_characterList_to_characterForm"
+            app:destination="@id/characterFormFragment" />
+        <action
+            android:id="@+id/action_characterList_to_characterSheet"
+            app:destination="@id/characterSheetFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/characterFormFragment"
+        android:name="com.example.dungeonlog.ui.character.CharacterFormFragment"
+        android:label="@string/title_character_create">
+        <argument
+            android:name="character_id"
+            android:defaultValue="-1"
+            app:argType="integer" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/characterSheetFragment"
+        android:name="com.example.dungeonlog.ui.character.CharacterSheetFragment"
+        android:label="@string/title_character_sheet">
+        <argument
+            android:name="character_id"
+            android:defaultValue="-1"
+            app:argType="integer" />
+        <action
+            android:id="@+id/action_characterSheet_to_characterForm"
+            app:destination="@id/characterFormFragment" />
+        <action
+            android:id="@+id/action_characterSheet_to_combatTracker"
+            app:destination="@id/combatTrackerFragment" />
+        <action
+            android:id="@+id/action_characterSheet_to_spellbook"
+            app:destination="@id/spellbookFragment" />
+        <action
+            android:id="@+id/action_characterSheet_to_inventory"
+            app:destination="@id/inventoryFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/combatTrackerFragment"
+        android:name="com.example.dungeonlog.ui.combat.CombatTrackerFragment"
+        android:label="@string/title_combat_tracker">
+        <argument
+            android:name="character_id"
+            android:defaultValue="-1"
+            app:argType="integer" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/spellbookFragment"
+        android:name="com.example.dungeonlog.ui.spellbook.SpellbookFragment"
+        android:label="@string/title_spellbook">
+        <argument
+            android:name="character_id"
+            android:defaultValue="-1"
+            app:argType="integer" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/inventoryFragment"
+        android:name="com.example.dungeonlog.ui.inventory.InventoryFragment"
+        android:label="@string/title_inventory">
+        <argument
+            android:name="character_id"
+            android:defaultValue="-1"
+            app:argType="integer" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/journalFragment"
+        android:name="com.example.dungeonlog.ui.journal.JournalFragment"
+        android:label="@string/title_journal">
+        <action
+            android:id="@+id/action_journal_to_journalEditor"
+            app:destination="@id/journalEditorFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/journalEditorFragment"
+        android:name="com.example.dungeonlog.ui.journal.JournalEditorFragment"
+        android:label="@string/title_journal_editor">
+        <argument
+            android:name="entry_id"
+            android:defaultValue="-1"
+            app:argType="integer" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/diceRollerFragment"
+        android:name="com.example.dungeonlog.ui.dice.DiceRollerFragment"
+        android:label="@string/title_dice_roller" />
+
+    <fragment
+        android:id="@+id/settingsFragment"
+        android:name="com.example.dungeonlog.ui.settings.SettingsFragment"
+        android:label="@string/title_settings" />
+
+</navigation>
