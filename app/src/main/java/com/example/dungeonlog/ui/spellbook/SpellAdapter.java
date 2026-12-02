@@ -1,0 +1,145 @@
+package com.example.dungeonlog.ui.spellbook;
+
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.ListAdapter;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.example.dungeonlog.data.entity.SpellEntity;
+import com.example.dungeonlog.databinding.ItemSpellBinding;
+
+import java.util.HashSet;
+import java.util.Set;
+
+public class SpellAdapter extends ListAdapter<SpellEntity, SpellAdapter.SpellViewHolder> {
+
+    public interface SpellActionListener {
+        void onTogglePrepared(@NonNull SpellEntity spell, boolean prepared);
+        void onEditSpell(@NonNull SpellEntity spell);
+        void onDeleteSpell(@NonNull SpellEntity spell);
+    }
+
+    private final SpellActionListener listener;
+    private final Set<Integer> expandedIds = new HashSet<>();
+
+    public SpellAdapter(@NonNull SpellActionListener listener) {
+        super(DIFF_CALLBACK);
+        this.listener = listener;
+    }
+
+    @NonNull
+    @Override
+    public SpellViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        ItemSpellBinding binding = ItemSpellBinding.inflate(
+                LayoutInflater.from(parent.getContext()),
+                parent,
+                false
+        );
+        return new SpellViewHolder(binding);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull SpellViewHolder holder, int position) {
+        SpellEntity spell = getItem(position);
+        boolean isExpanded = expandedIds.contains(spell.id);
+        holder.bind(spell, isExpanded, listener, () -> {
+            if (expandedIds.contains(spell.id)) {
+                expandedIds.remove(spell.id);
+            } else {
+                expandedIds.add(spell.id);
+            }
+            int adapterPos = holder.getBindingAdapterPosition();
+            if (adapterPos != RecyclerView.NO_POSITION) {
+                notifyItemChanged(adapterPos);
+            }
+        });
+    }
+
+    static class SpellViewHolder extends RecyclerView.ViewHolder {
+        private final ItemSpellBinding binding;
+
+        SpellViewHolder(@NonNull ItemSpellBinding binding) {
+            super(binding.getRoot());
+            this.binding = binding;
+        }
+
+        void bind(
+                @NonNull SpellEntity spell,
+                boolean expanded,
+                @NonNull SpellActionListener listener,
+                @NonNull Runnable onToggleExpand
+        ) {
+            binding.tvSpellLevel.setText(spell.level == 0 ? "CANTRIP" : "LV " + spell.level);
+            binding.tvSpellSchool.setText(spell.school);
+            binding.tvSpellName.setText(spell.name);
+
+            String meta = buildMetaLine(spell);
+            if (meta.isEmpty()) {
+                binding.tvSpellMeta.setVisibility(View.GONE);
+            } else {
+                binding.tvSpellMeta.setVisibility(View.VISIBLE);
+                binding.tvSpellMeta.setText(meta);
+            }
+
+            if (spell.description.isEmpty()) {
+                binding.tvSpellDescription.setVisibility(View.GONE);
+            } else {
+                binding.tvSpellDescription.setVisibility(View.VISIBLE);
+                binding.tvSpellDescription.setMaxLines(expanded ? Integer.MAX_VALUE : 2);
+                binding.tvSpellDescription.setText(spell.description);
+            }
+
+            binding.cbSpellPrepared.setOnCheckedChangeListener(null);
+            binding.cbSpellPrepared.setChecked(spell.prepared);
+            binding.cbSpellPrepared.setOnCheckedChangeListener((buttonView, isChecked) ->
+                    listener.onTogglePrepared(spell, isChecked)
+            );
+
+            binding.getRoot().setOnClickListener(v -> onToggleExpand.run());
+            binding.btnEditSpell.setOnClickListener(v -> listener.onEditSpell(spell));
+            binding.btnDeleteSpell.setOnClickListener(v -> listener.onDeleteSpell(spell));
+        }
+
+        @NonNull
+        private String buildMetaLine(@NonNull SpellEntity spell) {
+            StringBuilder sb = new StringBuilder();
+            appendSegment(sb, spell.castingTime);
+            appendSegment(sb, spell.range);
+            appendSegment(sb, spell.duration);
+            appendSegment(sb, spell.components);
+            return sb.toString();
+        }
+
+        private void appendSegment(@NonNull StringBuilder sb, @NonNull String part) {
+            if (!part.trim().isEmpty()) {
+                if (sb.length() > 0) sb.append(" · ");
+                sb.append(part.trim());
+            }
+        }
+    }
+
+    private static final DiffUtil.ItemCallback<SpellEntity> DIFF_CALLBACK =
+            new DiffUtil.ItemCallback<SpellEntity>() {
+                @Override
+                public boolean areItemsTheSame(@NonNull SpellEntity oldItem, @NonNull SpellEntity newItem) {
+                    return oldItem.id == newItem.id;
+                }
+
+                @Override
+                public boolean areContentsTheSame(@NonNull SpellEntity oldItem, @NonNull SpellEntity newItem) {
+                    return oldItem.name.equals(newItem.name)
+                            && oldItem.level == newItem.level
+                            && oldItem.school.equals(newItem.school)
+                            && oldItem.castingTime.equals(newItem.castingTime)
+                            && oldItem.range.equals(newItem.range)
+                            && oldItem.duration.equals(newItem.duration)
+                            && oldItem.components.equals(newItem.components)
+                            && oldItem.description.equals(newItem.description)
+                            && oldItem.prepared == newItem.prepared;
+                }
+            };
+}

@@ -1,8 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Owned by Spellbook module (Kiro) -->
     <string name="spellbook_empty_title">No spells inscribed</string>
     <string name="spellbook_empty_body">Record cantrips and leveled spells to track preparations and spell slots during sessions.</string>
     <string name="spellbook_add_spell">Add Spell</string>
     <string name="spellbook_edit_spell">Edit Spell</string>
+    <string name="spellbook_search_hint">Search spells by name, school, or effect…</string>
+    <string name="spellbook_filter_all">All</string>
+    <string name="spellbook_filter_prepared">Prepared</string>
+    <string name="spellbook_filter_cantrip">Cantrips</string>
+    <string name="spellbook_slots_title">Spell Slots</string>
+    <string name="spellbook_configure_slots">Configure</string>
+    <string name="spellbook_reset_slots">Reset Used</string>
+    <string name="spellbook_prepared_label">Prepared</string>
+    <string name="spellbook_delete_title">Delete Spell?</string>
+    <string name="spellbook_delete_message">Remove this spell from the character\'s spellbook?</string>
 </resources>

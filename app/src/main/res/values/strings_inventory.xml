@@ -1,8 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Owned by Inventory module (Kiro) -->
     <string name="inventory_empty_title">Pack is empty</string>
     <string name="inventory_empty_body">Add weapons, armor, potions, and gear to track carried weight and equipped loadouts.</string>
     <string name="inventory_add_item">Add Item</string>
     <string name="inventory_edit_item">Edit Item</string>
+    <string name="inventory_edit_coins">Edit Coins</string>
+    <string name="inventory_filter_all">All</string>
+    <string name="inventory_filter_equipped">Equipped</string>
+    <string name="inventory_delete_title">Delete Item?</string>
+    <string name="inventory_delete_message">Remove this item from the character\'s pack?</string>
+    <string name="inventory_equipped_label">Equipped</string>
 </resources>

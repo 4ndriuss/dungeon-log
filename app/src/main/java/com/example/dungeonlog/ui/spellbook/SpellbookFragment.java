@@ -1,27 +1,374 @@
 package com.example.dungeonlog.ui.spellbook;
 
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.InputType;
+import android.text.TextWatcher;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
+import androidx.core.widget.NestedScrollView;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.Navigation;
+import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.dungeonlog.R;
-import com.example.dungeonlog.databinding.FragmentStubBinding;
+import com.example.dungeonlog.data.entity.CharacterEntity;
+import com.example.dungeonlog.data.entity.SpellEntity;
+import com.example.dungeonlog.databinding.DialogSpellFormBinding;
+import com.example.dungeonlog.databinding.FragmentSpellbookBinding;
+import com.example.dungeonlog.utils.DndMath;
+import com.example.dungeonlog.utils.NavArgs;
+import com.example.dungeonlog.utils.PreferencesManager;
+import com.example.dungeonlog.utils.ValidationUtils;
+import com.example.dungeonlog.viewmodel.SpellbookViewModel;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 
 public class SpellbookFragment extends Fragment {
 
-    private FragmentStubBinding binding;
+    private FragmentSpellbookBinding binding;
+    private SpellbookViewModel viewModel;
+    private PreferencesManager preferencesManager;
+    private SpellAdapter adapter;
+
+    private int characterId = -1;
+    private CharacterEntity currentCharacter;
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        binding = FragmentStubBinding.inflate(inflater, container, false);
-        binding.tvStubTitle.setText(R.string.title_spellbook);
+        binding = FragmentSpellbookBinding.inflate(inflater, container, false);
         return binding.getRoot();
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        viewModel = new ViewModelProvider(this).get(SpellbookViewModel.class);
+        preferencesManager = new PreferencesManager(requireContext());
+
+        if (getArguments() != null) {
+            characterId = getArguments().getInt(NavArgs.ARG_CHARACTER_ID, -1);
+        }
+        if (characterId <= 0) {
+            characterId = preferencesManager.getActiveCharacterId();
+        }
+        if (characterId <= 0) {
+            Navigation.findNavController(view).popBackStack();
+            return;
+        }
+
+        viewModel.init(characterId);
+
+        adapter = new SpellAdapter(new SpellAdapter.SpellActionListener() {
+            @Override
+            public void onTogglePrepared(@NonNull SpellEntity spell, boolean prepared) {
+                viewModel.setPrepared(spell.id, prepared);
+            }
+
+            @Override
+            public void onEditSpell(@NonNull SpellEntity spell) {
+                showSpellDialog(spell);
+            }
+
+            @Override
+            public void onDeleteSpell(@NonNull SpellEntity spell) {
+                confirmDelete(spell);
+            }
+        });
+
+        binding.recyclerSpells.setLayoutManager(new LinearLayoutManager(requireContext()));
+        binding.recyclerSpells.setAdapter(adapter);
+
+        viewModel.getFilteredSpells().observe(getViewLifecycleOwner(), spells -> {
+            boolean empty = spells == null || spells.isEmpty();
+            binding.layoutEmptySpells.setVisibility(empty ? View.VISIBLE : View.GONE);
+            binding.recyclerSpells.setVisibility(empty ? View.GONE : View.VISIBLE);
+            adapter.submitList(spells);
+        });
+
+        viewModel.getCharacter().observe(getViewLifecycleOwner(), character -> {
+            currentCharacter = character;
+            if (character != null) {
+                bindSpellSlots(character);
+            }
+        });
+
+        binding.etSpellSearch.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                viewModel.setSearchQuery(s == null ? "" : s.toString());
+            }
+        });
+
+        binding.chipGroupSpellFilter.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            if (checkedIds.isEmpty()) {
+                viewModel.setFilterMode(SpellbookViewModel.FILTER_ALL);
+                return;
+            }
+            int id = checkedIds.get(0);
+            if (id == R.id.chip_spell_prepared) {
+                viewModel.setFilterMode(SpellbookViewModel.FILTER_PREPARED);
+            } else if (id == R.id.chip_spell_lvl_0) {
+                viewModel.setFilterMode(0);
+            } else if (id == R.id.chip_spell_lvl_1) {
+                viewModel.setFilterMode(1);
+            } else if (id == R.id.chip_spell_lvl_2) {
+                viewModel.setFilterMode(2);
+            } else if (id == R.id.chip_spell_lvl_3) {
+                viewModel.setFilterMode(3);
+            } else if (id == R.id.chip_spell_lvl_4) {
+                viewModel.setFilterMode(4);
+            } else if (id == R.id.chip_spell_lvl_5) {
+                viewModel.setFilterMode(5);
+            } else if (id == R.id.chip_spell_lvl_6) {
+                viewModel.setFilterMode(6);
+            } else if (id == R.id.chip_spell_lvl_7) {
+                viewModel.setFilterMode(7);
+            } else if (id == R.id.chip_spell_lvl_8) {
+                viewModel.setFilterMode(8);
+            } else if (id == R.id.chip_spell_lvl_9) {
+                viewModel.setFilterMode(9);
+            } else {
+                viewModel.setFilterMode(SpellbookViewModel.FILTER_ALL);
+            }
+        });
+
+        binding.btnSpellbookConfigureSlots.setOnClickListener(v -> {
+            if (currentCharacter != null) {
+                showConfigureSlotsDialog(currentCharacter);
+            }
+        });
+
+        binding.btnSpellbookResetSlots.setOnClickListener(v -> {
+            if (currentCharacter != null) {
+                viewModel.resetUsedSpellSlots(currentCharacter);
+            }
+        });
+
+        binding.fabAddSpell.setOnClickListener(v -> showSpellDialog(null));
+    }
+
+    private void bindSpellSlots(@NonNull CharacterEntity c) {
+        binding.containerSpellbookSlots.removeAllViews();
+        int[] maxSlots = DndMath.parseIntArrayCsv(c.spellSlotsMax, DndMath.SPELL_SLOT_LEVELS);
+        int[] usedSlots = DndMath.parseIntArrayCsv(c.spellSlotsUsed, DndMath.SPELL_SLOT_LEVELS);
+
+        boolean hasAny = false;
+        for (int i = 0; i < DndMath.SPELL_SLOT_LEVELS; i++) {
+            if (maxSlots[i] <= 0) continue;
+            hasAny = true;
+            final int levelIdx = i;
+            int remaining = Math.max(0, maxSlots[i] - usedSlots[i]);
+
+            LinearLayout tile = new LinearLayout(requireContext());
+            tile.setOrientation(LinearLayout.VERTICAL);
+            tile.setGravity(Gravity.CENTER_HORIZONTAL);
+            tile.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.surface_card_elevated));
+            tile.setPadding(dp(10), dp(8), dp(10), dp(8));
+            LinearLayout.LayoutParams tileLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            );
+            tileLp.setMarginEnd(dp(8));
+            tile.setLayoutParams(tileLp);
+
+            TextView tvLv = new TextView(requireContext());
+            tvLv.setText("LV " + (i + 1));
+            tvLv.setTextSize(11f);
+            tvLv.setTypeface(tvLv.getTypeface(), android.graphics.Typeface.BOLD);
+            tvLv.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_secondary));
+
+            TextView tvCount = new TextView(requireContext());
+            tvCount.setText(remaining + "/" + maxSlots[i]);
+            tvCount.setFontFeatureSettings("tnum");
+            tvCount.setTextSize(16f);
+            tvCount.setTypeface(tvCount.getTypeface(), android.graphics.Typeface.BOLD);
+            tvCount.setTextColor(ContextCompat.getColor(requireContext(), R.color.spell_violet));
+
+            LinearLayout controls = new LinearLayout(requireContext());
+            controls.setOrientation(LinearLayout.HORIZONTAL);
+            controls.setGravity(Gravity.CENTER);
+
+            MaterialButton btnUse = new MaterialButton(requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
+            btnUse.setText("−");
+            btnUse.setInsetTop(0);
+            btnUse.setInsetBottom(0);
+            btnUse.setPadding(0, 0, 0, 0);
+            btnUse.setLayoutParams(new LinearLayout.LayoutParams(dp(40), dp(40)));
+            btnUse.setEnabled(remaining > 0);
+            btnUse.setOnClickListener(v -> viewModel.adjustSpellSlotUsed(c, levelIdx, 1));
+
+            MaterialButton btnRestore = new MaterialButton(requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
+            btnRestore.setText("+");
+            btnRestore.setInsetTop(0);
+            btnRestore.setInsetBottom(0);
+            btnRestore.setPadding(0, 0, 0, 0);
+            LinearLayout.LayoutParams plusLp = new LinearLayout.LayoutParams(dp(40), dp(40));
+            plusLp.setMarginStart(dp(4));
+            btnRestore.setLayoutParams(plusLp);
+            btnRestore.setEnabled(usedSlots[i] > 0);
+            btnRestore.setOnClickListener(v -> viewModel.adjustSpellSlotUsed(c, levelIdx, -1));
+
+            controls.addView(btnUse);
+            controls.addView(btnRestore);
+
+            tile.addView(tvLv);
+            tile.addView(tvCount);
+            tile.addView(controls);
+            binding.containerSpellbookSlots.addView(tile);
+        }
+
+        if (!hasAny) {
+            TextView empty = new TextView(requireContext());
+            empty.setText("Tap Configure to set max spell slots for Levels 1–9.");
+            empty.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_secondary));
+            empty.setTextSize(13f);
+            empty.setPadding(0, dp(4), 0, dp(4));
+            binding.containerSpellbookSlots.addView(empty);
+        }
+    }
+
+    private void showSpellDialog(@Nullable SpellEntity existing) {
+        DialogSpellFormBinding dialogBinding = DialogSpellFormBinding.inflate(getLayoutInflater());
+        if (existing != null) {
+            dialogBinding.etSpellName.setText(existing.name);
+            dialogBinding.etSpellLevel.setText(String.valueOf(existing.level));
+            dialogBinding.etSpellSchool.setText(existing.school);
+            dialogBinding.etSpellCastingTime.setText(existing.castingTime);
+            dialogBinding.etSpellRange.setText(existing.range);
+            dialogBinding.etSpellDuration.setText(existing.duration);
+            dialogBinding.etSpellComponents.setText(existing.components);
+            dialogBinding.cbFormSpellPrepared.setChecked(existing.prepared);
+            dialogBinding.etSpellDescription.setText(existing.description);
+        }
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(existing == null ? R.string.spellbook_add_spell : R.string.spellbook_edit_spell)
+                .setView(dialogBinding.getRoot())
+                .setNegativeButton(R.string.action_cancel, null)
+                .setPositiveButton(R.string.action_save, null)
+                .create();
+
+        dialog.setOnShowListener(d -> {
+            Button saveBtn = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            saveBtn.setOnClickListener(v -> {
+                dialogBinding.tilSpellName.setError(null);
+                dialogBinding.tilSpellLevel.setError(null);
+
+                String name = ValidationUtils.safeTrim(getText(dialogBinding.etSpellName));
+                if (name.isEmpty()) {
+                    dialogBinding.tilSpellName.setError(getString(R.string.error_required));
+                    return;
+                }
+
+                Integer level = ValidationUtils.parseIntOrNull(getText(dialogBinding.etSpellLevel));
+                if (level == null || !ValidationUtils.isInRange(level, 0, 9)) {
+                    dialogBinding.tilSpellLevel.setError("0–9");
+                    return;
+                }
+
+                SpellEntity spell = existing != null ? existing : new SpellEntity();
+                spell.characterId = characterId;
+                spell.name = name;
+                spell.level = level;
+                spell.school = ValidationUtils.safeTrim(getText(dialogBinding.etSpellSchool));
+                spell.castingTime = ValidationUtils.safeTrim(getText(dialogBinding.etSpellCastingTime));
+                spell.range = ValidationUtils.safeTrim(getText(dialogBinding.etSpellRange));
+                spell.duration = ValidationUtils.safeTrim(getText(dialogBinding.etSpellDuration));
+                spell.components = ValidationUtils.safeTrim(getText(dialogBinding.etSpellComponents));
+                spell.description = ValidationUtils.safeTrim(getText(dialogBinding.etSpellDescription));
+                spell.prepared = dialogBinding.cbFormSpellPrepared.isChecked();
+
+                if (existing != null) {
+                    viewModel.updateSpell(spell);
+                } else {
+                    viewModel.insertSpell(spell);
+                }
+                dialog.dismiss();
+            });
+        });
+
+        dialog.show();
+    }
+
+    private void showConfigureSlotsDialog(@NonNull CharacterEntity c) {
+        int[] currentMax = DndMath.parseIntArrayCsv(c.spellSlotsMax, DndMath.SPELL_SLOT_LEVELS);
+        LinearLayout container = new LinearLayout(requireContext());
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setPadding(dp(24), dp(12), dp(24), dp(4));
+
+        TextInputEditText[] inputs = new TextInputEditText[DndMath.SPELL_SLOT_LEVELS];
+        for (int i = 0; i < DndMath.SPELL_SLOT_LEVELS; i++) {
+            TextInputLayout til = new TextInputLayout(requireContext());
+            til.setHint("Level " + (i + 1) + " Max Slots (0–9)");
+            TextInputEditText et = new TextInputEditText(til.getContext());
+            et.setInputType(InputType.TYPE_CLASS_NUMBER);
+            et.setText(String.valueOf(currentMax[i]));
+            til.addView(et);
+            inputs[i] = et;
+            container.addView(til);
+        }
+
+        NestedScrollView scroll = new NestedScrollView(requireContext());
+        scroll.addView(container);
+
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Configure Spell Slots")
+                .setView(scroll)
+                .setNegativeButton(R.string.action_cancel, null)
+                .setPositiveButton(R.string.action_save, (dialog, which) -> {
+                    int[] updated = new int[DndMath.SPELL_SLOT_LEVELS];
+                    for (int i = 0; i < DndMath.SPELL_SLOT_LEVELS; i++) {
+                        String txt = getText(inputs[i]);
+                        updated[i] = ValidationUtils.clamp(ValidationUtils.parseIntOrDefault(txt, 0), 0, 9);
+                    }
+                    viewModel.updateSpellSlotsMax(c, updated);
+                })
+                .show();
+    }
+
+    private void confirmDelete(@NonNull SpellEntity spell) {
+        if (!preferencesManager.isConfirmDeleteEnabled()) {
+            viewModel.deleteSpell(spell);
+            return;
+        }
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.spellbook_delete_title)
+                .setMessage(getString(R.string.spellbook_delete_message) + "\n\n" + spell.name)
+                .setNegativeButton(R.string.action_cancel, null)
+                .setPositiveButton(R.string.action_delete, (dialog, which) -> viewModel.deleteSpell(spell))
+                .show();
+    }
+
+    @NonNull
+    private String getText(@NonNull EditText editText) {
+        return editText.getText() == null ? "" : editText.getText().toString();
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
     @Override
