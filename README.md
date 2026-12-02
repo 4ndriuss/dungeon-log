@@ -1,0 +1,375 @@
+# DungeonLog
+
+**An offline-first Dungeons & Dragons 5e Campaign Companion for Android** — built with Java 11, XML + ViewBinding, Material 3, Room, MVVM, and Android Navigation Component.
+
+[![Java 11](https://img.shields.io/badge/Java-11-ED8B00?logo=openjdk&logoColor=white)](app/build.gradle.kts)
+[![Android API 24–37](https://img.shields.io/badge/Android-minSdk%2024%20%7C%20targetSdk%2037-3DDC84?logo=android&logoColor=white)](app/build.gradle.kts)
+[![Material 3](https://img.shields.io/badge/Material%203-1.14.0-6750A4?logo=materialdesign&logoColor=white)](gradle/libs.versions.toml)
+[![Room 2.8.5](https://img.shields.io/badge/Room-2.8.5-4285F4?logo=sqlite&logoColor=white)](gradle/libs.versions.toml)
+[![Architecture MVVM](https://img.shields.io/badge/Architecture-MVVM-1F293B)](app/src/main/java/com/example/dungeonlog)
+[![Offline First](https://img.shields.io/badge/Storage-Offline--First-E0B054)](app/src/main/java/com/example/dungeonlog/data/database/DungeonLogDatabase.java)
+
+DungeonLog keeps everything players and Dungeon Masters need at the gaming table—character sheets, HP and combat resources, spellbooks, inventory and currency, campaign notes, and polyhedral dice rolling—fast, readable, and 100% functional without an internet connection.
+
+---
+
+## Table of Contents
+
+- [Key Features](#key-features)
+- [Screenshots](#screenshots)
+- [Architecture](#architecture)
+  - [MVVM Data Flow](#mvvm-data-flow)
+  - [Room Database Schema](#room-database-schema)
+  - [Package Structure](#package-structure)
+- [Tech Stack](#tech-stack)
+- [Getting Started](#getting-started)
+  - [Prerequisites](#prerequisites)
+  - [Build, Test & Lint Commands](#build-test--lint-commands)
+- [Testing & QA](#testing--qa)
+- [Roadmap](#roadmap)
+- [Disclaimer](#disclaimer)
+
+---
+
+## Key Features
+
+### Home Dashboard (`DashboardFragment`)
+- **Active Hero Overview**: Displays the active character's level, species, class, Armor Class, HP progress bar, and Temporary HP pill, with one-tap navigation into **Combat Tracker** and **Character Sheet**.
+- **Campaign Snapshot**: Live counters for total saved characters and campaign journal entries, plus a card surfacing the most recent dice roll expression, breakdown, and total.
+- **Quick Actions & Onboarding**: Fast shortcuts to create a character, write a journal note, or jump to the dice roller—plus a one-tap empty-state action to seed the pre-built sample hero (**Lyra Dawnbringer**).
+
+### Character Management & Character Sheet (`CharacterListFragment`, `CharacterFormFragment`, `CharacterSheetFragment`)
+- **Multi-Character Roster**: Create, edit, switch active hero, and delete characters with Room-backed persistence and `ListAdapter` diffing.
+- **Validated Character Form**: Enforces tabletop bounds on Level (`1–20`, auto-calculating proficiency bonus on creation), Max HP (`1–999`), Current HP (`0–999`, clamped to Max HP), AC (`1–50`), Initiative (`-20–30`), Speed (`0–300`), Proficiency Bonus (`1–12`), and all six Ability Scores (`1–30`) with live modifier previews.
+- **Interactive Character Sheet**: Parchment-styled sheet displaying vitals, ability modifiers (`floorDiv(score - 10, 2)`), tappable saving-throw proficiency chips, all 18 D&D 5e skills with live proficiency toggling and recalculation, a 5-denomination coin readout, and direct links to Combat, Spellbook, and Inventory.
+
+### Combat Tracker (`CombatTrackerFragment`)
+- **Tabletop-Sized HP Controls**: High-touch-target (`52dp`) quick adjustment buttons (`-5`, `-1`, `+1`, `+5`) alongside custom **Damage**, **Heal**, and **Temp HP** dialogs. Damage absorbs Temporary HP first before reducing Current HP (clamped at `0`), and healing clamps at Max HP.
+- **Dynamic Status Feedback**: Color-coded HP bar transitions between emerald (`> 50%`), gold (`≤ 50%`), and crimson (`≤ 25%`).
+- **Session Resources**: Hit Dice spend/recover counters, configurable Level `1–9` Spell Slot counters (`-1`/`+1`), and toggleable chips for all 15 standard D&D 5e conditions (`Blinded`, `Charmed`, `Deafened`, `Exhaustion`, `Frightened`, `Grappled`, `Incapacitated`, `Invisible`, `Paralyzed`, `Petrified`, `Poisoned`, `Prone`, `Restrained`, `Stunned`, `Unconscious`).
+- **Long Rest**: Confirmed one-tap recovery that restores HP to Max HP, clears Temporary HP, resets all used spell slots, and recovers half of total Hit Dice (minimum `1`).
+
+### Spellbook (`SpellbookFragment`)
+- **Full Spell CRUD**: Add, edit, and delete cantrips (`Level 0`) and leveled spells (`Levels 1–9`) with school, casting time, range, duration, components, description, and prepared status.
+- **Search, Filter & Expand**: Real-time filtering by name, school, or description combined with chip filters (`All`, `Prepared`, `Cantrips`, and `Level 1`–`Level 9`), plus tap-to-expand spell descriptions.
+- **Synced Spell Slots**: Compact Level `1–9` slot tiles with inline `−`/`+`, **Configure**, and **Reset Used** controls shared with the Combat Tracker.
+
+### Inventory & Currency (`InventoryFragment`)
+- **Equipment & Weight Tracking**: Add, edit, and delete items with quantity, unit weight, description, and equipped state. Inline `−`/`+` quantity steppers and equipped switches persist immediately, while Room computes total carried weight (`SUM(weight * quantity)`).
+- **Loadout Filtering**: Switch between **All** and **Equipped** items.
+- **Currency Pouch**: Tracks Platinum (`PP`), Gold (`GP`), Electrum (`EP`), Silver (`SP`), and Copper (`CP`) with a validated coin editor dialog.
+
+### Campaign Journal (`JournalFragment`, `JournalEditorFragment`)
+- **Categorized Notes**: Record **Session** recaps, **NPC** profiles, **Location** entries, and general **Note** items with comma-separated `#tags`.
+- **Character Linking**: Optionally link an entry to a specific character or keep it campaign-wide; linked notes survive character deletion safely via `ON DELETE SET NULL`.
+- **Instant Search & Filtering**: Filter by category chips while searching across title, body content, and tags simultaneously.
+
+### Dice Roller (`DiceRollerFragment`)
+- **Polyhedral Dice Set**: Roll `d4`, `d6`, `d8`, `d10`, `d12`, `d20`, and `d100` with dice count (`1–20`) and modifier (`-20` to `+20`, with one-tap reset).
+- **Animated Breakdown & Criticals**: Displays individual die results alongside the total with scale animation, highlighting **Natural 20** (emerald) and **Natural 1** (crimson) on single `1d20` rolls.
+- **Persistent Roll History**: Stores recent rolls in Room (displaying the latest 50 with relative timestamps) with an optional confirmation dialog before clearing history.
+
+### Fantasy Dual-Mode Theme & Settings (`SettingsFragment`, `PreferencesManager`, `SampleDataSeeder`)
+- **Dual Fantasy Palettes**: Switch live between **Dark Obsidian** (`#111622` obsidian navy canvas, `#1F293B` slate cards, `#E0B054` gold accent, `#F3E8D2` warm parchment accents — default), **Light Parchment** (`#EFE6D4` daylight parchment canvas, `#FBF7EE` cards, `#8E5F14` bronze-gold accent), or **Follow Device System**.
+- **Destructive-Action Safeguard**: Toggleable *"Confirm before deleting characters, items, spells, or notes"* switch (enabled by default) respected across Characters, Inventory, Spellbook, Journal, and Dice History.
+- **Starter Hero Seeder**: One-tap insertion of **Lyra Dawnbringer** (Level 5 Half-Elf Cleric, Acolyte) preloaded with 5 inventory items, 5 spells, and 2 campaign journal entries for instant exploration or portfolio demos.
+
+---
+
+## Screenshots
+
+> [!NOTE]
+> Screenshots are stored under `docs/screenshots/`. To capture and populate all 14 views using an Android emulator and the built-in *Lyra Dawnbringer* sample hero, follow [docs/QA_AND_SCREENSHOT_GUIDE.md](docs/QA_AND_SCREENSHOT_GUIDE.md).
+
+| Screen | Dark Obsidian Navy (Default) | Light Parchment |
+| :--- | :---: | :---: |
+| **Home Dashboard** | ![Dashboard Dark](docs/screenshots/dashboard_dark.png) | ![Dashboard Light](docs/screenshots/dashboard_light.png) |
+| **Character Sheet** | ![Character Sheet Dark](docs/screenshots/character_sheet_dark.png) | ![Character Sheet Light](docs/screenshots/character_sheet_light.png) |
+| **Combat Tracker** | ![Combat Tracker Dark](docs/screenshots/combat_tracker_dark.png) | ![Combat Tracker Light](docs/screenshots/combat_tracker_light.png) |
+| **Spellbook** | ![Spellbook Dark](docs/screenshots/spellbook_dark.png) | ![Spellbook Light](docs/screenshots/spellbook_light.png) |
+| **Inventory & Currency** | ![Inventory Dark](docs/screenshots/inventory_dark.png) | ![Inventory Light](docs/screenshots/inventory_light.png) |
+| **Campaign Journal** | ![Campaign Journal Dark](docs/screenshots/campaign_journal_dark.png) | ![Campaign Journal Light](docs/screenshots/campaign_journal_light.png) |
+| **Dice Roller** | ![Dice Roller Dark](docs/screenshots/dice_roller_dark.png) | ![Dice Roller Light](docs/screenshots/dice_roller_light.png) |
+
+---
+
+## Architecture
+
+DungeonLog uses a single-activity **MVVM** architecture hosted by `MainActivity` (`NavHostFragment` + `MaterialToolbar` + `BottomNavigationView` for the 4 top-level tabs: Home, Characters, Journal, and Dice, plus a global Settings action in the top app bar).
+
+### MVVM Data Flow
+
+```mermaid
+flowchart LR
+    UI["UI Layer - Fragments, Adapters, ViewBinding"]
+    VM["ViewModel Layer - AndroidViewModel and LiveData"]
+    REPO["Repository Layer - 4-Thread ExecutorService"]
+    DAO["Room DAOs - SQL Queries and Mutations"]
+    DB[("Room SQLite - dungeon_log.db")]
+    PREFS[("PreferencesManager - dungeon_log_prefs")]
+
+    UI -- "User actions and form saves" --> VM
+    VM -- "LiveData state updates" --> UI
+    VM -- "Async writes and queries" --> REPO
+    REPO -- "Background DB ops" --> DAO
+    DAO -- "Read / Write" --> DB
+    DB -- "Reactive LiveData" --> VM
+    UI -- "Theme, active hero, delete guard" --> PREFS
+    VM -- "Active hero ID" --> PREFS
+```
+
+### Room Database Schema
+
+`DungeonLogDatabase` (`version = 1`, `dungeon_log.db`) defines 5 Room entities with explicit relational integrity and indexed foreign keys:
+
+- `items.characterId` → `characters.id` (`ON DELETE CASCADE`, indexed)
+- `spells.characterId` → `characters.id` (`ON DELETE CASCADE`, indexed)
+- `journal_entries.characterId` → `characters.id` (`ON DELETE SET NULL`, nullable, indexed)
+- `dice_rolls` is a standalone roll history table.
+
+```mermaid
+erDiagram
+    characters {
+        int id PK
+        string name
+        string species
+        string characterClass
+        string background
+        int level
+        int currentHp
+        int maxHp
+        int tempHp
+        int armorClass
+        int initiative
+        int speed
+        int proficiencyBonus
+        int strength
+        int dexterity
+        int constitution
+        int intelligence
+        int wisdom
+        int charisma
+        int hitDiceTotal
+        int hitDiceUsed
+        string conditions
+        string proficientSaves
+        string proficientSkills
+        string spellSlotsMax
+        string spellSlotsUsed
+        int cp
+        int sp
+        int ep
+        int gp
+        int pp
+        long updatedAt
+    }
+
+    items {
+        int id PK
+        int characterId FK
+        string name
+        int quantity
+        double weight
+        boolean equipped
+        string description
+    }
+
+    spells {
+        int id PK
+        int characterId FK
+        string name
+        int level
+        string school
+        string castingTime
+        string range
+        string duration
+        string components
+        string description
+        boolean prepared
+    }
+
+    journal_entries {
+        int id PK
+        int characterId FK "nullable"
+        string title
+        string content
+        string category
+        string tags
+        long createdAt
+        long updatedAt
+    }
+
+    dice_rolls {
+        int id PK
+        string expression
+        string breakdown
+        int modifier
+        int total
+        long rolledAt
+    }
+
+    characters ||--o{ items : "ON DELETE CASCADE"
+    characters ||--o{ spells : "ON DELETE CASCADE"
+    characters |o--o{ journal_entries : "ON DELETE SET NULL"
+```
+
+### Package Structure
+
+```text
+app/src/main/java/com/example/dungeonlog/
+├── MainActivity.java
+├── data/
+│   ├── dao/
+│   │   ├── CharacterDao.java
+│   │   ├── DiceRollDao.java
+│   │   ├── ItemDao.java
+│   │   ├── JournalDao.java
+│   │   └── SpellDao.java
+│   ├── database/
+│   │   └── DungeonLogDatabase.java
+│   ├── entity/
+│   │   ├── CharacterEntity.java
+│   │   ├── DiceRollEntity.java
+│   │   ├── ItemEntity.java
+│   │   ├── JournalEntryEntity.java
+│   │   └── SpellEntity.java
+│   └── repository/
+│       ├── CharacterRepository.java
+│       ├── DiceRepository.java
+│       ├── InventoryRepository.java
+│       ├── JournalRepository.java
+│       └── SpellbookRepository.java
+├── ui/
+│   ├── character/
+│   │   ├── CharacterAdapter.java
+│   │   ├── CharacterFormFragment.java
+│   │   ├── CharacterListFragment.java
+│   │   └── CharacterSheetFragment.java
+│   ├── combat/
+│   │   └── CombatTrackerFragment.java
+│   ├── dashboard/
+│   │   └── DashboardFragment.java
+│   ├── dice/
+│   │   ├── DiceRollAdapter.java
+│   │   └── DiceRollerFragment.java
+│   ├── inventory/
+│   │   ├── InventoryFragment.java
+│   │   └── ItemAdapter.java
+│   ├── journal/
+│   │   ├── JournalAdapter.java
+│   │   ├── JournalEditorFragment.java
+│   │   └── JournalFragment.java
+│   ├── settings/
+│   │   └── SettingsFragment.java
+│   └── spellbook/
+│       ├── SpellAdapter.java
+│       └── SpellbookFragment.java
+├── utils/
+│   ├── DndMath.java
+│   ├── NavArgs.java
+│   ├── PreferencesManager.java
+│   ├── SampleDataSeeder.java
+│   └── ValidationUtils.java
+└── viewmodel/
+    ├── CharacterViewModel.java
+    ├── CombatViewModel.java
+    ├── DashboardViewModel.java
+    ├── DiceViewModel.java
+    ├── InventoryViewModel.java
+    ├── JournalViewModel.java
+    └── SpellbookViewModel.java
+```
+
+---
+
+## Tech Stack
+
+| Layer | Technology | Version |
+| :--- | :--- | :--- |
+| Language & Bytecode | Java | 11 (`sourceCompatibility` / `targetCompatibility`) |
+| Android SDK | `minSdk` / `targetSdk` / `compileSdk` | `24` / `37` / `37` |
+| Build Tooling | Android Gradle Plugin / Gradle | `9.3.3` / `9.5.0` |
+| UI & Styling | XML + ViewBinding, Material Components, ConstraintLayout, RecyclerView | `1.14.0` / `2.2.2` / `1.4.0` |
+| Core AndroidX | AppCompat | `1.8.0` |
+| Persistence | Room (`room-runtime`, `room-compiler`), SharedPreferences | `2.8.5` |
+| Architecture | Lifecycle (`viewmodel`, `livedata`, `common-java8`) | `2.11.1` |
+| Navigation | Navigation Component (`navigation-fragment`, `navigation-ui`) | `2.10.2` |
+| Testing | JUnit 4, AndroidX Test Ext JUnit, Espresso Core | `4.13.2` / `1.3.0` / `3.7.0` |
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- **Android Studio** with **Android SDK Platform 37** installed.
+- **Android Emulator** or physical Android device running **Android 7.0 (API 24) or higher**.
+- **Gradle Daemon JDK**: Configured via Foojay toolchain provisioning (`gradle/gradle-daemon-jvm.properties` targeting JDK 25), while application bytecode compiles to **Java 11**.
+
+### Clone & Run
+
+```bash
+git clone <repository-url>
+cd dungeon-log
+```
+
+1. Open the repository root in **Android Studio** and allow Gradle Sync to finish.
+2. Select an Android emulator or connected device (API 24+).
+3. Click **Run (`app`)**, or build from the command line below.
+4. On first launch, tap **Load Sample Character** on the Home Dashboard (or open **Settings → Add Sample Character (Lyra Dawnbringer)**) to populate a complete Level 5 Cleric with gear, spells, and journal entries.
+
+### Build, Test & Lint Commands
+
+Use `./gradlew` on macOS/Linux or `.\gradlew.bat` on Windows PowerShell:
+
+```bash
+# Build the debug APK
+./gradlew assembleDebug
+
+# Run local JVM unit tests
+./gradlew testDebugUnitTest
+
+# Run instrumented tests on a connected device or emulator
+./gradlew connectedDebugAndroidTest
+
+# Run Android Lint static analysis
+./gradlew lintDebug
+```
+
+---
+
+## Testing & QA
+
+Local unit tests under `app/src/test/java/com/example/dungeonlog/` cover core tabletop math, filtering, and validation logic:
+
+- `DndMathTest` — ability modifiers (including odd/negative scores), modifier formatting, proficiency tiers, damage/Temp HP absorption, healing clamping, CSV round-trips, and dice rolls.
+- `DiceRollerLogicTest` — bounds for `d4`–`d100`, multi-dice positive/negative modifiers, and single-`d20` Natural 20 / Natural 1 detection.
+- `InventorySpellbookLogicTest` — carried weight calculation, equipped filtering, spell filtering (prepared, level, search), and spell slot clamping.
+- `JournalFilterTest` — category filtering, case-insensitive title/content/tag search, and combined filters.
+- `ValidationUtilsTest` — blank checks, integer/double parsing (`NaN`/invalid input safety), clamping, and inclusive range validation.
+
+For the full manual QA verification matrix (screen sizes, landscape rotation, theme switching, persistence across force-stop, invalid inputs, and delete confirmations) and portfolio screenshot capture workflow, see [docs/QA_AND_SCREENSHOT_GUIDE.md](docs/QA_AND_SCREENSHOT_GUIDE.md).
+
+---
+
+## Roadmap
+
+### MVP (Phases 1–5)
+- [x] **Phase 1 — Foundation**: Android Java 11 project setup, Material 3 dual theme, Navigation graph (`nav_graph.xml`), 5-table Room schema (`DungeonLogDatabase`), DAOs, and repositories.
+- [x] **Phase 2 — Character Sheet**: Multi-character roster, validated Create/Edit character form with live modifier previews, and scrollable Character Sheet with interactive saves and skills.
+- [x] **Phase 3 — Session Tools**: Combat Tracker (HP/Temp HP, Hit Dice, Conditions, Spell Slots, Long Rest), Inventory & 5-coin currency pouch, Spellbook with search/filters/slots, and Dice Roller with persisted history.
+- [x] **Phase 4 — Campaign Notes**: Categorized Campaign Journal (`SESSION`, `NPC`, `LOCATION`, `NOTE`), character association (`SET_NULL`), tag normalization, search/filter chips, and empty states.
+- [x] **Phase 5 — Polish & Portfolio Readiness**: Dark Obsidian & Light Parchment themes, Settings with destructive-action safeguards and sample hero seeder, validation & unit tests, QA checklist, and portfolio documentation.
+
+### Future Enhancements (Phase 6)
+- [ ] **Cloud Sync & Accounts**: Firebase Authentication and Cloud Firestore multi-device synchronization.
+- [ ] **Party & Campaign Sharing**: Shared party rosters and DM-managed campaign boards.
+- [ ] **Export / Import & Backup**: Portable JSON character sheet export/import and full database backup/restore.
+- [ ] **Character Portraits**: Optional portrait support via local storage or Firebase Storage + Glide.
+- [ ] **Licensed Rules / Spell Reference API**: Optional Retrofit integration with a properly licensed external SRD/rules API.
+
+---
+
+## Disclaimer
+
+> **Dungeons & Dragons** (D&D) is a trademark of **Wizards of the Coast LLC**. DungeonLog is an unofficial, fan-made companion application and is not affiliated with, endorsed, sponsored, or specifically approved by Wizards of the Coast. All bundled sample data (including *Lyra Dawnbringer*, sample gear, spells, and campaign notes) is original placeholder content created specifically for demonstration; no copyrighted rulebook text or artwork is included.
