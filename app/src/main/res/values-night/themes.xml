@@ -27,4 +27,11 @@
         <item name="android:navigationBarColor">@color/surface_bar</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
+
+    <style name="Theme.DungeonLog.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/bg_canvas</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_emblem</item>
+        <item name="postSplashScreenTheme">@style/Theme.DungeonLog</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
 </resources>

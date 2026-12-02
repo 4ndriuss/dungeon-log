@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+
+    <!--
+        Android 12+ splash icon specification (no icon background):
+        288x288 viewport, circular mask diameter 192 (radius 96 from center 144,144).
+        Crest is scaled 2.5x from the 108dp launcher emblem into radius <= 79dp
+        so it sits with balanced breathing room inside the 192dp splash circle
+        and maintains crisp contrast on both Obsidian Navy (#111622) and Parchment (#EFE6D4).
+    -->
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="2.5"
+        android:scaleY="2.5"
+        android:translateX="90"
+        android:translateY="90">
+
+        <!-- Outer Burnished Bronze Rim for crisp definition on Light Parchment & Dark Obsidian -->
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M54,26.0 Q63.1,29.5 72.2,30.5 L72.2,50.0 C72.2,65.2 64.8,76.3 54.0,83.0 C43.2,76.3 35.8,65.2 35.8,50.0 L35.8,30.5 Q44.9,29.5 54.0,26.0 Z"
+            android:strokeWidth="4.3"
+            android:strokeColor="#6E470B"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+
+        <!-- Obsidian Navy Enamel Shield Interior -->
+        <path android:pathData="M54,26.0 Q63.1,29.5 72.2,30.5 L72.2,50.0 C72.2,65.2 64.8,76.3 54.0,83.0 C43.2,76.3 35.8,65.2 35.8,50.0 L35.8,30.5 Q44.9,29.5 54.0,26.0 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:centerX="54"
+                    android:centerY="48"
+                    android:gradientRadius="36"
+                    android:type="radial">
+                    <item
+                        android:color="#24314C"
+                        android:offset="0.0" />
+                    <item
+                        android:color="#161F31"
+                        android:offset="0.65" />
+                    <item
+                        android:color="#0F1522"
+                        android:offset="1.0" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Subtle Inner Gold Filigree Lining inside Shield -->
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M54,29.1 Q61.7,32.0 69.3,32.9 L69.3,49.8 C69.3,63.1 63.0,72.9 54.0,78.9 C45.0,72.9 38.7,63.1 38.7,49.8 L38.7,32.9 Q46.3,32.0 54.0,29.1 Z"
+            android:strokeWidth="0.55"
+            android:strokeColor="#4AE0B054"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+
+        <!-- Forged Gold Shield Frame -->
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M54,26.0 Q63.1,29.5 72.2,30.5 L72.2,50.0 C72.2,65.2 64.8,76.3 54.0,83.0 C43.2,76.3 35.8,65.2 35.8,50.0 L35.8,30.5 Q44.9,29.5 54.0,26.0 Z"
+            android:strokeWidth="2.8"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round">
+            <aapt:attr name="android:strokeColor">
+                <gradient
+                    android:endX="73"
+                    android:endY="83"
+                    android:startX="35"
+                    android:startY="26"
+                    android:type="linear">
+                    <item
+                        android:color="#F7DF9E"
+                        android:offset="0.0" />
+                    <item
+                        android:color="#E0B054"
+                        android:offset="0.52" />
+                    <item
+                        android:color="#B8862D"
+                        android:offset="1.0" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Subtle Translucent Facet Shading inside d20 -->
+        <path
+            android:fillColor="#20E0B054"
+            android:pathData="M54.0,35.6 L65.43,42.2 L54.0,41.3 L42.57,42.2 Z" />
+        <path
+            android:fillColor="#16F5D68E"
+            android:pathData="M54.0,41.3 L60.50,52.55 L47.50,52.55 Z" />
+        <path
+            android:fillColor="#12B8862D"
+            android:pathData="M47.50,52.55 L60.50,52.55 L54.0,62.0 Z" />
+
+        <!-- Faceted d20 Outer Hexagon -->
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M54.0,35.6 L65.43,42.2 L65.43,55.4 L54.0,62.0 L42.57,55.4 L42.57,42.2 Z"
+            android:strokeWidth="1.9"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round">
+            <aapt:attr name="android:strokeColor">
+                <gradient
+                    android:endX="66"
+                    android:endY="62"
+                    android:startX="42"
+                    android:startY="35"
+                    android:type="linear">
+                    <item
+                        android:color="#F7DF9E"
+                        android:offset="0.0" />
+                    <item
+                        android:color="#E0B054"
+                        android:offset="0.6" />
+                    <item
+                        android:color="#C5943A"
+                        android:offset="1.0" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Faceted d20 Radiating Facet Ribs -->
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M54.0,41.3 L54.0,35.6 M54.0,41.3 L65.43,42.2 M54.0,41.3 L42.57,42.2 M60.50,52.55 L65.43,42.2 M60.50,52.55 L65.43,55.4 M60.50,52.55 L54.0,62.0 M47.50,52.55 L42.57,42.2 M47.50,52.55 L42.57,55.4 M47.50,52.55 L54.0,62.0"
+            android:strokeWidth="1.25"
+            android:strokeColor="#D9A74B"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+
+        <!-- Faceted d20 Central Face Triangle -->
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M54.0,41.3 L60.50,52.55 L47.50,52.55 Z"
+            android:strokeWidth="1.7"
+            android:strokeColor="#F6DC97"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+
+        <!-- Central Radiant Four-Point Arcane Star -->
+        <path
+            android:fillColor="#F7DF9E"
+            android:pathData="M54.0,46.0 Q54.5,48.3 56.4,48.8 Q54.5,49.3 54.0,51.6 Q53.5,49.3 51.6,48.8 Q53.5,48.3 54.0,46.0 Z" />
+
+        <!-- Open Chronicle Tome -->
+        <path
+            android:fillColor="#1CE0B054"
+            android:pathData="M54.0,66.9 C51.4,64.7 48.0,64.4 45.2,65.5 L45.8,70.9 C48.7,69.9 51.6,70.4 54.0,72.4 C56.4,70.4 59.3,69.9 62.2,70.9 L62.8,65.5 C60.0,64.4 56.6,64.7 54.0,66.9 Z"
+            android:strokeWidth="1.5"
+            android:strokeColor="#E0B054"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+
+        <!-- Open Tome Center Spine Crease -->
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M54.0,66.9 L54.0,72.4"
+            android:strokeWidth="1.4"
+            android:strokeColor="#F5D68E"
+            android:strokeLineCap="round" />
+
+        <!-- Subtle Heraldic Diamond Gem Accent at Shield Base -->
+        <path
+            android:fillColor="#E0B054"
+            android:pathData="M54.0,74.9 L55.4,76.3 L54.0,77.7 L52.6,76.3 Z" />
+    </group>
+</vector>
