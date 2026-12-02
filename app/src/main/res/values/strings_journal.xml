@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Owned by Journal module (Coordinator) -->
     <string name="journal_empty_title">No campaign notes yet</string>
     <string name="journal_empty_body">Log session recaps, key NPCs, locations, and mysteries so nothing gets lost between games.</string>
     <string name="journal_add_entry">New Entry</string>
@@ -14,4 +13,15 @@
     <string name="journal_category_location">Location</string>
     <string name="journal_category_note">Note</string>
     <string name="journal_no_character">Campaign-wide (No character)</string>
+
+    <string name="journal_hint_title">Entry Title *</string>
+    <string name="journal_label_category">Category</string>
+    <string name="journal_hint_character">Linked Character (Optional)</string>
+    <string name="journal_hint_tags">Tags (comma-separated, e.g. oakhaven, quest, boss)</string>
+    <string name="journal_hint_notes">Session Notes</string>
+    <string name="journal_empty_notes">No notes recorded.</string>
+    <string name="journal_badge_session">SESSION</string>
+    <string name="journal_badge_npc">NPC</string>
+    <string name="journal_badge_location">LOCATION</string>
+    <string name="journal_badge_note">NOTE</string>
 </resources>

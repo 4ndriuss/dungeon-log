@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="combat_hit_points">Hit Points</string>
+    <string name="combat_hp_minus_5">-5</string>
+    <string name="combat_hp_minus_1">-1</string>
+    <string name="combat_hp_plus_1">+1</string>
+    <string name="combat_hp_plus_5">+5</string>
+    <string name="combat_cd_hp_minus_5">Subtract 5 hit points</string>
+    <string name="combat_cd_hp_minus_1">Subtract 1 hit point</string>
+    <string name="combat_cd_hp_plus_1">Add 1 hit point</string>
+    <string name="combat_cd_hp_plus_5">Add 5 hit points</string>
+    <string name="combat_action_damage">Damage…</string>
+    <string name="combat_action_heal">Heal…</string>
+    <string name="combat_action_temp_hp">Temp HP</string>
+    <string name="combat_hit_dice_remaining">Hit Dice Remaining</string>
+    <string name="combat_action_spend">Spend</string>
+    <string name="combat_action_recover">Recover</string>
+    <string name="combat_action_long_rest">Take Long Rest</string>
+    <string name="combat_section_spell_slots">Spell Slots</string>
+    <string name="combat_action_configure">Configure</string>
+    <string name="combat_section_conditions">Conditions</string>
+
+    <string name="combat_dialog_amount_hint">Amount</string>
+    <string name="combat_dialog_damage_title">Apply Damage</string>
+    <string name="combat_dialog_damage_hint">Damage amount</string>
+    <string name="combat_dialog_heal_title">Apply Healing</string>
+    <string name="combat_dialog_heal_hint">Healing amount</string>
+    <string name="combat_dialog_temp_hp_title">Set Temporary HP</string>
+    <string name="combat_dialog_temp_hp_hint">Temp HP (0 to clear)</string>
+
+    <string name="combat_long_rest_title">Take a Long Rest?</string>
+    <string name="combat_long_rest_message">Restores HP to maximum, clears Temp HP, resets all used spell slots, and recovers half of your Hit Dice.</string>
+    <string name="combat_long_rest_confirm">Rest</string>
+    <string name="combat_long_rest_completed">Long rest completed</string>
+
+    <string name="combat_init_value">Init %1$s</string>
+    <string name="combat_temp_hp_pill">Temp HP: +%1$d</string>
+    <string name="combat_no_spell_slots">No spell slots configured. Tap Configure to set slots for Levels 1–9.</string>
+</resources>

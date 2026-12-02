@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Owned by Dice Roller module (GitHub Copilot) -->
     <string name="dice_roll_button">Roll Dice</string>
     <string name="dice_recent_rolls">Recent Rolls</string>
     <string name="dice_clear_history">Clear History</string>
@@ -9,4 +8,22 @@
     <string name="dice_natural_one">Natural 1</string>
     <string name="dice_clear_confirm">Clear all recent dice rolls?</string>
     <string name="dice_cancel">Cancel</string>
+
+    <string name="dice_default_formula">1d20</string>
+    <string name="dice_total_placeholder">-</string>
+    <string name="dice_section_die">Die</string>
+    <string name="dice_d4">d4</string>
+    <string name="dice_d6">d6</string>
+    <string name="dice_d8">d8</string>
+    <string name="dice_d10">d10</string>
+    <string name="dice_d12">d12</string>
+    <string name="dice_d20">d20</string>
+    <string name="dice_d100">d100</string>
+    <string name="dice_label_count">Dice Count</string>
+    <string name="dice_label_modifier">Modifier</string>
+    <string name="dice_cd_count_minus">Decrease dice count</string>
+    <string name="dice_cd_count_plus">Increase dice count</string>
+    <string name="dice_cd_modifier_reset">Reset modifier to zero</string>
+    <string name="dice_cd_modifier_minus">Decrease modifier</string>
+    <string name="dice_cd_modifier_plus">Increase modifier</string>
 </resources>

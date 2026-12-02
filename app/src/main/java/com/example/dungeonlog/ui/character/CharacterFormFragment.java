@@ -61,11 +61,12 @@ public class CharacterFormFragment extends Fragment {
         binding.etLevel.addTextChangedListener(new SimpleTextWatcher() {
             @Override
             public void afterTextChanged(Editable s) {
-                if (characterId <= 0) {
-                    Integer lvl = ValidationUtils.parseIntOrNull(s.toString());
-                    if (lvl != null && ValidationUtils.isInRange(lvl, 1, 20)) {
-                        binding.etProficiency.setText(String.valueOf(DndMath.proficiencyBonusForLevel(lvl)));
-                    }
+                if (binding == null || s == null || characterId > 0) {
+                    return;
+                }
+                Integer lvl = ValidationUtils.parseIntOrNull(s.toString());
+                if (lvl != null && ValidationUtils.isInRange(lvl, 1, 20)) {
+                    binding.etProficiency.setText(String.valueOf(DndMath.proficiencyBonusForLevel(lvl)));
                 }
             }
         });
@@ -99,11 +100,14 @@ public class CharacterFormFragment extends Fragment {
         editText.addTextChangedListener(new SimpleTextWatcher() {
             @Override
             public void afterTextChanged(Editable s) {
+                if (binding == null || s == null) {
+                    return;
+                }
                 Integer score = ValidationUtils.parseIntOrNull(s.toString());
                 if (score != null && ValidationUtils.isInRange(score, 1, 30)) {
                     modView.setText(DndMath.formatModifier(DndMath.abilityModifier(score)));
                 } else {
-                    modView.setText("--");
+                    modView.setText(R.string.character_mod_placeholder);
                 }
             }
         });
@@ -130,34 +134,70 @@ public class CharacterFormFragment extends Fragment {
     }
 
     private void saveCharacter() {
+        if (characterId > 0 && existingCharacter == null) {
+            return;
+        }
         clearErrors();
+
+        EditText firstInvalid = null;
 
         String name = ValidationUtils.safeTrim(getText(binding.etName));
         if (name.isEmpty()) {
             binding.tilName.setError(getString(R.string.error_required));
-            binding.etName.requestFocus();
-            return;
+            firstInvalid = binding.etName;
         }
 
         Integer level = validateInt(binding.tilLevel, binding.etLevel, 1, 20);
+        if (level == null && firstInvalid == null) firstInvalid = binding.etLevel;
+
         Integer maxHp = validateInt(binding.tilMaxHp, binding.etMaxHp, 1, 999);
+        if (maxHp == null && firstInvalid == null) firstInvalid = binding.etMaxHp;
+
         Integer currentHp = validateInt(binding.tilCurrentHp, binding.etCurrentHp, 0, 999);
+        if (currentHp == null && firstInvalid == null) firstInvalid = binding.etCurrentHp;
+        if (maxHp != null && currentHp != null && currentHp > maxHp) {
+            binding.tilCurrentHp.setError(getString(R.string.character_error_current_hp_exceeds_max));
+            currentHp = null;
+            if (firstInvalid == null) firstInvalid = binding.etCurrentHp;
+        }
+
         Integer ac = validateInt(binding.tilAc, binding.etAc, 1, 50);
+        if (ac == null && firstInvalid == null) firstInvalid = binding.etAc;
+
         Integer init = validateInt(binding.tilInitiative, binding.etInitiative, -20, 30);
+        if (init == null && firstInvalid == null) firstInvalid = binding.etInitiative;
+
         Integer speed = validateInt(binding.tilSpeed, binding.etSpeed, 0, 300);
+        if (speed == null && firstInvalid == null) firstInvalid = binding.etSpeed;
+
         Integer prof = validateInt(binding.tilProficiency, binding.etProficiency, 1, 12);
+        if (prof == null && firstInvalid == null) firstInvalid = binding.etProficiency;
 
         Integer str = validateInt(binding.tilStr, binding.etStr, 1, 30);
-        Integer dex = validateInt(binding.tilDex, binding.etDex, 1, 30);
-        Integer con = validateInt(binding.tilCon, binding.etCon, 1, 30);
-        Integer intel = validateInt(binding.tilInt, binding.etInt, 1, 30);
-        Integer wis = validateInt(binding.tilWis, binding.etWis, 1, 30);
-        Integer cha = validateInt(binding.tilCha, binding.etCha, 1, 30);
+        if (str == null && firstInvalid == null) firstInvalid = binding.etStr;
 
-        if (level == null || maxHp == null || currentHp == null || ac == null
+        Integer dex = validateInt(binding.tilDex, binding.etDex, 1, 30);
+        if (dex == null && firstInvalid == null) firstInvalid = binding.etDex;
+
+        Integer con = validateInt(binding.tilCon, binding.etCon, 1, 30);
+        if (con == null && firstInvalid == null) firstInvalid = binding.etCon;
+
+        Integer intel = validateInt(binding.tilInt, binding.etInt, 1, 30);
+        if (intel == null && firstInvalid == null) firstInvalid = binding.etInt;
+
+        Integer wis = validateInt(binding.tilWis, binding.etWis, 1, 30);
+        if (wis == null && firstInvalid == null) firstInvalid = binding.etWis;
+
+        Integer cha = validateInt(binding.tilCha, binding.etCha, 1, 30);
+        if (cha == null && firstInvalid == null) firstInvalid = binding.etCha;
+
+        if (firstInvalid != null || level == null || maxHp == null || currentHp == null || ac == null
                 || init == null || speed == null || prof == null
                 || str == null || dex == null || con == null
                 || intel == null || wis == null || cha == null) {
+            if (firstInvalid != null) {
+                firstInvalid.requestFocus();
+            }
             return;
         }
 
@@ -190,7 +230,7 @@ public class CharacterFormFragment extends Fragment {
         } else {
             binding.btnSaveCharacter.setEnabled(false);
             viewModel.insert(entity, insertedId -> {
-                if (isAdded()) {
+                if (isAdded() && getView() != null) {
                     prefs.setActiveCharacterId((int) insertedId);
                     Navigation.findNavController(requireView()).popBackStack();
                 }
@@ -200,13 +240,20 @@ public class CharacterFormFragment extends Fragment {
 
     @Nullable
     private Integer validateInt(@NonNull TextInputLayout til, @NonNull EditText et, int min, int max) {
-        Integer value = ValidationUtils.parseIntOrNull(getText(et));
+        String raw = ValidationUtils.safeTrim(getText(et));
+        if (raw.isEmpty()) {
+            til.setError(getString(R.string.error_required));
+            return null;
+        }
+        Integer value = ValidationUtils.parseIntOrNull(raw);
         if (value == null) {
-            til.setError(getString(R.string.error_invalid_number));
+            til.setError(raw.matches("-?\\d+")
+                    ? getString(R.string.error_range_int, min, max)
+                    : getString(R.string.error_invalid_number));
             return null;
         }
         if (!ValidationUtils.isInRange(value, min, max)) {
-            til.setError(min + "–" + max);
+            til.setError(getString(R.string.error_range_int, min, max));
             return null;
         }
         return value;

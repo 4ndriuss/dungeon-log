@@ -1,5 +1,6 @@
 package com.example.dungeonlog.ui.inventory;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -9,11 +10,14 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.dungeonlog.R;
 import com.example.dungeonlog.data.entity.ItemEntity;
 import com.example.dungeonlog.databinding.ItemInventoryBinding;
 import com.example.dungeonlog.utils.DndMath;
 
 public class ItemAdapter extends ListAdapter<ItemEntity, ItemAdapter.ItemViewHolder> {
+
+    public static final int MAX_QUANTITY = 99999;
 
     public interface ItemActionListener {
         void onToggleEquipped(@NonNull ItemEntity item, boolean equipped);
@@ -54,10 +58,15 @@ public class ItemAdapter extends ListAdapter<ItemEntity, ItemAdapter.ItemViewHol
         }
 
         void bind(@NonNull ItemEntity item, @NonNull ItemActionListener listener) {
+            Context context = binding.getRoot().getContext();
             binding.tvItemName.setText(item.name);
 
             double subtotal = Math.max(0.0, item.weight) * Math.max(0, item.quantity);
-            String weightText = DndMath.formatWeight(item.weight) + " each · Total " + DndMath.formatWeight(subtotal);
+            String weightText = context.getString(
+                    R.string.inventory_item_weight_detail,
+                    DndMath.formatWeight(item.weight),
+                    DndMath.formatWeight(subtotal)
+            );
             binding.tvItemWeight.setText(weightText);
 
             if (item.description.isEmpty()) {
@@ -80,7 +89,12 @@ public class ItemAdapter extends ListAdapter<ItemEntity, ItemAdapter.ItemViewHol
                     listener.onChangeQuantity(item, item.quantity - 1);
                 }
             });
-            binding.btnQtyPlus.setOnClickListener(v -> listener.onChangeQuantity(item, item.quantity + 1));
+            binding.btnQtyPlus.setEnabled(item.quantity < MAX_QUANTITY);
+            binding.btnQtyPlus.setOnClickListener(v -> {
+                if (item.quantity < MAX_QUANTITY) {
+                    listener.onChangeQuantity(item, item.quantity + 1);
+                }
+            });
 
             binding.btnEditItem.setOnClickListener(v -> listener.onEditItem(item));
             binding.btnDeleteItem.setOnClickListener(v -> listener.onDeleteItem(item));

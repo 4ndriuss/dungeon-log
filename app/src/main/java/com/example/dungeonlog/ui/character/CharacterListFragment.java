@@ -86,9 +86,9 @@ public class CharacterListFragment extends Fragment {
         binding.btnEmptySeed.setOnClickListener(v -> {
             binding.btnEmptySeed.setEnabled(false);
             SampleDataSeeder.seedSampleCharacter(requireContext(), id -> {
-                if (binding != null) {
+                if (isAdded() && binding != null) {
                     binding.btnEmptySeed.setEnabled(true);
-                    Snackbar.make(binding.getRoot(), "Sample cleric Lyra Dawnbringer added", Snackbar.LENGTH_SHORT).show();
+                    Snackbar.make(binding.getRoot(), R.string.sample_cleric_added, Snackbar.LENGTH_SHORT).show();
                 }
             });
         });
@@ -100,13 +100,17 @@ public class CharacterListFragment extends Fragment {
             return;
         }
         new MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Delete " + character.name + "?")
-                .setMessage("This also permanently removes their inventory items and spellbook entries.")
+                .setTitle(getString(R.string.character_delete_title, character.name))
+                .setMessage(R.string.character_delete_list_message)
                 .setNegativeButton(R.string.action_cancel, null)
                 .setPositiveButton(R.string.action_delete, (dialog, which) -> {
                     viewModel.delete(character);
-                    if (binding != null) {
-                        Snackbar.make(binding.getRoot(), character.name + " deleted", Snackbar.LENGTH_SHORT).show();
+                    if (isAdded() && binding != null) {
+                        Snackbar.make(
+                                binding.getRoot(),
+                                getString(R.string.character_deleted_snackbar, character.name),
+                                Snackbar.LENGTH_SHORT
+                        ).show();
                     }
                 })
                 .show();

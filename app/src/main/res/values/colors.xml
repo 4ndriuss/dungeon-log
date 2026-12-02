@@ -17,7 +17,6 @@
 
     <!-- Brand & Accents -->
     <color name="accent_gold">#8E5F14</color>
-    <color name="accent_gold_dark">#6E470B</color>
     <color name="accent_gold_on">#FFFDF8</color>
     <color name="accent_gold_container">#EEDCB8</color>
     <color name="accent_gold_on_container">#4A3008</color>
@@ -34,6 +33,5 @@
     <color name="danger_red">#B92D2D</color>
 
     <!-- Utility Neutrals -->
-    <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 </resources>

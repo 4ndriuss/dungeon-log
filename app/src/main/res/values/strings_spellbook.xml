@@ -8,10 +8,30 @@
     <string name="spellbook_filter_all">All</string>
     <string name="spellbook_filter_prepared">Prepared</string>
     <string name="spellbook_filter_cantrip">Cantrips</string>
+    <string name="spellbook_filter_lv_1">Lv 1</string>
+    <string name="spellbook_filter_lv_2">Lv 2</string>
+    <string name="spellbook_filter_lv_3">Lv 3</string>
+    <string name="spellbook_filter_lv_4">Lv 4</string>
+    <string name="spellbook_filter_lv_5">Lv 5</string>
+    <string name="spellbook_filter_lv_6">Lv 6</string>
+    <string name="spellbook_filter_lv_7">Lv 7</string>
+    <string name="spellbook_filter_lv_8">Lv 8</string>
+    <string name="spellbook_filter_lv_9">Lv 9</string>
     <string name="spellbook_slots_title">Spell Slots</string>
     <string name="spellbook_configure_slots">Configure</string>
     <string name="spellbook_reset_slots">Reset Used</string>
     <string name="spellbook_prepared_label">Prepared</string>
     <string name="spellbook_delete_title">Delete Spell?</string>
-    <string name="spellbook_delete_message">Remove this spell from the character\'s spellbook?</string>
+    <string name="spellbook_delete_message">Remove this spell from the character\'s spellbook?\n\n%1$s</string>
+
+    <string name="spellbook_cantrip_badge">CANTRIP</string>
+    <string name="spellbook_hint_name">Spell Name *</string>
+    <string name="spellbook_hint_level">Level (0–9) *</string>
+    <string name="spellbook_hint_school">School (e.g. Evocation)</string>
+    <string name="spellbook_hint_casting_time">Casting Time</string>
+    <string name="spellbook_hint_range">Range</string>
+    <string name="spellbook_hint_duration">Duration</string>
+    <string name="spellbook_hint_components">Components (V, S, M)</string>
+    <string name="spellbook_hint_description">Spell Effect / Notes</string>
+    <string name="spellbook_slots_empty">Tap Configure to set max spell slots for Levels 1–9.</string>
 </resources>

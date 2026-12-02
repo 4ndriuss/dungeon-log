@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_theme_title">Theme Mode</string>
+    <string name="settings_theme_subtitle">Switch between Obsidian Night and Parchment Daylight</string>
+    <string name="settings_theme_dark">Dark Obsidian (Default)</string>
+    <string name="settings_theme_light">Light Parchment</string>
+    <string name="settings_theme_system">Follow Device System</string>
+    <string name="settings_section_safety">Safety &amp; Sample Data</string>
+    <string name="settings_confirm_delete">Confirm before deleting characters, items, spells, or notes</string>
+    <string name="settings_starter_title">Starter Character</string>
+    <string name="settings_starter_subtitle">Insert a pre-built Level 5 Cleric with gear, spells, and journal notes to explore the app.</string>
+    <string name="settings_seed_button">Add Sample Character (Lyra Dawnbringer)</string>
+    <string name="settings_seed_snackbar">Added Lyra Dawnbringer with gear, spells, and notes</string>
+    <string name="settings_section_about">About DungeonLog</string>
+    <string name="settings_about_version">DungeonLog v1.0 · Offline-First Tabletop Companion</string>
+</resources>

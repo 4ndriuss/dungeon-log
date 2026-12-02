@@ -7,7 +7,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -15,6 +14,7 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import com.example.dungeonlog.R;
 import com.example.dungeonlog.databinding.FragmentDiceRollerBinding;
 import com.example.dungeonlog.utils.DndMath;
 import com.example.dungeonlog.utils.PreferencesManager;
@@ -46,14 +46,10 @@ public class DiceRollerFragment extends Fragment {
             if (checkedIds.isEmpty()) {
                 return;
             }
-            View checked = group.findViewById(checkedIds.get(0));
-            if (checked instanceof TextView) {
-                String label = ((TextView) checked).getText().toString();
-                try {
-                    viewModel.setSides(Integer.parseInt(label.substring(1)));
-                    updateFormula();
-                } catch (NumberFormatException ignored) {
-                }
+            int sides = sidesForChipId(checkedIds.get(0));
+            if (sides > 0) {
+                viewModel.setSides(sides);
+                updateFormula();
             }
         });
 
@@ -81,17 +77,20 @@ public class DiceRollerFragment extends Fragment {
         binding.btnClearHistory.setOnClickListener(v -> confirmClearHistory());
 
         viewModel.getLatestResult().observe(getViewLifecycleOwner(), result -> {
+            if (result == null) {
+                return;
+            }
             binding.tvLatestFormula.setText(result.expression);
             binding.tvLatestTotal.setText(String.valueOf(result.total));
             binding.tvLatestBreakdown.setText(result.breakdown);
             if (result.isNatural20) {
-                binding.tvNaturalStatus.setText(com.example.dungeonlog.R.string.dice_natural_twenty);
+                binding.tvNaturalStatus.setText(R.string.dice_natural_twenty);
                 binding.tvNaturalStatus.setVisibility(View.VISIBLE);
-                binding.tvNaturalStatus.setBackgroundResource(com.example.dungeonlog.R.color.heal_emerald);
+                binding.tvNaturalStatus.setBackgroundResource(R.color.heal_emerald);
             } else if (result.isNatural1) {
-                binding.tvNaturalStatus.setText(com.example.dungeonlog.R.string.dice_natural_one);
+                binding.tvNaturalStatus.setText(R.string.dice_natural_one);
                 binding.tvNaturalStatus.setVisibility(View.VISIBLE);
-                binding.tvNaturalStatus.setBackgroundResource(com.example.dungeonlog.R.color.hp_crimson);
+                binding.tvNaturalStatus.setBackgroundResource(R.color.hp_crimson);
             } else {
                 binding.tvNaturalStatus.setVisibility(View.GONE);
             }
@@ -102,9 +101,48 @@ public class DiceRollerFragment extends Fragment {
             boolean empty = rolls == null || rolls.isEmpty();
             binding.tvEmptyHistory.setVisibility(empty ? View.VISIBLE : View.GONE);
             binding.rvRecentRolls.setVisibility(empty ? View.GONE : View.VISIBLE);
+            binding.btnClearHistory.setEnabled(!empty);
         });
-        binding.dieChipD20.setChecked(true);
+
+        selectDieChip(viewModel.getSides());
         updateControls();
+    }
+
+    private int sidesForChipId(int chipId) {
+        if (chipId == R.id.die_chip_d4) return 4;
+        if (chipId == R.id.die_chip_d6) return 6;
+        if (chipId == R.id.die_chip_d8) return 8;
+        if (chipId == R.id.die_chip_d10) return 10;
+        if (chipId == R.id.die_chip_d12) return 12;
+        if (chipId == R.id.die_chip_d20) return 20;
+        if (chipId == R.id.die_chip_d100) return 100;
+        return -1;
+    }
+
+    private void selectDieChip(int sides) {
+        switch (sides) {
+            case 4:
+                binding.dieChipD4.setChecked(true);
+                break;
+            case 6:
+                binding.dieChipD6.setChecked(true);
+                break;
+            case 8:
+                binding.dieChipD8.setChecked(true);
+                break;
+            case 10:
+                binding.dieChipD10.setChecked(true);
+                break;
+            case 12:
+                binding.dieChipD12.setChecked(true);
+                break;
+            case 100:
+                binding.dieChipD100.setChecked(true);
+                break;
+            default:
+                binding.dieChipD20.setChecked(true);
+                break;
+        }
     }
 
     private void updateControls() {
@@ -142,10 +180,10 @@ public class DiceRollerFragment extends Fragment {
             return;
         }
         new MaterialAlertDialogBuilder(context)
-                .setTitle(com.example.dungeonlog.R.string.dice_clear_history)
-                .setMessage(com.example.dungeonlog.R.string.dice_clear_confirm)
-                .setNegativeButton(com.example.dungeonlog.R.string.dice_cancel, null)
-                .setPositiveButton(com.example.dungeonlog.R.string.dice_clear_history,
+                .setTitle(R.string.dice_clear_history)
+                .setMessage(R.string.dice_clear_confirm)
+                .setNegativeButton(R.string.dice_cancel, null)
+                .setPositiveButton(R.string.dice_clear_history,
                         (dialog, which) -> viewModel.clearHistory())
                 .show();
     }

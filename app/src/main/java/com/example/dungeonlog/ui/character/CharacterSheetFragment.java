@@ -93,7 +93,7 @@ public class CharacterSheetFragment extends Fragment {
     private void bindCharacter(@NonNull CharacterEntity c) {
         binding.tvSheetName.setText(c.name);
 
-        StringBuilder meta = new StringBuilder("Level ").append(c.level);
+        StringBuilder meta = new StringBuilder(getString(R.string.format_level_full, c.level));
         if (!c.species.isEmpty()) {
             meta.append(" · ").append(c.species);
         }
@@ -105,10 +105,10 @@ public class CharacterSheetFragment extends Fragment {
         }
         binding.tvSheetMeta.setText(meta.toString());
 
-        binding.tvVitalHp.setText(c.currentHp + "/" + c.maxHp);
+        binding.tvVitalHp.setText(getString(R.string.format_fraction_compact, c.currentHp, c.maxHp));
         binding.tvVitalAc.setText(String.valueOf(c.armorClass));
         binding.tvVitalInit.setText(DndMath.formatModifier(c.initiative));
-        binding.tvVitalSpeed.setText(c.speed + "ft");
+        binding.tvVitalSpeed.setText(getString(R.string.character_speed_ft, c.speed));
         binding.tvVitalProf.setText(DndMath.formatModifier(c.proficiencyBonus));
 
         bindAbility(c.strength, binding.tvSheetStrMod, binding.tvSheetStrScore);
@@ -122,7 +122,7 @@ public class CharacterSheetFragment extends Fragment {
         bindSkills(c);
 
         binding.tvSheetCurrency.setText(
-                c.pp + " PP  ·  " + c.gp + " GP  ·  " + c.ep + " EP  ·  " + c.sp + " SP  ·  " + c.cp + " CP"
+                getString(R.string.format_currency_summary, c.pp, c.gp, c.ep, c.sp, c.cp)
         );
     }
 
@@ -142,7 +142,7 @@ public class CharacterSheetFragment extends Fragment {
             Chip chip = new Chip(requireContext());
             chip.setCheckable(true);
             chip.setChecked(proficient);
-            chip.setText(key + " " + DndMath.formatModifier(total));
+            chip.setText(getString(R.string.character_save_chip, key, DndMath.formatModifier(total)));
             chip.setChipBackgroundColorResource(proficient ? R.color.accent_gold_container : R.color.surface_card);
             chip.setTextColor(ContextCompat.getColor(
                     requireContext(),
@@ -188,7 +188,7 @@ public class CharacterSheetFragment extends Fragment {
             row.setBackgroundResource(ripple.resourceId);
 
             TextView badge = new TextView(requireContext());
-            badge.setText(proficient ? "PRO" : "—");
+            badge.setText(proficient ? R.string.character_proficient_badge : R.string.character_unproficient_badge);
             badge.setTextSize(11f);
             badge.setGravity(Gravity.CENTER);
             badge.setMinWidth(dp(34));
@@ -204,7 +204,7 @@ public class CharacterSheetFragment extends Fragment {
             );
             labelLp.setMarginStart(dp(8));
             label.setLayoutParams(labelLp);
-            label.setText(skillName + " (" + abilityKey + ")");
+            label.setText(getString(R.string.character_skill_label, skillName, abilityKey));
             label.setTextSize(14f);
             label.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_primary));
 
@@ -263,12 +263,14 @@ public class CharacterSheetFragment extends Fragment {
             return;
         }
         new MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Delete " + c.name + "?")
-                .setMessage("This permanently removes the character, their inventory, and their spells.")
+                .setTitle(getString(R.string.character_delete_title, c.name))
+                .setMessage(R.string.character_delete_sheet_message)
                 .setNegativeButton(R.string.action_cancel, null)
                 .setPositiveButton(R.string.action_delete, (dialog, which) -> {
                     viewModel.delete(c);
-                    navController.popBackStack();
+                    if (isAdded()) {
+                        navController.popBackStack();
+                    }
                 })
                 .show();
     }

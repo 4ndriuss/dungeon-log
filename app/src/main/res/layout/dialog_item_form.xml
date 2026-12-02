@@ -15,7 +15,7 @@
             android:id="@+id/til_item_name"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Item Name *">
+            android:hint="@string/inventory_hint_item_name">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/et_item_name"
@@ -29,6 +29,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_md"
+            android:baselineAligned="false"
             android:orientation="horizontal">
 
             <com.google.android.material.textfield.TextInputLayout
@@ -37,14 +38,15 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="@dimen/space_sm"
                 android:layout_weight="1"
-                android:hint="Quantity">
+                android:hint="@string/inventory_hint_qty">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/et_item_qty"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="number"
-                    android:text="1" />
+                    android:maxLines="1"
+                    android:text="@string/default_one" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -52,14 +54,15 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:hint="Weight (lb)">
+                android:hint="@string/inventory_hint_weight">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/et_item_weight"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="numberDecimal"
-                    android:text="0" />
+                    android:maxLines="1"
+                    android:text="@string/default_zero" />
             </com.google.android.material.textfield.TextInputLayout>
         </LinearLayout>
 
@@ -76,7 +79,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_sm"
-            android:hint="Description (Optional)">
+            android:hint="@string/inventory_hint_description">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/et_item_description"

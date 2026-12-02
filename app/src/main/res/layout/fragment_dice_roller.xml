@@ -3,7 +3,6 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_canvas"
     android:fillViewport="true">
 
     <LinearLayout
@@ -30,7 +29,7 @@
                     style="@style/TextAppearance.DungeonLog.ParchmentTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="1d20"
+                    android:text="@string/dice_default_formula"
                     android:textSize="18sp" />
 
                 <TextView
@@ -40,7 +39,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_sm"
                     android:fontFeatureSettings="tnum"
-                    android:text="-"
+                    android:text="@string/dice_total_placeholder"
                     android:textSize="48sp" />
 
                 <TextView
@@ -71,7 +70,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_lg"
-            android:text="Die" />
+            android:text="@string/dice_section_die" />
 
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/die_chip_group"
@@ -87,43 +86,49 @@
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="48dp"
-                android:text="d4" />
+                android:text="@string/dice_d4" />
+
             <com.google.android.material.chip.Chip
                 android:id="@+id/die_chip_d6"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="48dp"
-                android:text="d6" />
+                android:text="@string/dice_d6" />
+
             <com.google.android.material.chip.Chip
                 android:id="@+id/die_chip_d8"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="48dp"
-                android:text="d8" />
+                android:text="@string/dice_d8" />
+
             <com.google.android.material.chip.Chip
                 android:id="@+id/die_chip_d10"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="48dp"
-                android:text="d10" />
+                android:text="@string/dice_d10" />
+
             <com.google.android.material.chip.Chip
                 android:id="@+id/die_chip_d12"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="48dp"
-                android:text="d12" />
+                android:text="@string/dice_d12" />
+
             <com.google.android.material.chip.Chip
                 android:id="@+id/die_chip_d20"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="48dp"
-                android:text="d20" />
+                android:text="@string/dice_d20" />
+
             <com.google.android.material.chip.Chip
                 android:id="@+id/die_chip_d100"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="48dp"
-                android:text="d100" />
+                android:text="@string/dice_d100" />
         </com.google.android.material.chip.ChipGroup>
 
         <LinearLayout
@@ -138,22 +143,25 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Dice Count" />
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/dice_label_count" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_count_minus"
                 style="@style/Widget.DungeonLog.Button.Outlined"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
+                android:contentDescription="@string/dice_cd_count_minus"
                 android:padding="0dp"
-                android:text="-" />
+                android:text="@string/symbol_minus" />
 
             <TextView
                 android:id="@+id/tv_dice_count"
                 android:layout_width="48dp"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:text="1"
+                android:text="@string/default_one"
                 android:textColor="@color/text_primary"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -163,8 +171,9 @@
                 style="@style/Widget.DungeonLog.Button.Outlined"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
+                android:contentDescription="@string/dice_cd_count_plus"
                 android:padding="0dp"
-                android:text="+" />
+                android:text="@string/symbol_plus" />
         </LinearLayout>
 
         <LinearLayout
@@ -179,7 +188,9 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Modifier" />
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/dice_label_modifier" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_modifier_reset"
@@ -187,8 +198,9 @@
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:layout_marginEnd="@dimen/space_sm"
+                android:contentDescription="@string/dice_cd_modifier_reset"
                 android:padding="0dp"
-                android:text="0"
+                android:text="@string/default_zero"
                 android:visibility="gone" />
 
             <com.google.android.material.button.MaterialButton
@@ -196,15 +208,16 @@
                 style="@style/Widget.DungeonLog.Button.Outlined"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
+                android:contentDescription="@string/dice_cd_modifier_minus"
                 android:padding="0dp"
-                android:text="-" />
+                android:text="@string/symbol_minus" />
 
             <TextView
                 android:id="@+id/tv_modifier"
                 android:layout_width="48dp"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:text="+0"
+                android:text="@string/default_mod_zero"
                 android:textColor="@color/text_primary"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -214,8 +227,9 @@
                 style="@style/Widget.DungeonLog.Button.Outlined"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
+                android:contentDescription="@string/dice_cd_modifier_plus"
                 android:padding="0dp"
-                android:text="+" />
+                android:text="@string/symbol_plus" />
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
