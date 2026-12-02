@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_canvas">
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recycler_characters"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingHorizontal="@dimen/space_lg"
+        android:paddingTop="@dimen/space_lg"
+        android:paddingBottom="96dp" />
+
+    <LinearLayout
+        android:id="@+id/layout_empty_characters"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="@dimen/space_xl"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_characters"
+            app:tint="@color/accent_gold" />
+
+        <TextView
+            style="@style/TextAppearance.DungeonLog.DisplayTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:text="No Adventurers Yet" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_sm"
+            android:gravity="center"
+            android:text="Create your first character sheet or load a sample hero to explore DungeonLog."
+            android:textColor="@color/text_secondary"
+            android:textSize="14sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_empty_create"
+            style="@style/Widget.DungeonLog.Button.Gold"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_lg"
+            android:paddingHorizontal="@dimen/space_xl"
+            android:text="@string/action_create_character"
+            app:icon="@drawable/ic_add"
+            app:iconTint="@color/accent_gold_on" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_empty_seed"
+            style="@style/Widget.DungeonLog.Button.Outlined"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_sm"
+            android:paddingHorizontal="@dimen/space_xl"
+            android:text="Load Sample Cleric" />
+    </LinearLayout>
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fab_add_character"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="@dimen/space_lg"
+        android:contentDescription="@string/action_create_character"
+        app:backgroundTint="@color/accent_gold"
+        app:srcCompat="@drawable/ic_add"
+        app:tint="@color/accent_gold_on" />
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>
