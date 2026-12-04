@@ -125,6 +125,33 @@
         android:label="@string/title_dice_roller" />
 
     <fragment
+        android:id="@+id/compendiumFragment"
+        android:name="com.example.dungeonlog.ui.compendium.CompendiumFragment"
+        android:label="@string/title_compendium">
+        <action
+            android:id="@+id/action_compendium_to_detail"
+            app:destination="@id/compendiumDetailFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/compendiumDetailFragment"
+        android:name="com.example.dungeonlog.ui.compendium.CompendiumDetailFragment"
+        android:label="@string/title_compendium_detail">
+        <argument
+            android:name="compendium_category"
+            android:defaultValue="rules"
+            app:argType="string" />
+        <argument
+            android:name="compendium_index"
+            android:defaultValue=""
+            app:argType="string" />
+        <argument
+            android:name="compendium_name"
+            android:defaultValue=""
+            app:argType="string" />
+    </fragment>
+
+    <fragment
         android:id="@+id/settingsFragment"
         android:name="com.example.dungeonlog.ui.settings.SettingsFragment"
         android:label="@string/title_settings" />

@@ -30,7 +30,8 @@ public class MainActivity extends AppCompatActivity {
             R.id.dashboardFragment,
             R.id.characterListFragment,
             R.id.journalFragment,
-            R.id.diceRollerFragment
+            R.id.diceRollerFragment,
+            R.id.compendiumFragment
     ));
 
     @Override
