@@ -45,14 +45,42 @@ public class SpellbookViewModel extends AndroidViewModel {
     private LiveData<CharacterEntity> character;
     private final MediatorLiveData<List<SpellEntity>> filteredSpells = new MediatorLiveData<>();
 
+    public static final class SrdUiState {
+        public final boolean loading;
+        @Nullable
+        public final String error;
+        @NonNull
+        public final List<SrdSpellDto> spells;
+
+        private SrdUiState(boolean loading, @Nullable String error, @NonNull List<SrdSpellDto> spells) {
+            this.loading = loading;
+            this.error = error;
+            this.spells = spells;
+        }
+
+        @NonNull
+        public static SrdUiState loading() {
+            return new SrdUiState(true, null, new ArrayList<>());
+        }
+
+        @NonNull
+        public static SrdUiState error(@NonNull String message) {
+            return new SrdUiState(false, message, new ArrayList<>());
+        }
+
+        @NonNull
+        public static SrdUiState results(@NonNull List<SrdSpellDto> spells) {
+            return new SrdUiState(false, null, spells);
+        }
+    }
+
     private String searchQuery = "";
     private int filterMode = FILTER_ALL;
-    private final MutableLiveData<List<SrdSpellDto>> srdSpells = new MutableLiveData<>();
-    private final MutableLiveData<Boolean> srdLoading = new MutableLiveData<>(false);
-    private final MutableLiveData<String> srdError = new MutableLiveData<>();
+    private final MutableLiveData<SrdUiState> srdUiState = new MutableLiveData<>();
     private final ExecutorService srdExecutor = Executors.newSingleThreadExecutor();
     private final ExecutorService srdDetailPool = Executors.newFixedThreadPool(4);
     private final AtomicInteger srdSearchGen = new AtomicInteger(0);
+    private volatile boolean open5eUnavailable = false;
     private volatile Call<?> activeSrdCall;
 
     public SpellbookViewModel(@NonNull Application application) {
@@ -174,16 +202,8 @@ public class SpellbookViewModel extends AndroidViewModel {
         repository.updateSpellSlots(c.id, c.spellSlotsMax, "0,0,0,0,0,0,0,0,0");
     }
 
-    public LiveData<List<SrdSpellDto>> getSrdSpells() {
-        return srdSpells;
-    }
-
-    public LiveData<Boolean> getSrdLoading() {
-        return srdLoading;
-    }
-
-    public LiveData<String> getSrdError() {
-        return srdError;
+    public LiveData<SrdUiState> getSrdUiState() {
+        return srdUiState;
     }
 
     public void searchSrdSpells(@Nullable String query, @Nullable Integer levelFilter) {
@@ -192,15 +212,19 @@ public class SpellbookViewModel extends AndroidViewModel {
         if (previous != null) {
             previous.cancel();
         }
-        srdLoading.setValue(true);
-        srdError.setValue(null);
-        srdSpells.setValue(new ArrayList<>());
+        srdUiState.setValue(SrdUiState.loading());
 
         final String normalizedQuery = query == null ? "" : query.trim();
         srdExecutor.execute(() -> {
-            List<SrdSpellDto> results = fetchFromOpen5e(normalizedQuery, levelFilter, gen);
-            if (gen != srdSearchGen.get()) {
-                return;
+            List<SrdSpellDto> results = null;
+            if (!open5eUnavailable) {
+                results = fetchFromOpen5e(normalizedQuery, levelFilter, gen);
+                if (gen != srdSearchGen.get()) {
+                    return;
+                }
+                if (results == null) {
+                    open5eUnavailable = true;
+                }
             }
             if (results == null) {
                 results = fetchFromDnd5eFallback(normalizedQuery, levelFilter, gen);
@@ -208,11 +232,13 @@ public class SpellbookViewModel extends AndroidViewModel {
             if (gen != srdSearchGen.get()) {
                 return;
             }
-            srdLoading.postValue(false);
             if (results == null) {
-                srdError.postValue(getApplication().getString(R.string.srd_lookup_offline));
+                open5eUnavailable = false;
+                srdUiState.postValue(SrdUiState.error(
+                        getApplication().getString(R.string.srd_lookup_offline)
+                ));
             } else {
-                srdSpells.postValue(results);
+                srdUiState.postValue(SrdUiState.results(results));
             }
         });
     }

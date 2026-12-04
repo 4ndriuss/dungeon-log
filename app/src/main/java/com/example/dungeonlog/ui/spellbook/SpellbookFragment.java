@@ -489,48 +489,38 @@ public class SpellbookFragment extends Fragment {
         });
         dialogBinding.btnSrdRetry.setOnClickListener(v -> search.run());
 
-        Observer<Boolean> loadingObserver = loading -> {
-            boolean isLoading = Boolean.TRUE.equals(loading);
-            dialogBinding.progressSrd.setVisibility(isLoading ? View.VISIBLE : View.GONE);
-            if (isLoading) {
+        Observer<SpellbookViewModel.SrdUiState> stateObserver = state -> {
+            if (state == null || state.loading) {
+                dialogBinding.layoutSrdLoading.setVisibility(View.VISIBLE);
                 dialogBinding.layoutSrdState.setVisibility(View.GONE);
                 dialogBinding.recyclerSrdSpells.setVisibility(View.GONE);
+                return;
             }
-        };
-        Observer<String> errorObserver = error -> {
-            if (error == null) return;
-            dialogBinding.progressSrd.setVisibility(View.GONE);
-            dialogBinding.layoutSrdState.setVisibility(View.VISIBLE);
-            dialogBinding.recyclerSrdSpells.setVisibility(View.GONE);
-            dialogBinding.tvSrdState.setText(error);
-            dialogBinding.btnSrdRetry.setVisibility(View.VISIBLE);
-        };
-        Observer<java.util.List<com.example.dungeonlog.data.remote.SrdSpellDto>> spellsObserver = spells -> {
-            if (Boolean.TRUE.equals(viewModel.getSrdLoading().getValue())) return;
-            if (spells == null || spells.isEmpty()) {
-                String error = viewModel.getSrdError().getValue();
-                if (error == null) {
-                    dialogBinding.layoutSrdState.setVisibility(View.VISIBLE);
-                    dialogBinding.recyclerSrdSpells.setVisibility(View.GONE);
-                    dialogBinding.tvSrdState.setText(R.string.srd_lookup_empty);
-                    dialogBinding.btnSrdRetry.setVisibility(View.GONE);
-                }
+            dialogBinding.layoutSrdLoading.setVisibility(View.GONE);
+            if (state.error != null) {
+                dialogBinding.layoutSrdState.setVisibility(View.VISIBLE);
+                dialogBinding.recyclerSrdSpells.setVisibility(View.GONE);
+                dialogBinding.tvSrdState.setText(state.error);
+                dialogBinding.btnSrdRetry.setVisibility(View.VISIBLE);
+                return;
+            }
+            if (state.spells.isEmpty()) {
+                dialogBinding.layoutSrdState.setVisibility(View.VISIBLE);
+                dialogBinding.recyclerSrdSpells.setVisibility(View.GONE);
+                dialogBinding.tvSrdState.setText(R.string.srd_lookup_empty);
+                dialogBinding.btnSrdRetry.setVisibility(View.GONE);
             } else {
                 dialogBinding.layoutSrdState.setVisibility(View.GONE);
                 dialogBinding.recyclerSrdSpells.setVisibility(View.VISIBLE);
-                srdAdapter.submitList(spells);
+                srdAdapter.submitList(state.spells);
             }
         };
 
-        viewModel.getSrdLoading().observe(getViewLifecycleOwner(), loadingObserver);
-        viewModel.getSrdError().observe(getViewLifecycleOwner(), errorObserver);
-        viewModel.getSrdSpells().observe(getViewLifecycleOwner(), spellsObserver);
+        viewModel.getSrdUiState().observe(getViewLifecycleOwner(), stateObserver);
 
-        dialog.setOnDismissListener(d -> {
-            viewModel.getSrdLoading().removeObserver(loadingObserver);
-            viewModel.getSrdError().removeObserver(errorObserver);
-            viewModel.getSrdSpells().removeObserver(spellsObserver);
-        });
+        dialog.setOnDismissListener(d ->
+                viewModel.getSrdUiState().removeObserver(stateObserver)
+        );
 
         dialog.show();
         search.run();

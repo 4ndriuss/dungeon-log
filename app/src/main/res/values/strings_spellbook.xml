@@ -36,11 +36,12 @@
     <string name="spellbook_slots_empty">Tap Configure to set max spell slots for Levels 1–9.</string>
     <string name="srd_browse_button">Browse SRD</string>
     <string name="srd_lookup_title">Browse Open5e SRD</string>
-    <string name="srd_lookup_search_hint">Search spell name or effect</string>
+    <string name="srd_lookup_search_hint">Search spells…</string>
     <string name="srd_lookup_search">Search</string>
     <string name="srd_lookup_any_level">Any</string>
     <string name="srd_lookup_retry">Retry</string>
     <string name="srd_lookup_empty">No SRD spells found.</string>
+    <string name="srd_lookup_loading">Searching SRD spells…</string>
     <string name="srd_lookup_offline">You may be offline. Check your connection and retry.</string>
     <string name="srd_lookup_add">Add</string>
     <string name="srd_lookup_added">Added %1$s to Spellbook</string>
