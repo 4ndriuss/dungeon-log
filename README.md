@@ -78,8 +78,8 @@ DungeonLog keeps everything players and Dungeon Masters need at the gaming table
 
 ## Screenshots
 
-> [!NOTE]
-> Screenshots are stored under `docs/screenshots/`. To capture and populate all 14 views using an Android emulator and the built-in *Lyra Dawnbringer* sample hero, follow [docs/QA_AND_SCREENSHOT_GUIDE.md](docs/QA_AND_SCREENSHOT_GUIDE.md).
+> [!TIP]
+> All 14 views below were captured on a **Pixel 9 (Android 17 / API 37)** emulator using the built-in *Lyra Dawnbringer* sample hero. See [docs/QA_AND_SCREENSHOT_GUIDE.md](docs/QA_AND_SCREENSHOT_GUIDE.md) for the full QA checklist and capture workflow.
 
 | Screen | Dark Obsidian Navy (Default) | Light Parchment |
 | :--- | :---: | :---: |
