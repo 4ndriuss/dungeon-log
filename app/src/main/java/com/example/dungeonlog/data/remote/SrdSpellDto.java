@@ -1,5 +1,6 @@
 package com.example.dungeonlog.data.remote;
 
+import com.google.gson.annotations.JsonAdapter;
 import com.google.gson.annotations.SerializedName;
 
 import java.util.ArrayList;
@@ -13,11 +14,12 @@ public class SrdSpellDto {
     public String name;
 
     @SerializedName("desc")
+    @JsonAdapter(FlexibleStringListAdapter.class)
     public List<String> desc;
 
     @SerializedName("higher_level")
+    @JsonAdapter(FlexibleStringListAdapter.class)
     public List<String> higherLevel;
-    public List<String> higher_level;
 
     @SerializedName("range")
     public String range;

@@ -12,6 +12,9 @@ import androidx.lifecycle.MutableLiveData;
 import com.example.dungeonlog.R;
 import com.example.dungeonlog.data.entity.CharacterEntity;
 import com.example.dungeonlog.data.entity.SpellEntity;
+import com.example.dungeonlog.data.remote.Dnd5eApiService;
+import com.example.dungeonlog.data.remote.Dnd5eSpellDetailDto;
+import com.example.dungeonlog.data.remote.Dnd5eSpellListResponse;
 import com.example.dungeonlog.data.remote.Open5eClient;
 import com.example.dungeonlog.data.remote.SrdSpellDto;
 import com.example.dungeonlog.data.remote.SrdSpellMapper;
@@ -22,9 +25,12 @@ import com.example.dungeonlog.utils.DndMath;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import retrofit2.Call;
-import retrofit2.Callback;
 import retrofit2.Response;
 
 public class SpellbookViewModel extends AndroidViewModel {
@@ -44,7 +50,10 @@ public class SpellbookViewModel extends AndroidViewModel {
     private final MutableLiveData<List<SrdSpellDto>> srdSpells = new MutableLiveData<>();
     private final MutableLiveData<Boolean> srdLoading = new MutableLiveData<>(false);
     private final MutableLiveData<String> srdError = new MutableLiveData<>();
-    private Call<SrdSpellResponse> srdCall;
+    private final ExecutorService srdExecutor = Executors.newSingleThreadExecutor();
+    private final ExecutorService srdDetailPool = Executors.newFixedThreadPool(4);
+    private final AtomicInteger srdSearchGen = new AtomicInteger(0);
+    private volatile Call<?> activeSrdCall;
 
     public SpellbookViewModel(@NonNull Application application) {
         super(application);
@@ -178,44 +187,125 @@ public class SpellbookViewModel extends AndroidViewModel {
     }
 
     public void searchSrdSpells(@Nullable String query, @Nullable Integer levelFilter) {
-        if (srdCall != null) {
-            srdCall.cancel();
+        final int gen = srdSearchGen.incrementAndGet();
+        Call<?> previous = activeSrdCall;
+        if (previous != null) {
+            previous.cancel();
         }
         srdLoading.setValue(true);
         srdError.setValue(null);
         srdSpells.setValue(new ArrayList<>());
 
-        String normalizedQuery = query == null ? "" : query.trim();
-        srdCall = Open5eClient.getInstance().getApi().searchSpells(
-                "wotc-srd",
-                normalizedQuery,
-                levelFilter,
-                25
-        );
-        srdCall.enqueue(new Callback<SrdSpellResponse>() {
-            @Override
-            public void onResponse(@NonNull Call<SrdSpellResponse> call,
-                                   @NonNull Response<SrdSpellResponse> response) {
-                srdLoading.setValue(false);
-                if (!response.isSuccessful()) {
-                    srdError.setValue(getApplication().getString(R.string.srd_lookup_error));
-                    return;
-                }
-                SrdSpellResponse body = response.body();
-                srdSpells.setValue(body == null || body.results == null
-                        ? new ArrayList<>()
-                        : body.results);
+        final String normalizedQuery = query == null ? "" : query.trim();
+        srdExecutor.execute(() -> {
+            List<SrdSpellDto> results = fetchFromOpen5e(normalizedQuery, levelFilter, gen);
+            if (gen != srdSearchGen.get()) {
+                return;
             }
-
-            @Override
-            public void onFailure(@NonNull Call<SrdSpellResponse> call,
-                                  @NonNull Throwable throwable) {
-                srdLoading.setValue(false);
-                if (!call.isCanceled()) {
-                    srdError.setValue(getApplication().getString(R.string.srd_lookup_offline));
-                }
+            if (results == null) {
+                results = fetchFromDnd5eFallback(normalizedQuery, levelFilter, gen);
+            }
+            if (gen != srdSearchGen.get()) {
+                return;
+            }
+            srdLoading.postValue(false);
+            if (results == null) {
+                srdError.postValue(getApplication().getString(R.string.srd_lookup_offline));
+            } else {
+                srdSpells.postValue(results);
             }
         });
+    }
+
+    @Nullable
+    private List<SrdSpellDto> fetchFromOpen5e(
+            @NonNull String query,
+            @Nullable Integer levelFilter,
+            int gen
+    ) {
+        try {
+            Call<SrdSpellResponse> call = Open5eClient.getInstance().getApi().searchSpells(
+                    "wotc-srd",
+                    query,
+                    levelFilter,
+                    25
+            );
+            activeSrdCall = call;
+            Response<SrdSpellResponse> response = call.execute();
+            if (gen != srdSearchGen.get() || !response.isSuccessful()) {
+                return null;
+            }
+            SrdSpellResponse body = response.body();
+            return body == null || body.results == null ? new ArrayList<>() : body.results;
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private List<SrdSpellDto> fetchFromDnd5eFallback(
+            @NonNull String query,
+            @Nullable Integer levelFilter,
+            int gen
+    ) {
+        try {
+            Dnd5eApiService fallbackApi = Open5eClient.getInstance().getFallbackApi();
+            Call<Dnd5eSpellListResponse> listCall = fallbackApi.listSpells(
+                    query.isEmpty() ? null : query,
+                    levelFilter
+            );
+            activeSrdCall = listCall;
+            Response<Dnd5eSpellListResponse> listResponse = listCall.execute();
+            if (gen != srdSearchGen.get() || !listResponse.isSuccessful()) {
+                return null;
+            }
+            Dnd5eSpellListResponse listBody = listResponse.body();
+            if (listBody == null || listBody.results == null || listBody.results.isEmpty()) {
+                return new ArrayList<>();
+            }
+
+            int limit = Math.min(12, listBody.results.size());
+            List<Future<SrdSpellDto>> futures = new ArrayList<>(limit);
+            for (int i = 0; i < limit; i++) {
+                final Dnd5eSpellListResponse.Summary summary = listBody.results.get(i);
+                if (summary == null || summary.index == null || summary.index.trim().isEmpty()) {
+                    continue;
+                }
+                futures.add(srdDetailPool.submit(() -> {
+                    if (gen != srdSearchGen.get()) {
+                        return null;
+                    }
+                    try {
+                        Response<Dnd5eSpellDetailDto> detailResp =
+                                fallbackApi.getSpellDetail(summary.index).execute();
+                        if (detailResp.isSuccessful() && detailResp.body() != null) {
+                            return SrdSpellMapper.fromDnd5eDetail(detailResp.body());
+                        }
+                    } catch (Exception ignored) {
+                        // Fall back to summary-only card below if a single detail fails.
+                    }
+                    SrdSpellDto minimal = new SrdSpellDto();
+                    minimal.slug = summary.index;
+                    minimal.name = summary.name;
+                    minimal.levelInt = summary.level == null ? 0 : summary.level;
+                    return minimal;
+                }));
+            }
+
+            List<SrdSpellDto> hydrated = new ArrayList<>(futures.size());
+            for (Future<SrdSpellDto> future : futures) {
+                if (gen != srdSearchGen.get()) {
+                    return null;
+                }
+                SrdSpellDto item = future.get();
+                if (item != null) {
+                    hydrated.add(item);
+                }
+            }
+            return hydrated;
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 
     public void importSrdSpell(@NonNull SrdSpellDto dto) {
@@ -226,8 +316,12 @@ public class SpellbookViewModel extends AndroidViewModel {
 
     @Override
     protected void onCleared() {
-        if (srdCall != null) {
-            srdCall.cancel();
+        srdSearchGen.incrementAndGet();
+        Call<?> call = activeSrdCall;
+        if (call != null) {
+            call.cancel();
         }
+        srdExecutor.shutdownNow();
+        srdDetailPool.shutdownNow();
     }
 }

@@ -9,18 +9,25 @@ import retrofit2.converter.gson.GsonConverterFactory;
 public final class Open5eClient {
     private static volatile Open5eClient instance;
     private final Open5eApiService api;
+    private final Dnd5eApiService fallbackApi;
 
     private Open5eClient() {
         OkHttpClient okHttpClient = new OkHttpClient.Builder()
-                .connectTimeout(10, TimeUnit.SECONDS)
+                .connectTimeout(6, TimeUnit.SECONDS)
                 .readTimeout(10, TimeUnit.SECONDS)
                 .build();
-        Retrofit retrofit = new Retrofit.Builder()
+        Retrofit open5eRetrofit = new Retrofit.Builder()
                 .baseUrl("https://api.open5e.com/")
                 .client(okHttpClient)
                 .addConverterFactory(GsonConverterFactory.create())
                 .build();
-        api = retrofit.create(Open5eApiService.class);
+        Retrofit dnd5eRetrofit = new Retrofit.Builder()
+                .baseUrl("https://www.dnd5eapi.co/")
+                .client(okHttpClient)
+                .addConverterFactory(GsonConverterFactory.create())
+                .build();
+        api = open5eRetrofit.create(Open5eApiService.class);
+        fallbackApi = dnd5eRetrofit.create(Dnd5eApiService.class);
     }
 
     public static Open5eClient getInstance() {
@@ -38,5 +45,9 @@ public final class Open5eClient {
 
     public Open5eApiService getApi() {
         return api;
+    }
+
+    public Dnd5eApiService getFallbackApi() {
+        return fallbackApi;
     }
 }

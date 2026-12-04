@@ -54,7 +54,7 @@ DungeonLog keeps everything players and Dungeon Masters need at the gaming table
 - **Full Spell CRUD**: Add, edit, and delete cantrips (`Level 0`) and leveled spells (`Levels 1–9`) with school, casting time, range, duration, components, description, and prepared status.
 - **Search, Filter & Expand**: Real-time filtering by name, school, or description combined with chip filters (`All`, `Prepared`, `Cantrips`, and `Level 1`–`Level 9`), plus tap-to-expand spell descriptions.
 - **Synced Spell Slots**: Compact Level `1–9` slot tiles with inline `−`/`+`, **Configure**, and **Reset Used** controls shared with the Combat Tracker.
-- **Open5e SRD Spell Lookup (Retrofit)**: Optional **Browse SRD** dialog powered by Retrofit + Gson against the open-licensed Open5e v1 SRD API (`wotc-srd`), supporting search, level filtering, offline/retry handling, and one-tap offline import into Room.
+- **Open5e / 5e SRD Spell Lookup (Retrofit)**: Optional **Browse SRD** dialog powered by Retrofit + Gson targeting the open-licensed Open5e v1 SRD API (`wotc-srd`) with automatic fallback to the 5e SRD API (`dnd5eapi.co`), supporting search, level filtering, offline/retry handling, and one-tap offline import into Room.
 
 ### Inventory & Currency (`InventoryFragment`)
 - **Equipment & Weight Tracking**: Add, edit, and delete items with quantity, unit weight, description, and equipped state. Inline `−`/`+` quantity steppers and equipped switches persist immediately, while Room computes total carried weight (`SUM(weight * quantity)`).
@@ -344,7 +344,7 @@ Use `./gradlew` on macOS/Linux or `.\gradlew.bat` on Windows PowerShell:
 
 ## Testing & QA
 
-Local unit tests (`94` tests across `11` suites under `app/src/test/java/com/example/dungeonlog/`) and instrumented Room persistence tests (`14` tests across `3` suites under `app/src/androidTest/java/com/example/dungeonlog/`) verify core tabletop math, validation, filtering, JSON backup, initiative ordering, SRD mapping, portrait helpers, and database integrity:
+Local unit tests (`97` tests across `11` suites under `app/src/test/java/com/example/dungeonlog/`) and instrumented Room persistence tests (`14` tests across `3` suites under `app/src/androidTest/java/com/example/dungeonlog/`) verify core tabletop math, validation, filtering, JSON backup, initiative ordering, SRD mapping, portrait helpers, and database integrity:
 
 - `CharacterBackupCodecTest` — pure-Java JSON round-trip serialization/deserialization, Unicode/escape handling, numeric clamping, and malformed payload rejection.
 - `CombatLogicTest` — damage/Temp HP absorption, healing clamping, Long Rest Hit Dice recovery and spell slot reset, condition toggling, and saving throw / skill modifier calculations.

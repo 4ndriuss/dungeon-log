@@ -21,6 +21,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.core.widget.NestedScrollView;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -447,6 +448,18 @@ public class SpellbookFragment extends Fragment {
         dialogBinding.recyclerSrdSpells.setAdapter(srdAdapter);
 
         final Integer[] levelFilter = {null};
+        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.srd_lookup_title)
+                .setView(dialogBinding.getRoot())
+                .setNegativeButton(R.string.srd_lookup_close, null)
+                .create();
+
+        Runnable search = () -> {
+            String query = dialogBinding.etSrdSearch.getText() == null
+                    ? "" : dialogBinding.etSrdSearch.getText().toString();
+            viewModel.searchSrdSpells(query, levelFilter[0]);
+        };
+
         dialogBinding.chipGroupSrdLevel.setOnCheckedStateChangeListener((group, checkedIds) -> {
             if (checkedIds.isEmpty()) {
                 levelFilter[0] = null;
@@ -464,19 +477,8 @@ public class SpellbookFragment extends Fragment {
                 else if (id == R.id.chip_srd_9) levelFilter[0] = 9;
                 else levelFilter[0] = null;
             }
+            search.run();
         });
-
-        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.srd_lookup_title)
-                .setView(dialogBinding.getRoot())
-                .setNegativeButton(R.string.srd_lookup_close, null)
-                .create();
-
-        Runnable search = () -> {
-            String query = dialogBinding.etSrdSearch.getText() == null
-                    ? "" : dialogBinding.etSrdSearch.getText().toString();
-            viewModel.searchSrdSpells(query, levelFilter[0]);
-        };
         dialogBinding.btnSrdSearch.setOnClickListener(v -> search.run());
         dialogBinding.etSrdSearch.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
@@ -487,21 +489,23 @@ public class SpellbookFragment extends Fragment {
         });
         dialogBinding.btnSrdRetry.setOnClickListener(v -> search.run());
 
-        viewModel.getSrdLoading().observe(getViewLifecycleOwner(), loading -> {
+        Observer<Boolean> loadingObserver = loading -> {
             boolean isLoading = Boolean.TRUE.equals(loading);
             dialogBinding.progressSrd.setVisibility(isLoading ? View.VISIBLE : View.GONE);
-            dialogBinding.layoutSrdState.setVisibility(isLoading ? View.GONE : dialogBinding.layoutSrdState.getVisibility());
-            dialogBinding.recyclerSrdSpells.setVisibility(isLoading ? View.GONE : dialogBinding.recyclerSrdSpells.getVisibility());
-        });
-        viewModel.getSrdError().observe(getViewLifecycleOwner(), error -> {
+            if (isLoading) {
+                dialogBinding.layoutSrdState.setVisibility(View.GONE);
+                dialogBinding.recyclerSrdSpells.setVisibility(View.GONE);
+            }
+        };
+        Observer<String> errorObserver = error -> {
             if (error == null) return;
             dialogBinding.progressSrd.setVisibility(View.GONE);
             dialogBinding.layoutSrdState.setVisibility(View.VISIBLE);
             dialogBinding.recyclerSrdSpells.setVisibility(View.GONE);
             dialogBinding.tvSrdState.setText(error);
             dialogBinding.btnSrdRetry.setVisibility(View.VISIBLE);
-        });
-        viewModel.getSrdSpells().observe(getViewLifecycleOwner(), spells -> {
+        };
+        Observer<java.util.List<com.example.dungeonlog.data.remote.SrdSpellDto>> spellsObserver = spells -> {
             if (Boolean.TRUE.equals(viewModel.getSrdLoading().getValue())) return;
             if (spells == null || spells.isEmpty()) {
                 String error = viewModel.getSrdError().getValue();
@@ -516,9 +520,20 @@ public class SpellbookFragment extends Fragment {
                 dialogBinding.recyclerSrdSpells.setVisibility(View.VISIBLE);
                 srdAdapter.submitList(spells);
             }
+        };
+
+        viewModel.getSrdLoading().observe(getViewLifecycleOwner(), loadingObserver);
+        viewModel.getSrdError().observe(getViewLifecycleOwner(), errorObserver);
+        viewModel.getSrdSpells().observe(getViewLifecycleOwner(), spellsObserver);
+
+        dialog.setOnDismissListener(d -> {
+            viewModel.getSrdLoading().removeObserver(loadingObserver);
+            viewModel.getSrdError().removeObserver(errorObserver);
+            viewModel.getSrdSpells().removeObserver(spellsObserver);
         });
 
         dialog.show();
+        search.run();
     }
 
     @NonNull

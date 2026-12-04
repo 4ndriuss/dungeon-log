@@ -19,16 +19,13 @@ public final class SrdSpellMapper {
         int level = dto.levelInt == null ? 0 : Math.max(0, Math.min(9, dto.levelInt));
         String description = joinText(dto.desc);
         String higher = joinText(dto.higherLevel);
-        if (higher.isEmpty()) {
-            higher = joinText(dto.higher_level);
-        }
         if (!higher.isEmpty()) {
             if (!description.isEmpty()) description += "\n\n";
             description += "At Higher Levels:\n" + higher;
         }
 
         String duration = clean(dto.duration);
-        if ("yes".equalsIgnoreCase(clean(dto.concentration))) {
+        if (isYes(dto.concentration)) {
             if (!duration.isEmpty() && !duration.toLowerCase(Locale.US).contains("concentration")) {
                 duration += " (Concentration)";
             } else if (duration.isEmpty()) {
@@ -59,6 +56,38 @@ public final class SrdSpellMapper {
     @NonNull
     public static SpellEntity map(@Nullable SrdSpellDto dto, int characterId) {
         return toEntity(dto, characterId);
+    }
+
+    @NonNull
+    public static SrdSpellDto fromDnd5eDetail(@Nullable Dnd5eSpellDetailDto detail) {
+        SrdSpellDto dto = new SrdSpellDto();
+        if (detail == null) {
+            return dto;
+        }
+        dto.slug = clean(detail.index);
+        dto.name = clean(detail.name);
+        dto.desc = detail.desc;
+        dto.higherLevel = detail.higherLevel;
+        dto.range = clean(detail.range);
+        if (detail.components != null && !detail.components.isEmpty()) {
+            StringBuilder comp = new StringBuilder();
+            for (String token : detail.components) {
+                String cleaned = clean(token);
+                if (!cleaned.isEmpty()) {
+                    if (comp.length() > 0) comp.append(", ");
+                    comp.append(cleaned);
+                }
+            }
+            dto.components = comp.toString();
+        }
+        dto.material = clean(detail.material);
+        dto.ritual = detail.ritual ? "yes" : "no";
+        dto.duration = clean(detail.duration);
+        dto.concentration = detail.concentration ? "yes" : "no";
+        dto.castingTime = clean(detail.castingTime);
+        dto.levelInt = detail.level == null ? 0 : detail.level;
+        dto.school = detail.school == null ? "" : clean(detail.school.name);
+        return dto;
     }
 
     @NonNull
