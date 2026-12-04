@@ -16,4 +16,8 @@
         android:id="@+id/diceRollerFragment"
         android:icon="@drawable/ic_dice"
         android:title="@string/nav_dice" />
+    <item
+        android:id="@+id/compendiumFragment"
+        android:icon="@drawable/ic_compendium"
+        android:title="@string/nav_compendium" />
 </menu>

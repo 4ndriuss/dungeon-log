@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Navigation & Screen Titles -->
+    <string name="nav_compendium">Codex</string>
+    <string name="title_compendium">5e SRD Codex</string>
+    <string name="title_compendium_detail">Codex Entry</string>
+
+    <!-- Search & Category Chips -->
+    <string name="compendium_search_hint">Search rules, monsters, spells, items…</string>
+    <string name="compendium_cat_rules">Rules</string>
+    <string name="compendium_cat_conditions">Conditions</string>
+    <string name="compendium_cat_monsters">Monsters</string>
+    <string name="compendium_cat_equipment">Equipment</string>
+    <string name="compendium_cat_magic_items">Magic Items</string>
+    <string name="compendium_cat_spells">Spells</string>
+    <string name="compendium_cat_classes">Classes</string>
+    <string name="compendium_cat_species">Species</string>
+    <string name="compendium_cat_skills">Skills</string>
+    <string name="compendium_cat_saved">Saved</string>
+
+    <!-- Status Row & Actions -->
+    <string name="compendium_action_refresh">Refresh</string>
+    <string name="compendium_action_retry">Retry</string>
+    <string name="compendium_loading">Consulting the 5e SRD Codex…</string>
+    <string name="compendium_status_loading">Loading %1$s…</string>
+    <string name="compendium_status_offline">Offline or unavailable</string>
+    <plurals name="compendium_result_count">
+        <item quantity="one">%1$d entry</item>
+        <item quantity="other">%1$d entries</item>
+    </plurals>
+    <string name="compendium_result_filtered_count" tools:ignore="PluralsCandidate">Showing %1$d of %2$d entries</string>
+
+    <!-- Error & Empty States -->
+    <string name="compendium_error_title">Codex unavailable</string>
+    <string name="compendium_error_default_body">Could not load this section. Check your connection and tap Retry.</string>
+    <string name="compendium_empty_saved_title">No saved entries yet</string>
+    <string name="compendium_empty_saved_body">Tap the bookmark icon on any rule, monster, spell, or item to keep quick table references here.</string>
+    <string name="compendium_empty_search_title">No matching entries</string>
+    <string name="compendium_empty_search_body">No codex entries match \"%1$s\" in %2$s.</string>
+    <string name="compendium_empty_category_title">No codex entries loaded</string>
+    <string name="compendium_empty_category_body">Tap Refresh while online to fetch 5e SRD entries for this section.</string>
+
+    <!-- Row Badges & Accessibility -->
+    <string name="compendium_badge_offline">Offline</string>
+    <string name="compendium_cd_bookmark_button">Toggle bookmark</string>
+    <string name="compendium_cd_bookmark_add">Bookmark %1$s</string>
+    <string name="compendium_cd_bookmark_remove">Remove %1$s from bookmarks</string>
+</resources>
