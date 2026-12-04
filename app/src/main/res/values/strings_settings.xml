@@ -12,6 +12,33 @@
     <string name="settings_starter_subtitle">Insert a pre-built Level 5 Cleric with gear, spells, and journal notes to explore the app.</string>
     <string name="settings_seed_button">Add Sample Character (Lyra Dawnbringer)</string>
     <string name="settings_seed_snackbar">Added Lyra Dawnbringer with gear, spells, and notes</string>
+    <string name="settings_section_backup">Backup &amp; Portability</string>
+    <string name="settings_backup_title">Character JSON Backup</string>
+    <string name="settings_backup_subtitle">Export a character with their inventory, spells, and linked notes to a portable JSON file, or import one from your device.</string>
+    <string name="settings_backup_export_button">Export Character (JSON)</string>
+    <string name="settings_backup_import_button">Import Character (JSON)</string>
+    <string name="settings_backup_choose_character_title">Choose Character to Export</string>
+    <string name="settings_backup_character_label">%1$s · Lv.%2$d %3$s</string>
+    <string name="settings_backup_character_label_no_class">%1$s · Lv.%2$d</string>
+    <string name="settings_backup_no_characters">No characters available to export yet</string>
+    <string name="settings_backup_export_success">Exported %1$s to JSON backup</string>
+    <string name="settings_backup_export_error">Could not export character backup</string>
+    <string name="settings_backup_import_success">Imported %1$s (%2$s, %3$s, %4$s)</string>
+    <plurals name="settings_backup_item_count">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <plurals name="settings_backup_spell_count">
+        <item quantity="one">%d spell</item>
+        <item quantity="other">%d spells</item>
+    </plurals>
+    <plurals name="settings_backup_note_count">
+        <item quantity="one">%d note</item>
+        <item quantity="other">%d notes</item>
+    </plurals>
+    <string name="settings_backup_import_invalid">Invalid backup file: %1$s</string>
+    <string name="settings_backup_import_io_error">Could not read selected backup file</string>
+    <string name="settings_backup_import_too_large">Backup file is too large to import</string>
     <string name="settings_section_about">About DungeonLog</string>
     <string name="settings_about_version">DungeonLog v1.0 · Offline-First Tabletop Companion</string>
 </resources>

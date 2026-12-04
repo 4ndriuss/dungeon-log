@@ -18,6 +18,9 @@ public interface SpellDao {
     @Query("SELECT * FROM spells WHERE characterId = :characterId ORDER BY level ASC, name COLLATE NOCASE ASC")
     LiveData<List<SpellEntity>> getSpellsForCharacter(int characterId);
 
+    @Query("SELECT * FROM spells WHERE characterId = :characterId ORDER BY level ASC, name COLLATE NOCASE ASC")
+    List<SpellEntity> getSpellsForCharacterSync(int characterId);
+
     @Query("SELECT * FROM spells WHERE characterId = :characterId AND prepared = 1 ORDER BY level ASC, name COLLATE NOCASE ASC")
     LiveData<List<SpellEntity>> getPreparedSpellsForCharacter(int characterId);
 

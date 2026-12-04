@@ -18,6 +18,9 @@ public interface CharacterDao {
     @Query("SELECT * FROM characters ORDER BY updatedAt DESC, id DESC")
     LiveData<List<CharacterEntity>> getAllCharacters();
 
+    @Query("SELECT * FROM characters ORDER BY updatedAt DESC, id DESC")
+    List<CharacterEntity> getAllCharactersSync();
+
     @Query("SELECT * FROM characters WHERE id = :id LIMIT 1")
     LiveData<CharacterEntity> getCharacterById(int id);
 
