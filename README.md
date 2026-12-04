@@ -39,7 +39,7 @@ DungeonLog keeps everything players and Dungeon Masters need at the gaming table
 - **Quick Actions & Onboarding**: Fast shortcuts to create a character, write a journal note, or jump to the dice roller—plus a one-tap empty-state action to seed the pre-built sample hero (**Lyra Dawnbringer**).
 
 ### Character Management & Character Sheet (`CharacterListFragment`, `CharacterFormFragment`, `CharacterSheetFragment`)
-- **Multi-Character Roster**: Create, edit, switch active hero, and delete characters with Room-backed persistence and `ListAdapter` diffing.
+- **Multi-Character Roster & Local Portraits**: Create, edit, switch active hero, and delete characters with Room-backed persistence, `ListAdapter` diffing, and local character portraits (`PortraitManager`, 512×512 center-cropped JPEG with EXIF handling, `LruCache`, and gold monogram fallbacks across Form, Sheet, List, and Dashboard).
 - **Validated Character Form**: Enforces tabletop bounds on Level (`1–20`, auto-calculating proficiency bonus on creation), Max HP (`1–999`), Current HP (`0–999`, clamped to Max HP), AC (`1–50`), Initiative (`-20–30`), Speed (`0–300`), Proficiency Bonus (`1–12`), and all six Ability Scores (`1–30`) with live modifier previews.
 - **Interactive Character Sheet**: Parchment-styled sheet displaying vitals, ability modifiers (`floorDiv(score - 10, 2)`), tappable saving-throw proficiency chips, all 18 D&D 5e skills with live proficiency toggling and recalculation, a 5-denomination coin readout, and direct links to Combat, Spellbook, and Inventory.
 
@@ -48,11 +48,13 @@ DungeonLog keeps everything players and Dungeon Masters need at the gaming table
 - **Dynamic Status Feedback**: Color-coded HP bar transitions between emerald (`> 50%`), gold (`≤ 50%`), and crimson (`≤ 25%`).
 - **Session Resources**: Hit Dice spend/recover counters, configurable Level `1–9` Spell Slot counters (`-1`/`+1`), and toggleable chips for all 15 standard D&D 5e conditions (`Blinded`, `Charmed`, `Deafened`, `Exhaustion`, `Frightened`, `Grappled`, `Incapacitated`, `Invisible`, `Paralyzed`, `Petrified`, `Poisoned`, `Prone`, `Restrained`, `Stunned`, `Unconscious`).
 - **Long Rest**: Confirmed one-tap recovery that restores HP to Max HP, clears Temporary HP, resets all used spell slots, and recovers half of total Hit Dice (minimum `1`).
+- **Encounter Initiative Tracker**: Integrated round & turn-order tracker with **Roll Hero** (`1d20 + initiative`), custom combatant dialog with built-in d20 roller, automatic initiative + Dex tie-breaking, active-turn highlighting, **Prev / Next Turn** round cycling, quick combatant HP adjustments, and persistent encounter state (`InitiativeStore`).
 
 ### Spellbook (`SpellbookFragment`)
 - **Full Spell CRUD**: Add, edit, and delete cantrips (`Level 0`) and leveled spells (`Levels 1–9`) with school, casting time, range, duration, components, description, and prepared status.
 - **Search, Filter & Expand**: Real-time filtering by name, school, or description combined with chip filters (`All`, `Prepared`, `Cantrips`, and `Level 1`–`Level 9`), plus tap-to-expand spell descriptions.
 - **Synced Spell Slots**: Compact Level `1–9` slot tiles with inline `−`/`+`, **Configure**, and **Reset Used** controls shared with the Combat Tracker.
+- **Open5e SRD Spell Lookup (Retrofit)**: Optional **Browse SRD** dialog powered by Retrofit + Gson against the open-licensed Open5e v1 SRD API (`wotc-srd`), supporting search, level filtering, offline/retry handling, and one-tap offline import into Room.
 
 ### Inventory & Currency (`InventoryFragment`)
 - **Equipment & Weight Tracking**: Add, edit, and delete items with quantity, unit weight, description, and equipped state. Inline `−`/`+` quantity steppers and equipped switches persist immediately, while Room computes total carried weight (`SUM(weight * quantity)`).
@@ -73,6 +75,7 @@ DungeonLog keeps everything players and Dungeon Masters need at the gaming table
 - **Dual Fantasy Palettes**: Switch live between **Dark Obsidian** (`#111622` obsidian navy canvas, `#1F293B` slate cards, `#E0B054` gold accent, `#F3E8D2` warm parchment accents — default), **Light Parchment** (`#EFE6D4` daylight parchment canvas, `#FBF7EE` cards, `#8E5F14` bronze-gold accent), or **Follow Device System**.
 - **Destructive-Action Safeguard**: Toggleable *"Confirm before deleting characters, items, spells, or notes"* switch (enabled by default) respected across Characters, Inventory, Spellbook, Journal, and Dice History.
 - **Starter Hero Seeder**: One-tap insertion of **Lyra Dawnbringer** (Level 5 Half-Elf Cleric, Acolyte) preloaded with 5 inventory items, 5 spells, and 2 campaign journal entries for instant exploration or portfolio demos.
+- **Portable JSON Export & Import**: Export any character (including items, spells, and linked journal notes) to a portable `.json` file via Android Storage Access Framework (`CreateDocument`), and import `.json` backups (`OpenDocument`) inside a Room transaction with validated schema bounds and automatic ID remapping.
 
 ---
 
@@ -294,6 +297,7 @@ app/src/main/java/com/example/dungeonlog/
 | Persistence | Room (`room-runtime`, `room-compiler`), SharedPreferences | `2.8.5` |
 | Architecture | Lifecycle (`viewmodel`, `livedata`, `common-java8`) | `2.11.1` |
 | Navigation | Navigation Component (`navigation-fragment`, `navigation-ui`) | `2.10.2` |
+| Networking (Optional SRD) | Retrofit + Gson Converter | `2.11.0` |
 | Testing | JUnit 4, AndroidX Test Ext JUnit, Espresso Core | `4.13.2` / `1.3.0` / `3.7.0` |
 
 ---
@@ -340,16 +344,20 @@ Use `./gradlew` on macOS/Linux or `.\gradlew.bat` on Windows PowerShell:
 
 ## Testing & QA
 
-Local unit tests (`62` tests across `7` suites under `app/src/test/java/com/example/dungeonlog/`) and instrumented Room persistence tests (`11` tests across `2` suites under `app/src/androidTest/java/com/example/dungeonlog/`) verify core tabletop math, validation, filtering, and database integrity:
+Local unit tests (`94` tests across `11` suites under `app/src/test/java/com/example/dungeonlog/`) and instrumented Room persistence tests (`14` tests across `3` suites under `app/src/androidTest/java/com/example/dungeonlog/`) verify core tabletop math, validation, filtering, JSON backup, initiative ordering, SRD mapping, portrait helpers, and database integrity:
 
-- `DndMathTest` — ability modifiers (including odd/negative scores), modifier formatting, proficiency tiers, damage/Temp HP absorption, healing clamping, CSV round-trips, and dice rolls.
+- `CharacterBackupCodecTest` — pure-Java JSON round-trip serialization/deserialization, Unicode/escape handling, numeric clamping, and malformed payload rejection.
 - `CombatLogicTest` — damage/Temp HP absorption, healing clamping, Long Rest Hit Dice recovery and spell slot reset, condition toggling, and saving throw / skill modifier calculations.
-- `EdgeCaseValidationTest` — whitespace, negative/overflow numeric strings, `NaN`/`Infinity` doubles, malformed CSV inputs, and boundary clamping.
 - `DiceRollerLogicTest` — bounds for `d4`–`d100`, multi-dice positive/negative modifiers, and single-`d20` Natural 20 / Natural 1 detection.
+- `DndMathTest` — ability modifiers (including odd/negative scores), modifier formatting, proficiency tiers, damage/Temp HP absorption, healing clamping, CSV round-trips, and dice rolls.
+- `EdgeCaseValidationTest` — whitespace, negative/overflow numeric strings, `NaN`/`Infinity` doubles, malformed CSV inputs, and boundary clamping.
+- `InitiativeTrackerTest` — initiative sorting & tie-breaking, active-turn preservation on insert/delete, round wrapping, HP clamping, and persistence round-trips.
 - `InventorySpellbookLogicTest` — carried weight calculation, equipped filtering, spell filtering (prepared, level, search), and spell slot clamping.
 - `JournalFilterTest` — category filtering, case-insensitive title/content/tag search, and combined filters.
+- `PortraitManagerTest` — monogram initials generation, image downsample sizing, and deterministic portrait filenames.
+- `SrdSpellMapperTest` — Open5e SRD DTO mapping, level clamping, concentration/ritual formatting, higher-level text merging, and null safety.
 - `ValidationUtilsTest` — blank checks, integer/double parsing (`NaN`/invalid input safety), clamping, and inclusive range validation.
-- `DungeonLogDatabaseTest` & `DungeonLogAppContextTest` (`androidTest`) — in-memory Room persistence for all 5 entities, SQL carried-weight totals, foreign-key `CASCADE` (items/spells) and `SET NULL` (journal entries) behavior, and dice roll ordering/clearing.
+- `CharacterBackupTest`, `DungeonLogDatabaseTest` & `DungeonLogAppContextTest` (`androidTest`) — live Room persistence for all 5 entities, SQL carried-weight totals, foreign-key `CASCADE` / `SET NULL` integrity, dice roll ordering, and transactional JSON export/re-import with fresh ID remapping.
 
 For the full manual QA verification matrix (screen sizes, landscape rotation, theme switching, persistence across force-stop, invalid inputs, and delete confirmations) and portfolio screenshot capture workflow, see [docs/QA_AND_SCREENSHOT_GUIDE.md](docs/QA_AND_SCREENSHOT_GUIDE.md).
 
@@ -364,12 +372,13 @@ For the full manual QA verification matrix (screen sizes, landscape rotation, th
 - [x] **Phase 4 — Campaign Notes**: Categorized Campaign Journal (`SESSION`, `NPC`, `LOCATION`, `NOTE`), character association (`SET_NULL`), tag normalization, search/filter chips, and empty states.
 - [x] **Phase 5 — Polish & Portfolio Readiness**: Custom fantasy adaptive app icon & AndroidX Splash Screen, Dark Obsidian & Light Parchment themes, hardened dialog/form validation, modular string resources & Android Lint cleanup, expanded unit & Room persistence instrumented tests, QA checklist, and portfolio documentation.
 
-### Future Enhancements (Phase 6)
+### Phase 6 — Enhancements
+- [x] **Export / Import & Local Backup**: Portable JSON character sheet export/import via Android Storage Access Framework with transactional Room import and ID remapping.
+- [x] **Encounter Initiative Tracker**: Turn-order tracker inside Combat Tracker with Hero auto-roll, custom combatants, tie-breaking, round cycling, and local persistence.
+- [x] **Open-License SRD Spell Reference API**: Optional Retrofit + Gson lookup against the Open5e v1 SRD API (`wotc-srd`) with one-tap offline import into Room.
+- [x] **Local Character Portraits**: Local image picker with safe downsampling, 512×512 square cropping, EXIF handling, `LruCache`, and gold monogram fallbacks.
 - [ ] **Cloud Sync & Accounts**: Firebase Authentication and Cloud Firestore multi-device synchronization.
 - [ ] **Party & Campaign Sharing**: Shared party rosters and DM-managed campaign boards.
-- [ ] **Export / Import & Backup**: Portable JSON character sheet export/import and full database backup/restore.
-- [ ] **Character Portraits**: Optional portrait support via local storage or Firebase Storage + Glide.
-- [ ] **Licensed Rules / Spell Reference API**: Optional Retrofit integration with a properly licensed external SRD/rules API.
 
 ---
 

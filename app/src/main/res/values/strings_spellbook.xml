@@ -43,7 +43,6 @@
     <string name="srd_lookup_empty">No SRD spells found.</string>
     <string name="srd_lookup_offline">You may be offline. Check your connection and retry.</string>
     <string name="srd_lookup_error">Could not reach the SRD right now.</string>
-    <string name="srd_lookup_loading">Searching the SRD…</string>
     <string name="srd_lookup_add">Add</string>
     <string name="srd_lookup_added">Added %1$s to Spellbook</string>
     <string name="srd_lookup_level_badge_lv">LV %1$d</string>

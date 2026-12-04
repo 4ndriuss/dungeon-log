@@ -9,6 +9,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.example.dungeonlog.R;
 import com.example.dungeonlog.data.entity.CharacterEntity;
 import com.example.dungeonlog.data.entity.SpellEntity;
 import com.example.dungeonlog.data.remote.Open5eClient;
@@ -197,7 +198,7 @@ public class SpellbookViewModel extends AndroidViewModel {
                                    @NonNull Response<SrdSpellResponse> response) {
                 srdLoading.setValue(false);
                 if (!response.isSuccessful()) {
-                    srdError.setValue("Could not reach the SRD right now.");
+                    srdError.setValue(getApplication().getString(R.string.srd_lookup_error));
                     return;
                 }
                 SrdSpellResponse body = response.body();
@@ -211,7 +212,7 @@ public class SpellbookViewModel extends AndroidViewModel {
                                   @NonNull Throwable throwable) {
                 srdLoading.setValue(false);
                 if (!call.isCanceled()) {
-                    srdError.setValue("You may be offline. Check your connection and retry.");
+                    srdError.setValue(getApplication().getString(R.string.srd_lookup_offline));
                 }
             }
         });
@@ -225,7 +226,6 @@ public class SpellbookViewModel extends AndroidViewModel {
 
     @Override
     protected void onCleared() {
-        super.onCleared();
         if (srdCall != null) {
             srdCall.cancel();
         }

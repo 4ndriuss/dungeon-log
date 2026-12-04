@@ -6,6 +6,7 @@ import androidx.annotation.Nullable;
 import com.example.dungeonlog.data.entity.SpellEntity;
 
 import java.util.List;
+import java.util.Locale;
 
 public final class SrdSpellMapper {
     private SrdSpellMapper() {}
@@ -28,7 +29,7 @@ public final class SrdSpellMapper {
 
         String duration = clean(dto.duration);
         if ("yes".equalsIgnoreCase(clean(dto.concentration))) {
-            if (!duration.isEmpty() && !duration.toLowerCase().contains("concentration")) {
+            if (!duration.isEmpty() && !duration.toLowerCase(Locale.US).contains("concentration")) {
                 duration += " (Concentration)";
             } else if (duration.isEmpty()) {
                 duration = "Concentration";
@@ -37,7 +38,7 @@ public final class SrdSpellMapper {
 
         String components = formatComponents(dto.components, dto.material);
         if (isYes(dto.ritual) && !components.isEmpty()
-                && !components.toLowerCase().contains("ritual")) {
+                && !components.toLowerCase(Locale.US).contains("ritual")) {
             components += " · Ritual";
         }
 
@@ -103,7 +104,7 @@ public final class SrdSpellMapper {
     }
 
     private static boolean isYes(@Nullable String value) {
-        String normalized = clean(value).toLowerCase();
+        String normalized = clean(value).toLowerCase(Locale.US);
         return "yes".equals(normalized) || "true".equals(normalized) || "1".equals(normalized);
     }
 }
