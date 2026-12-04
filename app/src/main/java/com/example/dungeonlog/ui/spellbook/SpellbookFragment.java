@@ -12,6 +12,8 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.view.inputmethod.EditorInfo;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -27,7 +29,9 @@ import com.example.dungeonlog.R;
 import com.example.dungeonlog.data.entity.CharacterEntity;
 import com.example.dungeonlog.data.entity.SpellEntity;
 import com.example.dungeonlog.databinding.DialogSpellFormBinding;
+import com.example.dungeonlog.databinding.DialogSrdSpellLookupBinding;
 import com.example.dungeonlog.databinding.FragmentSpellbookBinding;
+import com.example.dungeonlog.data.remote.SrdSpellDto;
 import com.example.dungeonlog.utils.DndMath;
 import com.example.dungeonlog.utils.NavArgs;
 import com.example.dungeonlog.utils.PreferencesManager;
@@ -169,6 +173,7 @@ public class SpellbookFragment extends Fragment {
         });
 
         binding.fabAddSpell.setOnClickListener(v -> showSpellDialog(null));
+        binding.btnBrowseSrd.setOnClickListener(v -> showSrdLookupDialog());
     }
 
     private void bindSpellSlots(@NonNull CharacterEntity c) {
@@ -425,6 +430,95 @@ public class SpellbookFragment extends Fragment {
                 .setNegativeButton(R.string.action_cancel, null)
                 .setPositiveButton(R.string.action_delete, (dialog, which) -> viewModel.deleteSpell(spell))
                 .show();
+    }
+
+    private void showSrdLookupDialog() {
+        DialogSrdSpellLookupBinding dialogBinding =
+                DialogSrdSpellLookupBinding.inflate(getLayoutInflater());
+        SrdSpellAdapter srdAdapter = new SrdSpellAdapter(dto -> {
+            viewModel.importSrdSpell(dto);
+            String name = dto.name == null ? "" : dto.name;
+            Toast.makeText(requireContext(),
+                    getString(R.string.srd_lookup_added, name),
+                    Toast.LENGTH_SHORT).show();
+        });
+        dialogBinding.recyclerSrdSpells.setLayoutManager(
+                new LinearLayoutManager(requireContext()));
+        dialogBinding.recyclerSrdSpells.setAdapter(srdAdapter);
+
+        final Integer[] levelFilter = {null};
+        dialogBinding.chipGroupSrdLevel.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            if (checkedIds.isEmpty()) {
+                levelFilter[0] = null;
+            } else {
+                int id = checkedIds.get(0);
+                if (id == R.id.chip_srd_0) levelFilter[0] = 0;
+                else if (id == R.id.chip_srd_1) levelFilter[0] = 1;
+                else if (id == R.id.chip_srd_2) levelFilter[0] = 2;
+                else if (id == R.id.chip_srd_3) levelFilter[0] = 3;
+                else if (id == R.id.chip_srd_4) levelFilter[0] = 4;
+                else if (id == R.id.chip_srd_5) levelFilter[0] = 5;
+                else if (id == R.id.chip_srd_6) levelFilter[0] = 6;
+                else if (id == R.id.chip_srd_7) levelFilter[0] = 7;
+                else if (id == R.id.chip_srd_8) levelFilter[0] = 8;
+                else if (id == R.id.chip_srd_9) levelFilter[0] = 9;
+                else levelFilter[0] = null;
+            }
+        });
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.srd_lookup_title)
+                .setView(dialogBinding.getRoot())
+                .setNegativeButton(R.string.srd_lookup_close, null)
+                .create();
+
+        Runnable search = () -> {
+            String query = dialogBinding.etSrdSearch.getText() == null
+                    ? "" : dialogBinding.etSrdSearch.getText().toString();
+            viewModel.searchSrdSpells(query, levelFilter[0]);
+        };
+        dialogBinding.btnSrdSearch.setOnClickListener(v -> search.run());
+        dialogBinding.etSrdSearch.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                search.run();
+                return true;
+            }
+            return false;
+        });
+        dialogBinding.btnSrdRetry.setOnClickListener(v -> search.run());
+
+        viewModel.getSrdLoading().observe(getViewLifecycleOwner(), loading -> {
+            boolean isLoading = Boolean.TRUE.equals(loading);
+            dialogBinding.progressSrd.setVisibility(isLoading ? View.VISIBLE : View.GONE);
+            dialogBinding.layoutSrdState.setVisibility(isLoading ? View.GONE : dialogBinding.layoutSrdState.getVisibility());
+            dialogBinding.recyclerSrdSpells.setVisibility(isLoading ? View.GONE : dialogBinding.recyclerSrdSpells.getVisibility());
+        });
+        viewModel.getSrdError().observe(getViewLifecycleOwner(), error -> {
+            if (error == null) return;
+            dialogBinding.progressSrd.setVisibility(View.GONE);
+            dialogBinding.layoutSrdState.setVisibility(View.VISIBLE);
+            dialogBinding.recyclerSrdSpells.setVisibility(View.GONE);
+            dialogBinding.tvSrdState.setText(error);
+            dialogBinding.btnSrdRetry.setVisibility(View.VISIBLE);
+        });
+        viewModel.getSrdSpells().observe(getViewLifecycleOwner(), spells -> {
+            if (Boolean.TRUE.equals(viewModel.getSrdLoading().getValue())) return;
+            if (spells == null || spells.isEmpty()) {
+                String error = viewModel.getSrdError().getValue();
+                if (error == null) {
+                    dialogBinding.layoutSrdState.setVisibility(View.VISIBLE);
+                    dialogBinding.recyclerSrdSpells.setVisibility(View.GONE);
+                    dialogBinding.tvSrdState.setText(R.string.srd_lookup_empty);
+                    dialogBinding.btnSrdRetry.setVisibility(View.GONE);
+                }
+            } else {
+                dialogBinding.layoutSrdState.setVisibility(View.GONE);
+                dialogBinding.recyclerSrdSpells.setVisibility(View.VISIBLE);
+                srdAdapter.submitList(spells);
+            }
+        });
+
+        dialog.show();
     }
 
     @NonNull

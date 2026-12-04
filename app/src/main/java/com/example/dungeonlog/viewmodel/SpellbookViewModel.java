@@ -7,15 +7,24 @@ import androidx.annotation.Nullable;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
+import androidx.lifecycle.MutableLiveData;
 
 import com.example.dungeonlog.data.entity.CharacterEntity;
 import com.example.dungeonlog.data.entity.SpellEntity;
+import com.example.dungeonlog.data.remote.Open5eClient;
+import com.example.dungeonlog.data.remote.SrdSpellDto;
+import com.example.dungeonlog.data.remote.SrdSpellMapper;
+import com.example.dungeonlog.data.remote.SrdSpellResponse;
 import com.example.dungeonlog.data.repository.SpellbookRepository;
 import com.example.dungeonlog.utils.DndMath;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class SpellbookViewModel extends AndroidViewModel {
 
@@ -31,6 +40,10 @@ public class SpellbookViewModel extends AndroidViewModel {
 
     private String searchQuery = "";
     private int filterMode = FILTER_ALL;
+    private final MutableLiveData<List<SrdSpellDto>> srdSpells = new MutableLiveData<>();
+    private final MutableLiveData<Boolean> srdLoading = new MutableLiveData<>(false);
+    private final MutableLiveData<String> srdError = new MutableLiveData<>();
+    private Call<SrdSpellResponse> srdCall;
 
     public SpellbookViewModel(@NonNull Application application) {
         super(application);
@@ -149,5 +162,72 @@ public class SpellbookViewModel extends AndroidViewModel {
 
     public void resetUsedSpellSlots(@NonNull CharacterEntity c) {
         repository.updateSpellSlots(c.id, c.spellSlotsMax, "0,0,0,0,0,0,0,0,0");
+    }
+
+    public LiveData<List<SrdSpellDto>> getSrdSpells() {
+        return srdSpells;
+    }
+
+    public LiveData<Boolean> getSrdLoading() {
+        return srdLoading;
+    }
+
+    public LiveData<String> getSrdError() {
+        return srdError;
+    }
+
+    public void searchSrdSpells(@Nullable String query, @Nullable Integer levelFilter) {
+        if (srdCall != null) {
+            srdCall.cancel();
+        }
+        srdLoading.setValue(true);
+        srdError.setValue(null);
+        srdSpells.setValue(new ArrayList<>());
+
+        String normalizedQuery = query == null ? "" : query.trim();
+        srdCall = Open5eClient.getInstance().getApi().searchSpells(
+                "wotc-srd",
+                normalizedQuery,
+                levelFilter,
+                25
+        );
+        srdCall.enqueue(new Callback<SrdSpellResponse>() {
+            @Override
+            public void onResponse(@NonNull Call<SrdSpellResponse> call,
+                                   @NonNull Response<SrdSpellResponse> response) {
+                srdLoading.setValue(false);
+                if (!response.isSuccessful()) {
+                    srdError.setValue("Could not reach the SRD right now.");
+                    return;
+                }
+                SrdSpellResponse body = response.body();
+                srdSpells.setValue(body == null || body.results == null
+                        ? new ArrayList<>()
+                        : body.results);
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<SrdSpellResponse> call,
+                                  @NonNull Throwable throwable) {
+                srdLoading.setValue(false);
+                if (!call.isCanceled()) {
+                    srdError.setValue("You may be offline. Check your connection and retry.");
+                }
+            }
+        });
+    }
+
+    public void importSrdSpell(@NonNull SrdSpellDto dto) {
+        if (characterId > 0) {
+            repository.insert(SrdSpellMapper.toEntity(dto, characterId));
+        }
+    }
+
+    @Override
+    protected void onCleared() {
+        super.onCleared();
+        if (srdCall != null) {
+            srdCall.cancel();
+        }
     }
 }
