@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="combat_hit_points">Hit Points</string>
     <string name="combat_hp_minus_5">-5</string>
     <string name="combat_hp_minus_1">-1</string>
@@ -36,4 +36,42 @@
     <string name="combat_init_value">Init %1$s</string>
     <string name="combat_temp_hp_pill">Temp HP: +%1$d</string>
     <string name="combat_no_spell_slots">No spell slots configured. Tap Configure to set slots for Levels 1–9.</string>
+
+    <!-- Encounter Initiative Tracker -->
+    <string name="combat_section_initiative">Initiative Tracker</string>
+    <string name="combat_initiative_round_pill" tools:ignore="PluralsCandidate">Round %1$d</string>
+    <string name="combat_initiative_add">Add</string>
+    <string name="combat_initiative_cd_add">Add combatant to initiative</string>
+    <string name="combat_initiative_clear">Clear</string>
+    <string name="combat_initiative_cd_clear">Clear initiative order</string>
+    <string name="combat_initiative_roll_hero">Roll Hero</string>
+    <string name="combat_initiative_prev">Prev</string>
+    <string name="combat_initiative_cd_prev">Previous turn</string>
+    <string name="combat_initiative_next_turn">Next Turn</string>
+    <string name="combat_initiative_empty">No combatants in this encounter yet. Tap Roll Hero or Add to track turn order.</string>
+    <string name="combat_initiative_active_badge">ACTIVE</string>
+    <string name="combat_faction_ally">Ally</string>
+    <string name="combat_faction_enemy">Enemy</string>
+    <string name="combat_initiative_hp_value">HP %1$d / %2$d</string>
+    <string name="combat_initiative_cd_hp_minus">Subtract 1 hit point from %1$s</string>
+    <string name="combat_initiative_cd_hp_plus">Add 1 hit point to %1$s</string>
+    <string name="combat_initiative_cd_remove">Remove %1$s from initiative</string>
+    <string name="combat_initiative_hero_rolled">%1$s rolled %2$d (%3$s)</string>
+    <string name="combat_initiative_hero_fallback">Hero</string>
+
+    <string name="combat_initiative_clear_title">Clear Initiative?</string>
+    <string name="combat_initiative_clear_message">Remove all combatants and reset the encounter back to Round 1?</string>
+    <string name="combat_initiative_remove_title">Remove Combatant?</string>
+    <string name="combat_initiative_remove_message">Remove %1$s from the initiative order?</string>
+
+    <string name="combat_dialog_add_combatant_title">Add Combatant</string>
+    <string name="combat_dialog_hint_name">Name</string>
+    <string name="combat_dialog_hint_initiative">Initiative (-20–60)</string>
+    <string name="combat_dialog_hint_bonus">Bonus (-10 to 20, optional)</string>
+    <string name="combat_dialog_roll_d20">Roll d20</string>
+    <string name="combat_dialog_rolled_helper">Rolled %1$d (%2$s)</string>
+    <string name="combat_dialog_hint_max_hp">Max HP (1–999)</string>
+    <string name="combat_dialog_hint_ac">AC (1–50)</string>
+    <string name="combat_dialog_faction_enemy">Faction: Enemy</string>
+    <string name="combat_dialog_faction_ally">Faction: Ally</string>
 </resources>

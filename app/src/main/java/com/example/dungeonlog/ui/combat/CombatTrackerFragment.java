@@ -7,6 +7,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -19,9 +20,13 @@ import androidx.core.widget.NestedScrollView;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
+import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.dungeonlog.R;
+import com.example.dungeonlog.data.combat.InitiativeCombatant;
+import com.example.dungeonlog.data.combat.InitiativeTrackerState;
 import com.example.dungeonlog.data.entity.CharacterEntity;
+import com.example.dungeonlog.databinding.DialogAddCombatantBinding;
 import com.example.dungeonlog.databinding.DialogHpAmountBinding;
 import com.example.dungeonlog.databinding.FragmentCombatTrackerBinding;
 import com.example.dungeonlog.utils.DndMath;
@@ -41,9 +46,19 @@ import java.util.Set;
 public class CombatTrackerFragment extends Fragment {
 
     private static final int MAX_HP_AMOUNT = 9999;
+    private static final int MIN_INITIATIVE_SCORE = -20;
+    private static final int MAX_INITIATIVE_SCORE = 60;
+    private static final int MIN_INITIATIVE_BONUS = -10;
+    private static final int MAX_INITIATIVE_BONUS = 20;
+    private static final int MIN_COMBATANT_MAX_HP = 1;
+    private static final int MAX_COMBATANT_MAX_HP = 999;
+    private static final int MIN_COMBATANT_AC = 1;
+    private static final int MAX_COMBATANT_AC = 50;
 
     private FragmentCombatTrackerBinding binding;
     private CombatViewModel viewModel;
+    private PreferencesManager preferencesManager;
+    private InitiativeAdapter initiativeAdapter;
     private int characterId = -1;
     private CharacterEntity currentCharacter;
 
@@ -58,17 +73,21 @@ public class CombatTrackerFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         viewModel = new ViewModelProvider(this).get(CombatViewModel.class);
+        preferencesManager = new PreferencesManager(requireContext());
 
         if (getArguments() != null) {
             characterId = getArguments().getInt(NavArgs.ARG_CHARACTER_ID, -1);
         }
         if (characterId <= 0) {
-            characterId = new PreferencesManager(requireContext()).getActiveCharacterId();
+            characterId = preferencesManager.getActiveCharacterId();
         }
         if (characterId <= 0) {
             Navigation.findNavController(view).popBackStack();
             return;
         }
+
+        viewModel.initInitiative(characterId);
+        setupInitiativeTracker();
 
         viewModel.getCharacterById(characterId).observe(getViewLifecycleOwner(), character -> {
             if (character == null) {
@@ -76,6 +95,12 @@ public class CombatTrackerFragment extends Fragment {
             }
             currentCharacter = character;
             bindCombatState(character);
+        });
+
+        viewModel.getInitiativeState().observe(getViewLifecycleOwner(), state -> {
+            if (state != null) {
+                bindInitiativeState(state);
+            }
         });
 
         binding.btnHpMinus5.setOnClickListener(v -> {
@@ -154,6 +179,262 @@ public class CombatTrackerFragment extends Fragment {
                 showConfigureSlotsDialog(currentCharacter);
             }
         });
+    }
+
+    private void setupInitiativeTracker() {
+        initiativeAdapter = new InitiativeAdapter(new InitiativeAdapter.CombatantActionListener() {
+            @Override
+            public void onAdjustHp(@NonNull InitiativeCombatant combatant, int delta) {
+                viewModel.adjustCombatantHp(combatant.id, delta);
+            }
+
+            @Override
+            public void onRemoveCombatant(@NonNull InitiativeCombatant combatant) {
+                confirmRemoveCombatant(combatant);
+            }
+        });
+
+        binding.rvInitiative.setLayoutManager(new LinearLayoutManager(requireContext()));
+        binding.rvInitiative.setAdapter(initiativeAdapter);
+
+        binding.btnInitiativeAdd.setOnClickListener(v -> showAddCombatantDialog());
+        binding.btnInitiativeClear.setOnClickListener(v -> confirmClearInitiative());
+        binding.btnInitiativeRollHero.setOnClickListener(v -> {
+            if (currentCharacter == null) {
+                return;
+            }
+            String fallbackName = getString(R.string.combat_initiative_hero_fallback);
+            DndMath.DiceResult roll = viewModel.rollHeroInitiative(currentCharacter, fallbackName);
+            String heroName = ValidationUtils.isNotBlank(currentCharacter.name)
+                    ? currentCharacter.name.trim()
+                    : fallbackName;
+            Snackbar.make(
+                    binding.getRoot(),
+                    getString(R.string.combat_initiative_hero_rolled, heroName, roll.total, roll.breakdown),
+                    Snackbar.LENGTH_SHORT
+            ).show();
+        });
+        binding.btnInitiativePrev.setOnClickListener(v -> viewModel.previousInitiativeTurn());
+        binding.btnInitiativeNext.setOnClickListener(v -> viewModel.nextInitiativeTurn());
+    }
+
+    private void bindInitiativeState(@NonNull InitiativeTrackerState state) {
+        binding.tvInitiativeRound.setText(getString(R.string.combat_initiative_round_pill, state.round));
+        boolean empty = state.isEmpty();
+        binding.tvInitiativeEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
+        binding.rvInitiative.setVisibility(empty ? View.GONE : View.VISIBLE);
+        binding.btnInitiativeClear.setEnabled(!empty);
+        binding.btnInitiativeNext.setEnabled(!empty);
+        binding.btnInitiativePrev.setEnabled(!empty && (state.round > 1 || state.activeIndex > 0));
+        initiativeAdapter.submitState(state);
+    }
+
+    private void confirmClearInitiative() {
+        InitiativeTrackerState current = viewModel.getInitiativeState().getValue();
+        if (current == null || current.isEmpty()) {
+            return;
+        }
+        if (!preferencesManager.isConfirmDeleteEnabled()) {
+            viewModel.clearInitiative();
+            return;
+        }
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.combat_initiative_clear_title)
+                .setMessage(R.string.combat_initiative_clear_message)
+                .setNegativeButton(R.string.action_cancel, null)
+                .setPositiveButton(R.string.combat_initiative_clear, (dialog, which) -> viewModel.clearInitiative())
+                .show();
+    }
+
+    private void confirmRemoveCombatant(@NonNull InitiativeCombatant combatant) {
+        if (!preferencesManager.isConfirmDeleteEnabled()) {
+            viewModel.removeCombatant(combatant.id);
+            return;
+        }
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.combat_initiative_remove_title)
+                .setMessage(getString(R.string.combat_initiative_remove_message, combatant.name))
+                .setNegativeButton(R.string.action_cancel, null)
+                .setPositiveButton(R.string.action_delete, (dialog, which) -> viewModel.removeCombatant(combatant.id))
+                .show();
+    }
+
+    private void showAddCombatantDialog() {
+        DialogAddCombatantBinding dialogBinding = DialogAddCombatantBinding.inflate(getLayoutInflater());
+
+        dialogBinding.switchCombatantAlly.setOnCheckedChangeListener((buttonView, isChecked) ->
+                dialogBinding.switchCombatantAlly.setText(
+                        isChecked ? R.string.combat_dialog_faction_ally : R.string.combat_dialog_faction_enemy
+                )
+        );
+
+        dialogBinding.btnDialogRollD20.setOnClickListener(v -> {
+            dialogBinding.tilCombatantBonus.setError(null);
+            dialogBinding.tilCombatantInitiative.setError(null);
+
+            Integer bonus = validateOptionalBoundedInt(
+                    dialogBinding.tilCombatantBonus,
+                    dialogBinding.etCombatantBonus,
+                    MIN_INITIATIVE_BONUS,
+                    MAX_INITIATIVE_BONUS,
+                    0
+            );
+            if (bonus == null) {
+                dialogBinding.etCombatantBonus.requestFocus();
+                return;
+            }
+
+            DndMath.DiceResult roll = viewModel.rollD20WithBonus(bonus);
+            dialogBinding.etCombatantInitiative.setText(String.valueOf(roll.total));
+            dialogBinding.tilCombatantInitiative.setHelperText(
+                    getString(R.string.combat_dialog_rolled_helper, roll.total, roll.breakdown)
+            );
+        });
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.combat_dialog_add_combatant_title)
+                .setView(dialogBinding.getRoot())
+                .setNegativeButton(R.string.action_cancel, null)
+                .setPositiveButton(R.string.combat_initiative_add, null)
+                .create();
+
+        dialog.setOnShowListener(d -> {
+            Button addBtn = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            addBtn.setOnClickListener(v -> {
+                dialogBinding.tilCombatantName.setError(null);
+                dialogBinding.tilCombatantInitiative.setError(null);
+                dialogBinding.tilCombatantBonus.setError(null);
+                dialogBinding.tilCombatantMaxHp.setError(null);
+                dialogBinding.tilCombatantAc.setError(null);
+
+                EditText firstInvalid = null;
+
+                String name = ValidationUtils.safeTrim(getText(dialogBinding.etCombatantName));
+                if (name.isEmpty()) {
+                    dialogBinding.tilCombatantName.setError(getString(R.string.error_required));
+                    firstInvalid = dialogBinding.etCombatantName;
+                }
+
+                Integer initiative = validateRequiredBoundedInt(
+                        dialogBinding.tilCombatantInitiative,
+                        dialogBinding.etCombatantInitiative,
+                        MIN_INITIATIVE_SCORE,
+                        MAX_INITIATIVE_SCORE
+                );
+                if (initiative == null && firstInvalid == null) {
+                    firstInvalid = dialogBinding.etCombatantInitiative;
+                }
+
+                Integer bonus = validateOptionalBoundedInt(
+                        dialogBinding.tilCombatantBonus,
+                        dialogBinding.etCombatantBonus,
+                        MIN_INITIATIVE_BONUS,
+                        MAX_INITIATIVE_BONUS,
+                        0
+                );
+                if (bonus == null && firstInvalid == null) {
+                    firstInvalid = dialogBinding.etCombatantBonus;
+                }
+
+                Integer maxHp = validateRequiredBoundedInt(
+                        dialogBinding.tilCombatantMaxHp,
+                        dialogBinding.etCombatantMaxHp,
+                        MIN_COMBATANT_MAX_HP,
+                        MAX_COMBATANT_MAX_HP
+                );
+                if (maxHp == null && firstInvalid == null) {
+                    firstInvalid = dialogBinding.etCombatantMaxHp;
+                }
+
+                Integer ac = validateRequiredBoundedInt(
+                        dialogBinding.tilCombatantAc,
+                        dialogBinding.etCombatantAc,
+                        MIN_COMBATANT_AC,
+                        MAX_COMBATANT_AC
+                );
+                if (ac == null && firstInvalid == null) {
+                    firstInvalid = dialogBinding.etCombatantAc;
+                }
+
+                if (firstInvalid != null || initiative == null || bonus == null || maxHp == null || ac == null) {
+                    if (firstInvalid != null) {
+                        firstInvalid.requestFocus();
+                    }
+                    return;
+                }
+
+                boolean isAlly = dialogBinding.switchCombatantAlly.isChecked();
+                InitiativeCombatant combatant = InitiativeCombatant.createNpc(
+                        name,
+                        initiative,
+                        bonus,
+                        maxHp,
+                        ac,
+                        isAlly
+                );
+                viewModel.addCombatant(combatant);
+                dialog.dismiss();
+            });
+        });
+
+        dialog.show();
+    }
+
+    @Nullable
+    private Integer validateRequiredBoundedInt(
+            @NonNull TextInputLayout til,
+            @NonNull EditText editText,
+            int min,
+            int max
+    ) {
+        String raw = ValidationUtils.safeTrim(getText(editText));
+        if (raw.isEmpty()) {
+            til.setError(getString(R.string.error_required));
+            return null;
+        }
+        Integer value = ValidationUtils.parseIntOrNull(raw);
+        if (value == null) {
+            til.setError(raw.matches("-?\\d+")
+                    ? getString(R.string.error_range_int_verbose, min, max)
+                    : getString(R.string.error_invalid_number));
+            return null;
+        }
+        if (!ValidationUtils.isInRange(value, min, max)) {
+            til.setError(getString(R.string.error_range_int_verbose, min, max));
+            return null;
+        }
+        return value;
+    }
+
+    @Nullable
+    private Integer validateOptionalBoundedInt(
+            @NonNull TextInputLayout til,
+            @NonNull EditText editText,
+            int min,
+            int max,
+            int defaultValue
+    ) {
+        String raw = ValidationUtils.safeTrim(getText(editText));
+        if (raw.isEmpty()) {
+            return defaultValue;
+        }
+        Integer value = ValidationUtils.parseIntOrNull(raw);
+        if (value == null) {
+            til.setError(raw.matches("-?\\d+")
+                    ? getString(R.string.error_range_int_verbose, min, max)
+                    : getString(R.string.error_invalid_number));
+            return null;
+        }
+        if (!ValidationUtils.isInRange(value, min, max)) {
+            til.setError(getString(R.string.error_range_int_verbose, min, max));
+            return null;
+        }
+        return value;
+    }
+
+    @NonNull
+    private static String getText(@NonNull EditText editText) {
+        return editText.getText() == null ? "" : editText.getText().toString();
     }
 
     private void bindCombatState(@NonNull CharacterEntity c) {
