@@ -5,24 +5,127 @@ import android.app.Application;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
 
+import com.example.dungeonlog.data.combat.InitiativeCombatant;
+import com.example.dungeonlog.data.combat.InitiativeStore;
+import com.example.dungeonlog.data.combat.InitiativeTrackerState;
 import com.example.dungeonlog.data.entity.CharacterEntity;
 import com.example.dungeonlog.data.repository.CharacterRepository;
 import com.example.dungeonlog.utils.DndMath;
+import com.example.dungeonlog.utils.ValidationUtils;
 
+import java.util.Random;
 import java.util.Set;
 
 public class CombatViewModel extends AndroidViewModel {
 
     private final CharacterRepository repository;
+    private final InitiativeStore initiativeStore;
+    private final Random random = new Random();
+    private final MutableLiveData<InitiativeTrackerState> initiativeState =
+            new MutableLiveData<>(InitiativeTrackerState.empty());
+
+    private int activeCharacterId = -1;
 
     public CombatViewModel(@NonNull Application application) {
         super(application);
         this.repository = new CharacterRepository(application);
+        this.initiativeStore = new InitiativeStore(application);
     }
 
     public LiveData<CharacterEntity> getCharacterById(int id) {
+        initInitiative(id);
         return repository.getCharacterById(id);
+    }
+
+    public void initInitiative(int characterId) {
+        if (characterId <= 0 || this.activeCharacterId == characterId) {
+            return;
+        }
+        this.activeCharacterId = characterId;
+        initiativeState.setValue(initiativeStore.load(characterId));
+    }
+
+    @NonNull
+    public LiveData<InitiativeTrackerState> getInitiativeState() {
+        return initiativeState;
+    }
+
+    public void addCombatant(@NonNull InitiativeCombatant combatant) {
+        InitiativeTrackerState current = getCurrentInitiativeState();
+        publishInitiativeState(current.addCombatant(combatant));
+    }
+
+    @NonNull
+    public DndMath.DiceResult rollHeroInitiative(@NonNull CharacterEntity character, @NonNull String fallbackName) {
+        DndMath.DiceResult rollResult = DndMath.rollDice(1, 20, character.initiative, random);
+        String heroName = ValidationUtils.isNotBlank(character.name)
+                ? character.name.trim()
+                : fallbackName;
+        int dexModifier = DndMath.abilityModifier(character.dexterity);
+        int maxHp = Math.max(1, character.maxHp);
+        int currentHp = ValidationUtils.clamp(character.currentHp, 0, maxHp);
+        int armorClass = Math.max(1, character.armorClass);
+
+        InitiativeTrackerState current = getCurrentInitiativeState();
+        InitiativeTrackerState updated = current.upsertCharacterCombatant(
+                character.id,
+                heroName,
+                rollResult.total,
+                dexModifier,
+                currentHp,
+                maxHp,
+                armorClass
+        );
+        publishInitiativeState(updated);
+        return rollResult;
+    }
+
+    @NonNull
+    public DndMath.DiceResult rollD20WithBonus(int bonus) {
+        return DndMath.rollDice(1, 20, bonus, random);
+    }
+
+    public void removeCombatant(@NonNull String combatantId) {
+        InitiativeTrackerState current = getCurrentInitiativeState();
+        publishInitiativeState(current.removeCombatant(combatantId));
+    }
+
+    public void adjustCombatantHp(@NonNull String combatantId, int delta) {
+        InitiativeTrackerState current = getCurrentInitiativeState();
+        publishInitiativeState(current.adjustCombatantHp(combatantId, delta));
+    }
+
+    public void nextInitiativeTurn() {
+        InitiativeTrackerState current = getCurrentInitiativeState();
+        publishInitiativeState(current.nextTurn());
+    }
+
+    public void previousInitiativeTurn() {
+        InitiativeTrackerState current = getCurrentInitiativeState();
+        publishInitiativeState(current.previousTurn());
+    }
+
+    public void clearInitiative() {
+        InitiativeTrackerState cleared = getCurrentInitiativeState().clear();
+        initiativeState.setValue(cleared);
+        if (activeCharacterId > 0) {
+            initiativeStore.clear(activeCharacterId);
+        }
+    }
+
+    @NonNull
+    private InitiativeTrackerState getCurrentInitiativeState() {
+        InitiativeTrackerState value = initiativeState.getValue();
+        return value != null ? value : InitiativeTrackerState.empty();
+    }
+
+    private void publishInitiativeState(@NonNull InitiativeTrackerState nextState) {
+        initiativeState.setValue(nextState);
+        if (activeCharacterId > 0) {
+            initiativeStore.save(activeCharacterId, nextState);
+        }
     }
 
     public void applyDamage(@NonNull CharacterEntity c, int amount) {
