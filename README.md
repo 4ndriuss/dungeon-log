@@ -71,6 +71,14 @@ DungeonLog keeps everything players and Dungeon Masters need at the gaming table
 - **Animated Breakdown & Criticals**: Displays individual die results alongside the total with scale animation, highlighting **Natural 20** (emerald) and **Natural 1** (crimson) on single `1d20` rolls.
 - **Persistent Roll History**: Stores recent rolls in Room (displaying the latest 50 with relative timestamps) with an optional confirmation dialog before clearing history.
 
+### 5e SRD Compendium — Codex (`CompendiumFragment`, `CompendiumDetailFragment`)
+- **5th Bottom Navigation Tab (`Codex`)**: Unified search across **9 open-license 5e SRD categories** (`Rules`, `Conditions`, `Monsters`, `Equipment`, `Magic Items`, `Spells`, `Classes`, `Species`, `Skills`) plus a **Saved** bookmarks tab, backed by `dnd5eapi.co` (`api/2014`) with automatic disk caching (`filesDir/compendium_cache/`) so opened and bookmarked entries stay readable offline at the table.
+- **Parchment Stat-Block & Rule Reader**: Full-screen warm parchment reader displaying formatted rules with tappable child sub-rule chips, condition effects, complete Monster stat blocks (AC, HP, Speed, 6 Ability Scores + modifiers, Senses, Languages, Resistances/Immunities, Special Abilities, Actions, Legendary Actions), and gear/spell stats.
+- **One-Tap Tabletop Actions**:
+  - **Monsters → Roll & Add to Initiative**: Rolls `1d20 + DEX mod` and inserts the monster with its real HP & AC directly into the active hero's **Initiative Tracker**.
+  - **Equipment & Magic Items → Add to Pack**: Adds the item (weight & description) straight into the active hero's Room **Inventory**.
+  - **Spells → Add to Spellbook**: Saves the spell straight into the active hero's offline Room **Spellbook**.
+
 ### Fantasy Dual-Mode Theme & Settings (`SettingsFragment`, `PreferencesManager`, `SampleDataSeeder`)
 - **Dual Fantasy Palettes**: Switch live between **Dark Obsidian** (`#111622` obsidian navy canvas, `#1F293B` slate cards, `#E0B054` gold accent, `#F3E8D2` warm parchment accents — default), **Light Parchment** (`#EFE6D4` daylight parchment canvas, `#FBF7EE` cards, `#8E5F14` bronze-gold accent), or **Follow Device System**.
 - **Destructive-Action Safeguard**: Toggleable *"Confirm before deleting characters, items, spells, or notes"* switch (enabled by default) respected across Characters, Inventory, Spellbook, Journal, and Dice History.
@@ -98,7 +106,7 @@ DungeonLog keeps everything players and Dungeon Masters need at the gaming table
 
 ## Architecture
 
-DungeonLog uses a single-activity **MVVM** architecture hosted by `MainActivity` (`NavHostFragment` + `MaterialToolbar` + `BottomNavigationView` for the 4 top-level tabs: Home, Characters, Journal, and Dice, plus a global Settings action in the top app bar).
+DungeonLog uses a single-activity **MVVM** architecture hosted by `MainActivity` (`NavHostFragment` + `MaterialToolbar` + `BottomNavigationView` for the 5 top-level tabs: Home, Characters, Journal, Dice, and Codex, plus a global Settings action in the top app bar).
 
 ### MVVM Data Flow
 
@@ -344,10 +352,13 @@ Use `./gradlew` on macOS/Linux or `.\gradlew.bat` on Windows PowerShell:
 
 ## Testing & QA
 
-Local unit tests (`97` tests across `11` suites under `app/src/test/java/com/example/dungeonlog/`) and instrumented Room persistence tests (`14` tests across `3` suites under `app/src/androidTest/java/com/example/dungeonlog/`) verify core tabletop math, validation, filtering, JSON backup, initiative ordering, SRD mapping, portrait helpers, and database integrity:
+Local unit tests (`129` tests across `14` suites under `app/src/test/java/com/example/dungeonlog/`) and instrumented Room persistence tests (`14` tests across `3` suites under `app/src/androidTest/java/com/example/dungeonlog/`) verify core tabletop math, validation, filtering, JSON backup, initiative ordering, SRD mapping, Compendium parsing/filtering/actions, portrait helpers, and database integrity:
 
 - `CharacterBackupCodecTest` — pure-Java JSON round-trip serialization/deserialization, Unicode/escape handling, numeric clamping, and malformed payload rejection.
 - `CombatLogicTest` — damage/Temp HP absorption, healing clamping, Long Rest Hit Dice recovery and spell slot reset, condition toggling, and saving throw / skill modifier calculations.
+- `CompendiumActionMapperTest` — Monster → `InitiativeCombatant`, Item → `ItemEntity`, and Spell → `SpellEntity` mapping and clamping.
+- `CompendiumFilterTest` — case-insensitive search filtering across Compendium names, subtitles, and category labels.
+- `CompendiumJsonParserTest` — parsing all 9 live `dnd5eapi.co` SRD schemas (Rules, Conditions, Monsters, Equipment, Magic Items, Spells, Classes, Species, Skills), fractional CR formatting, and null-field safety.
 - `DiceRollerLogicTest` — bounds for `d4`–`d100`, multi-dice positive/negative modifiers, and single-`d20` Natural 20 / Natural 1 detection.
 - `DndMathTest` — ability modifiers (including odd/negative scores), modifier formatting, proficiency tiers, damage/Temp HP absorption, healing clamping, CSV round-trips, and dice rolls.
 - `EdgeCaseValidationTest` — whitespace, negative/overflow numeric strings, `NaN`/`Infinity` doubles, malformed CSV inputs, and boundary clamping.
@@ -375,7 +386,7 @@ For the full manual QA verification matrix (screen sizes, landscape rotation, th
 ### Phase 6 — Enhancements
 - [x] **Export / Import & Local Backup**: Portable JSON character sheet export/import via Android Storage Access Framework with transactional Room import and ID remapping.
 - [x] **Encounter Initiative Tracker**: Turn-order tracker inside Combat Tracker with Hero auto-roll, custom combatants, tie-breaking, round cycling, and local persistence.
-- [x] **Open-License SRD Spell Reference API**: Optional Retrofit + Gson lookup against the Open5e v1 SRD API (`wotc-srd`) with one-tap offline import into Room.
+- [x] **Open-License SRD Spell Reference & Actionable Compendium (Codex)**: 5th bottom tab (`Codex`) with searchable Rules, Conditions, Bestiary, Equipment, Magic Items, Spells, Classes, Species, and Skills powered by Retrofit + local offline cache + bookmarks + one-tap **Add to Initiative**, **Add to Pack**, and **Add to Spellbook**.
 - [x] **Local Character Portraits**: Local image picker with safe downsampling, 512×512 square cropping, EXIF handling, `LruCache`, and gold monogram fallbacks.
 - [ ] **Cloud Sync & Accounts**: Firebase Authentication and Cloud Firestore multi-device synchronization.
 - [ ] **Party & Campaign Sharing**: Shared party rosters and DM-managed campaign boards.

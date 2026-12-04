@@ -140,7 +140,7 @@ public class CompendiumAdapter extends ListAdapter<CompendiumSummary, Compendium
                         @NonNull CompendiumSummary oldItem,
                         @NonNull CompendiumSummary newItem
                 ) {
-                    return oldItem.category == newItem.category
+                    return oldItem.category.equals(newItem.category)
                             && oldItem.index.equals(newItem.index)
                             && oldItem.name.equals(newItem.name)
                             && oldItem.subtitle.equals(newItem.subtitle)
