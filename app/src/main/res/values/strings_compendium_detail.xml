@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="compendium_detail_loading">Loading compendium entry…</string>
+    <string name="compendium_detail_error_title">Unable to load entry</string>
+    <string name="compendium_detail_error_missing_index">No compendium entry was specified.</string>
+    <string name="compendium_detail_retry">Retry</string>
+    <string name="compendium_detail_cached_offline">Cached offline</string>
+
+    <string name="compendium_detail_cd_bookmark_add">Bookmark entry</string>
+    <string name="compendium_detail_cd_bookmark_remove">Remove bookmark</string>
+    <string name="compendium_detail_bookmark_added">Bookmarked %1$s</string>
+    <string name="compendium_detail_bookmark_removed">Removed %1$s from bookmarks</string>
+
+    <string name="compendium_detail_section_stats">Quick Reference</string>
+    <string name="compendium_detail_section_abilities">Ability Scores</string>
+    <string name="compendium_detail_section_related">Related Rules &amp; Links</string>
+
+    <string name="compendium_action_roll_initiative">Roll &amp; Add to Initiative</string>
+    <string name="compendium_action_add_to_pack">Add to Pack</string>
+    <string name="compendium_action_add_to_spellbook">Add to Spellbook</string>
+    <string name="compendium_action_no_active_character">Create or select a character first to use tabletop actions.</string>
+    <string name="compendium_action_added_initiative">Added %1$s to Initiative (rolled %2$d)</string>
+    <string name="compendium_action_added_pack">Added %1$s to active character\'s pack</string>
+    <string name="compendium_action_added_spellbook">Added %1$s to active character\'s spellbook</string>
+</resources>
