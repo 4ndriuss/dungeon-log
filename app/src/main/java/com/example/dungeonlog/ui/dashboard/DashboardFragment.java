@@ -17,6 +17,7 @@ import com.example.dungeonlog.data.entity.CharacterEntity;
 import com.example.dungeonlog.data.entity.DiceRollEntity;
 import com.example.dungeonlog.databinding.FragmentDashboardBinding;
 import com.example.dungeonlog.utils.NavArgs;
+import com.example.dungeonlog.utils.PortraitManager;
 import com.example.dungeonlog.utils.SampleDataSeeder;
 import com.example.dungeonlog.viewmodel.DashboardViewModel;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
@@ -109,6 +110,15 @@ public class DashboardFragment extends Fragment {
         if (viewModel != null) {
             viewModel.refreshActiveCharacterSelection();
         }
+        if (currentHero != null && binding != null) {
+            PortraitManager.bindPortrait(
+                    requireContext(),
+                    currentHero.id,
+                    currentHero.name,
+                    binding.ivHeroPortrait,
+                    binding.tvHeroPortraitInitials
+            );
+        }
     }
 
     private void bindHero(@Nullable CharacterEntity hero) {
@@ -121,6 +131,13 @@ public class DashboardFragment extends Fragment {
         binding.cardEmptyHero.setVisibility(View.GONE);
         binding.cardActiveHero.setVisibility(View.VISIBLE);
 
+        PortraitManager.bindPortrait(
+                requireContext(),
+                hero.id,
+                hero.name,
+                binding.ivHeroPortrait,
+                binding.tvHeroPortraitInitials
+        );
         binding.tvHeroName.setText(hero.name);
         binding.tvHeroSubtitle.setText(buildSubtitle(hero));
         binding.tvHeroAc.setText(String.valueOf(hero.armorClass));

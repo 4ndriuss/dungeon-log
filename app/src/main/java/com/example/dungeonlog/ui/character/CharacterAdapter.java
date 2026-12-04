@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.dungeonlog.R;
 import com.example.dungeonlog.data.entity.CharacterEntity;
 import com.example.dungeonlog.databinding.ItemCharacterBinding;
+import com.example.dungeonlog.utils.PortraitManager;
 
 import java.util.List;
 
@@ -73,6 +74,13 @@ public class CharacterAdapter extends ListAdapter<CharacterEntity, CharacterAdap
 
         void bind(@NonNull CharacterEntity c, int activeId, @NonNull CharacterClickListener listener) {
             Context context = binding.getRoot().getContext();
+            PortraitManager.bindPortrait(
+                    context,
+                    c.id,
+                    c.name,
+                    binding.ivCharPortrait,
+                    binding.tvCharPortraitInitials
+            );
             binding.tvCharName.setText(c.name);
             binding.tvActiveBadge.setVisibility(c.id == activeId ? View.VISIBLE : View.GONE);
 
@@ -118,7 +126,8 @@ public class CharacterAdapter extends ListAdapter<CharacterEntity, CharacterAdap
                             && oldItem.currentHp == newItem.currentHp
                             && oldItem.maxHp == newItem.maxHp
                             && oldItem.tempHp == newItem.tempHp
-                            && oldItem.armorClass == newItem.armorClass;
+                            && oldItem.armorClass == newItem.armorClass
+                            && oldItem.updatedAt == newItem.updatedAt;
                 }
             };
 }

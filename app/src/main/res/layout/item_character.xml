@@ -21,6 +21,36 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
+            <FrameLayout
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginEnd="@dimen/space_md">
+
+                <TextView
+                    android:id="@+id/tv_char_portrait_initials"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_portrait_placeholder"
+                    android:fontFamily="serif"
+                    android:gravity="center"
+                    android:text="@string/character_portrait_default_initials"
+                    android:textColor="@color/accent_gold_on_container"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/iv_char_portrait"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="@string/character_portrait_cd"
+                    android:padding="1.5dp"
+                    android:scaleType="centerCrop"
+                    android:visibility="gone"
+                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full"
+                    app:strokeColor="@color/accent_gold"
+                    app:strokeWidth="1.5dp" />
+            </FrameLayout>
+
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
