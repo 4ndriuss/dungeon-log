@@ -22,6 +22,7 @@ import com.example.dungeonlog.data.entity.CharacterEntity;
 import com.example.dungeonlog.databinding.FragmentCharacterSheetBinding;
 import com.example.dungeonlog.utils.DndMath;
 import com.example.dungeonlog.utils.NavArgs;
+import com.example.dungeonlog.utils.PortraitManager;
 import com.example.dungeonlog.utils.PreferencesManager;
 import com.example.dungeonlog.viewmodel.CharacterViewModel;
 import com.google.android.material.chip.Chip;
@@ -84,6 +85,20 @@ public class CharacterSheetFragment extends Fragment {
         });
     }
 
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (currentCharacter != null && binding != null) {
+            PortraitManager.bindPortrait(
+                    requireContext(),
+                    currentCharacter.id,
+                    currentCharacter.name,
+                    binding.ivSheetPortrait,
+                    binding.tvSheetPortraitInitials
+            );
+        }
+    }
+
     private void navigateWithCharacterId(@NonNull NavController navController, int actionId) {
         Bundle args = new Bundle();
         args.putInt(NavArgs.ARG_CHARACTER_ID, characterId);
@@ -91,6 +106,13 @@ public class CharacterSheetFragment extends Fragment {
     }
 
     private void bindCharacter(@NonNull CharacterEntity c) {
+        PortraitManager.bindPortrait(
+                requireContext(),
+                c.id,
+                c.name,
+                binding.ivSheetPortrait,
+                binding.tvSheetPortraitInitials
+        );
         binding.tvSheetName.setText(c.name);
 
         StringBuilder meta = new StringBuilder(getString(R.string.format_level_full, c.level));
@@ -258,6 +280,7 @@ public class CharacterSheetFragment extends Fragment {
 
     private void confirmDelete(@NonNull CharacterEntity c, @NonNull NavController navController) {
         if (!preferencesManager.isConfirmDeleteEnabled()) {
+            PortraitManager.deletePortrait(requireContext(), c.id);
             viewModel.delete(c);
             navController.popBackStack();
             return;
@@ -267,6 +290,7 @@ public class CharacterSheetFragment extends Fragment {
                 .setMessage(R.string.character_delete_sheet_message)
                 .setNegativeButton(R.string.action_cancel, null)
                 .setPositiveButton(R.string.action_delete, (dialog, which) -> {
+                    PortraitManager.deletePortrait(requireContext(), c.id);
                     viewModel.delete(c);
                     if (isAdded()) {
                         navController.popBackStack();

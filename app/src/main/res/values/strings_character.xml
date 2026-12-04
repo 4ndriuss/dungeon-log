@@ -52,4 +52,12 @@
     <string name="character_skill_label">%1$s (%2$s)</string>
     <string name="character_proficient_badge">PRO</string>
     <string name="character_unproficient_badge">—</string>
+
+    <!-- Character Portraits -->
+    <string name="character_section_portrait">Portrait</string>
+    <string name="character_action_choose_portrait">Choose Portrait</string>
+    <string name="character_action_remove_portrait">Remove</string>
+    <string name="character_portrait_cd">Character portrait</string>
+    <string name="character_portrait_default_initials">\?</string>
+    <string name="character_portrait_load_error">Could not load the selected image</string>
 </resources>

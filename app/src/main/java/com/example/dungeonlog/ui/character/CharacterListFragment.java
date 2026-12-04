@@ -17,6 +17,7 @@ import com.example.dungeonlog.R;
 import com.example.dungeonlog.data.entity.CharacterEntity;
 import com.example.dungeonlog.databinding.FragmentCharacterListBinding;
 import com.example.dungeonlog.utils.NavArgs;
+import com.example.dungeonlog.utils.PortraitManager;
 import com.example.dungeonlog.utils.PreferencesManager;
 import com.example.dungeonlog.utils.SampleDataSeeder;
 import com.example.dungeonlog.viewmodel.CharacterViewModel;
@@ -96,6 +97,7 @@ public class CharacterListFragment extends Fragment {
 
     private void confirmAndDelete(@NonNull CharacterEntity character) {
         if (!preferencesManager.isConfirmDeleteEnabled()) {
+            PortraitManager.deletePortrait(requireContext(), character.id);
             viewModel.delete(character);
             return;
         }
@@ -104,6 +106,7 @@ public class CharacterListFragment extends Fragment {
                 .setMessage(R.string.character_delete_list_message)
                 .setNegativeButton(R.string.action_cancel, null)
                 .setPositiveButton(R.string.action_delete, (dialog, which) -> {
+                    PortraitManager.deletePortrait(requireContext(), character.id);
                     viewModel.delete(character);
                     if (isAdded() && binding != null) {
                         Snackbar.make(
