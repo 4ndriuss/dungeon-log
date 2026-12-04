@@ -18,6 +18,9 @@ public interface ItemDao {
     @Query("SELECT * FROM items WHERE characterId = :characterId ORDER BY equipped DESC, name COLLATE NOCASE ASC")
     LiveData<List<ItemEntity>> getItemsForCharacter(int characterId);
 
+    @Query("SELECT * FROM items WHERE characterId = :characterId ORDER BY equipped DESC, name COLLATE NOCASE ASC")
+    List<ItemEntity> getItemsForCharacterSync(int characterId);
+
     @Query("SELECT COALESCE(SUM(weight * quantity), 0.0) FROM items WHERE characterId = :characterId")
     LiveData<Double> getTotalWeightForCharacter(int characterId);
 

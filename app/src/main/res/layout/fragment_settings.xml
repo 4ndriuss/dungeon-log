@@ -147,6 +147,61 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_xl"
             android:layout_marginBottom="@dimen/space_sm"
+            android:text="@string/settings_section_backup" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.DungeonLog.Card.Slate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/space_lg">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_backup_title"
+                    android:textColor="@color/text_primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/settings_backup_subtitle"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_export_character"
+                    style="@style/Widget.DungeonLog.Button.Gold"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:text="@string/settings_backup_export_button" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_import_character"
+                    style="@style/Widget.DungeonLog.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:text="@string/settings_backup_import_button" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            style="@style/TextAppearance.DungeonLog.SectionHeader"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xl"
+            android:layout_marginBottom="@dimen/space_sm"
             android:text="@string/settings_section_about" />
 
         <com.google.android.material.card.MaterialCardView

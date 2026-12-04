@@ -18,6 +18,9 @@ public interface JournalDao {
     @Query("SELECT * FROM journal_entries ORDER BY updatedAt DESC, id DESC")
     LiveData<List<JournalEntryEntity>> getAllEntries();
 
+    @Query("SELECT * FROM journal_entries WHERE characterId = :characterId ORDER BY updatedAt DESC, id DESC")
+    List<JournalEntryEntity> getEntriesForCharacterSync(int characterId);
+
     @Query("SELECT * FROM journal_entries WHERE id = :id LIMIT 1")
     LiveData<JournalEntryEntity> getEntryById(int id);
 
