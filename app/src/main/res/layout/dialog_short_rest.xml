@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/space_xl"
+    android:paddingTop="@dimen/space_md"
+    android:paddingBottom="@dimen/space_xs">
+
+    <TextView
+        android:id="@+id/tv_short_rest_summary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:lineSpacingExtra="2dp"
+        android:textColor="@color/text_secondary"
+        android:textSize="13sp" />
+
+    <TextView
+        style="@style/TextAppearance.DungeonLog.StatLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_md"
+        android:text="@string/combat_short_rest_hit_die_label" />
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/chip_group_short_rest_die"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        app:selectionRequired="true"
+        app:singleSelection="true">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chip_hit_die_d6"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/combat_hit_die_d6" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chip_hit_die_d8"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/combat_hit_die_d8" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chip_hit_die_d10"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/combat_hit_die_d10" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chip_hit_die_d12"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/combat_hit_die_d12" />
+    </com.google.android.material.chip.ChipGroup>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_md"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/combat_short_rest_dice_to_spend"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_short_rest_minus"
+            style="@style/Widget.DungeonLog.Button.Outlined"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/combat_short_rest_cd_minus"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:padding="0dp"
+            android:text="@string/symbol_minus" />
+
+        <TextView
+            android:id="@+id/tv_short_rest_dice_count"
+            android:layout_width="44dp"
+            android:layout_height="wrap_content"
+            android:fontFeatureSettings="tnum"
+            android:gravity="center"
+            android:textColor="@color/text_primary"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_short_rest_plus"
+            style="@style/Widget.DungeonLog.Button.Outlined"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/combat_short_rest_cd_plus"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:padding="0dp"
+            android:text="@string/symbol_plus" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tv_short_rest_formula"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_md"
+        android:background="@color/surface_card_elevated"
+        android:fontFeatureSettings="tnum"
+        android:gravity="center"
+        android:padding="@dimen/space_md"
+        android:textColor="@color/accent_gold"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+</LinearLayout>

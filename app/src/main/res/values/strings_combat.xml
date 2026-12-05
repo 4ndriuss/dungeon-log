@@ -15,7 +15,50 @@
     <string name="combat_hit_dice_remaining">Hit Dice Remaining</string>
     <string name="combat_action_spend">Spend</string>
     <string name="combat_action_recover">Recover</string>
-    <string name="combat_action_long_rest">Take Long Rest</string>
+    <string name="combat_action_short_rest">Short Rest</string>
+    <string name="combat_action_long_rest">Long Rest</string>
+
+    <!-- Short Rest Dialog -->
+    <string name="combat_short_rest_title">Take a Short Rest</string>
+    <string name="combat_short_rest_confirm">Roll &amp; Rest</string>
+    <string name="combat_short_rest_confirm_no_dice">Rest</string>
+    <string name="combat_short_rest_summary" tools:ignore="PluralsCandidate">HP %1$d / %2$d · %3$d / %4$d Hit Dice available · CON %5$s</string>
+    <string name="combat_short_rest_hit_die_label">Hit Die Size</string>
+    <string name="combat_hit_die_d6">d6</string>
+    <string name="combat_hit_die_d8">d8</string>
+    <string name="combat_hit_die_d10">d10</string>
+    <string name="combat_hit_die_d12">d12</string>
+    <string name="combat_short_rest_dice_to_spend">Hit Dice to spend</string>
+    <string name="combat_short_rest_cd_minus">Decrease Hit Dice to spend</string>
+    <string name="combat_short_rest_cd_plus">Increase Hit Dice to spend</string>
+    <string name="combat_short_rest_formula_roll">Rolling %1$s (min 1 HP per die)</string>
+    <string name="combat_short_rest_formula_none">Rest without spending Hit Dice</string>
+    <string name="combat_short_rest_healed">Short Rest: %1$s → +%2$d HP (%3$d / %4$d)</string>
+    <string name="combat_short_rest_completed_none">Short rest completed (0 Hit Dice spent)</string>
+
+    <!-- Death Saving Throws -->
+    <string name="combat_death_saves_title">Death Saves</string>
+    <string name="combat_death_saves_reset">Reset</string>
+    <string name="combat_death_saves_successes">Successes</string>
+    <string name="combat_death_saves_failures">Failures</string>
+    <string name="combat_death_saves_roll">Roll Death Save (d20)</string>
+    <string name="combat_death_save_pip_1">1</string>
+    <string name="combat_death_save_pip_2">2</string>
+    <string name="combat_death_save_pip_3">3</string>
+    <string name="combat_death_saves_cd_success_1">Toggle death save success 1</string>
+    <string name="combat_death_saves_cd_success_2">Toggle death save success 2</string>
+    <string name="combat_death_saves_cd_success_3">Toggle death save success 3</string>
+    <string name="combat_death_saves_cd_failure_1">Toggle death save failure 1</string>
+    <string name="combat_death_saves_cd_failure_2">Toggle death save failure 2</string>
+    <string name="combat_death_saves_cd_failure_3">Toggle death save failure 3</string>
+    <string name="combat_death_saves_status_stabilized">Stabilized</string>
+    <string name="combat_death_saves_status_dead">Fallen (3 Failures)</string>
+    <string name="combat_death_save_nat20">Natural 20! Regained 1 HP and stabilized!</string>
+    <string name="combat_death_save_nat1">Natural 1! Two death save failures (%1$d / 3).</string>
+    <string name="combat_death_save_success">Rolled %1$d — Death save succeeded (%2$d / 3).</string>
+    <string name="combat_death_save_stabilized">Rolled %1$d — Stabilized at 3 successes!</string>
+    <string name="combat_death_save_failure">Rolled %1$d — Death save failed (%2$d / 3).</string>
+    <string name="combat_death_save_dead">Rolled %1$d — Three failures. Character has fallen.</string>
     <string name="combat_section_spell_slots">Spell Slots</string>
     <string name="combat_action_configure">Configure</string>
     <string name="combat_section_conditions">Conditions</string>

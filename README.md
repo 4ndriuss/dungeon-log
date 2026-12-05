@@ -47,7 +47,10 @@ DungeonLog keeps everything players and Dungeon Masters need at the gaming table
 - **Tabletop-Sized HP Controls**: High-touch-target (`52dp`) quick adjustment buttons (`-5`, `-1`, `+1`, `+5`) alongside custom **Damage**, **Heal**, and **Temp HP** dialogs. Damage absorbs Temporary HP first before reducing Current HP (clamped at `0`), and healing clamps at Max HP.
 - **Dynamic Status Feedback**: Color-coded HP bar transitions between emerald (`> 50%`), gold (`≤ 50%`), and crimson (`≤ 25%`).
 - **Session Resources**: Hit Dice spend/recover counters, configurable Level `1–9` Spell Slot counters (`-1`/`+1`), and toggleable chips for all 15 standard D&D 5e conditions (`Blinded`, `Charmed`, `Deafened`, `Exhaustion`, `Frightened`, `Grappled`, `Incapacitated`, `Invisible`, `Paralyzed`, `Petrified`, `Poisoned`, `Prone`, `Restrained`, `Stunned`, `Unconscious`).
-- **Long Rest**: Confirmed one-tap recovery that restores HP to Max HP, clears Temporary HP, resets all used spell slots, and recovers half of total Hit Dice (minimum `1`).
+- **Short Rest & Long Rest**:
+  - **Short Rest**: Interactive Hit Dice dialog that auto-selects your class Hit Die (`d6`/`d8`/`d10`/`d12`, with manual override), lets you spend `0..remaining` Hit Dice with a live rolling formula preview (`NdX + CON×N`), enforces D&D 5e's minimum `1 HP` per die, clamps HP at Max HP, clears Death Saves on recovery, and reports the per-die roll breakdown.
+  - **Long Rest**: Confirmed one-tap recovery that restores HP to Max HP, clears Temporary HP, resets all used spell slots and Death Saves, and recovers half of total Hit Dice (minimum `1`).
+- **Death Saving Throws**: Automatically surfaces at `0 HP` (or while marks exist) with tappable `3` emerald Success pips and `3` crimson Failure pips, **Stabilized** / **Fallen** badges, persistent per-character state (`DeathSaveStore`), auto-reset on healing or rest, and a one-tap **Roll Death Save (d20)** button handling D&D 5e Natural 20 (`+1 HP` & reset), Natural 1 (`+2` failures), `10–19` (`+1` success), and `2–9` (`+1` failure).
 - **Encounter Initiative Tracker**: Integrated round & turn-order tracker with **Roll Hero** (`1d20 + initiative`), custom combatant dialog with built-in d20 roller, automatic initiative + Dex tie-breaking, active-turn highlighting, **Prev / Next Turn** round cycling, quick combatant HP adjustments, and persistent encounter state (`InitiativeStore`).
 
 ### Spellbook (`SpellbookFragment`)
@@ -354,7 +357,7 @@ Use `./gradlew` on macOS/Linux or `.\gradlew.bat` on Windows PowerShell:
 
 ## Testing & QA
 
-Local unit tests (`129` tests across `14` suites under `app/src/test/java/com/example/dungeonlog/`) and instrumented Room persistence tests (`14` tests across `3` suites under `app/src/androidTest/java/com/example/dungeonlog/`) verify core tabletop math, validation, filtering, JSON backup, initiative ordering, SRD mapping, Compendium parsing/filtering/actions, portrait helpers, and database integrity:
+Local unit tests (`145` tests across `15` suites under `app/src/test/java/com/example/dungeonlog/`) and instrumented Room persistence tests (`14` tests across `3` suites under `app/src/androidTest/java/com/example/dungeonlog/`) verify core tabletop math, validation, filtering, JSON backup, initiative ordering, Short Rest & Death Saves, SRD mapping, Compendium parsing/filtering/actions, portrait helpers, and database integrity:
 
 - `CharacterBackupCodecTest` — pure-Java JSON round-trip serialization/deserialization, Unicode/escape handling, numeric clamping, and malformed payload rejection.
 - `CombatLogicTest` — damage/Temp HP absorption, healing clamping, Long Rest Hit Dice recovery and spell slot reset, condition toggling, and saving throw / skill modifier calculations.
@@ -368,6 +371,7 @@ Local unit tests (`129` tests across `14` suites under `app/src/test/java/com/ex
 - `InventorySpellbookLogicTest` — carried weight calculation, equipped filtering, spell filtering (prepared, level, search), and spell slot clamping.
 - `JournalFilterTest` — category filtering, case-insensitive title/content/tag search, and combined filters.
 - `PortraitManagerTest` — monogram initials generation, image downsample sizing, and deterministic portrait filenames.
+- `ShortRestAndDeathSaveTest` — class-based Hit Die selection, Death Saving Throw pip toggling, d20 Natural 20 / Natural 1 / threshold rules, Short Rest multi-die healing with minimum `1 HP` per die, HP clamping, and Hit Dice spending bounds.
 - `SrdSpellMapperTest` — Open5e SRD DTO mapping, level clamping, concentration/ritual formatting, higher-level text merging, and null safety.
 - `ValidationUtilsTest` — blank checks, integer/double parsing (`NaN`/invalid input safety), clamping, and inclusive range validation.
 - `CharacterBackupTest`, `DungeonLogDatabaseTest` & `DungeonLogAppContextTest` (`androidTest`) — live Room persistence for all 5 entities, SQL carried-weight totals, foreign-key `CASCADE` / `SET NULL` integrity, dice roll ordering, and transactional JSON export/re-import with fresh ID remapping.

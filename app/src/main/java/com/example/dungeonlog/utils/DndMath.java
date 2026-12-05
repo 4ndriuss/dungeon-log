@@ -35,6 +35,26 @@ public final class DndMath {
     }
 
     /**
+     * Suggests the standard D&D 5e Hit Die size (d6/d8/d10/d12) based on class name, defaulting to d8.
+     */
+    public static int hitDieSidesForClass(@Nullable String characterClass) {
+        if (characterClass == null || characterClass.trim().isEmpty()) {
+            return 8;
+        }
+        String normalized = characterClass.trim().toLowerCase(Locale.US);
+        if (normalized.contains("barbarian")) {
+            return 12;
+        }
+        if (normalized.contains("fighter") || normalized.contains("paladin") || normalized.contains("ranger")) {
+            return 10;
+        }
+        if (normalized.contains("sorcerer") || normalized.contains("wizard")) {
+            return 6;
+        }
+        return 8;
+    }
+
+    /**
      * Applies damage against tempHp first, then currentHp (clamped at 0).
      * Returns int[]{newCurrentHp, newTempHp}.
      */

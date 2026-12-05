@@ -1,5 +1,6 @@
 package com.example.dungeonlog.ui.combat;
 
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.Gravity;
@@ -11,6 +12,7 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.annotation.ColorRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
@@ -23,11 +25,14 @@ import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.dungeonlog.R;
+import com.example.dungeonlog.data.combat.DeathSaveState;
 import com.example.dungeonlog.data.combat.InitiativeCombatant;
 import com.example.dungeonlog.data.combat.InitiativeTrackerState;
+import com.example.dungeonlog.data.combat.ShortRestResult;
 import com.example.dungeonlog.data.entity.CharacterEntity;
 import com.example.dungeonlog.databinding.DialogAddCombatantBinding;
 import com.example.dungeonlog.databinding.DialogHpAmountBinding;
+import com.example.dungeonlog.databinding.DialogShortRestBinding;
 import com.example.dungeonlog.databinding.FragmentCombatTrackerBinding;
 import com.example.dungeonlog.utils.DndMath;
 import com.example.dungeonlog.utils.NavArgs;
@@ -61,6 +66,7 @@ public class CombatTrackerFragment extends Fragment {
     private InitiativeAdapter initiativeAdapter;
     private int characterId = -1;
     private CharacterEntity currentCharacter;
+    private DeathSaveState currentDeathSaves = DeathSaveState.empty();
 
     @Nullable
     @Override
@@ -88,6 +94,7 @@ public class CombatTrackerFragment extends Fragment {
 
         viewModel.initInitiative(characterId);
         setupInitiativeTracker();
+        setupDeathSaves();
 
         viewModel.getCharacterById(characterId).observe(getViewLifecycleOwner(), character -> {
             if (character == null) {
@@ -95,6 +102,11 @@ public class CombatTrackerFragment extends Fragment {
             }
             currentCharacter = character;
             bindCombatState(character);
+        });
+
+        viewModel.getDeathSaveState().observe(getViewLifecycleOwner(), state -> {
+            currentDeathSaves = state != null ? state : DeathSaveState.empty();
+            bindDeathSaves();
         });
 
         viewModel.getInitiativeState().observe(getViewLifecycleOwner(), state -> {
@@ -155,6 +167,12 @@ public class CombatTrackerFragment extends Fragment {
         });
         binding.btnRecoverHitDie.setOnClickListener(v -> {
             if (currentCharacter != null) viewModel.adjustHitDiceUsed(currentCharacter, -1);
+        });
+
+        binding.btnShortRest.setOnClickListener(v -> {
+            if (currentCharacter != null) {
+                showShortRestDialog(currentCharacter);
+            }
         });
 
         binding.btnLongRest.setOnClickListener(v -> {
@@ -460,8 +478,232 @@ public class CombatTrackerFragment extends Fragment {
         binding.btnSpendHitDie.setEnabled(remainingDice > 0);
         binding.btnRecoverHitDie.setEnabled(c.hitDiceUsed > 0);
 
+        bindDeathSaves();
         bindSpellSlots(c);
         bindConditions(c);
+    }
+
+    private void setupDeathSaves() {
+        binding.btnDeathSuccess1.setOnClickListener(v -> viewModel.toggleDeathSaveSuccess(1));
+        binding.btnDeathSuccess2.setOnClickListener(v -> viewModel.toggleDeathSaveSuccess(2));
+        binding.btnDeathSuccess3.setOnClickListener(v -> viewModel.toggleDeathSaveSuccess(3));
+        binding.btnDeathFailure1.setOnClickListener(v -> viewModel.toggleDeathSaveFailure(1));
+        binding.btnDeathFailure2.setOnClickListener(v -> viewModel.toggleDeathSaveFailure(2));
+        binding.btnDeathFailure3.setOnClickListener(v -> viewModel.toggleDeathSaveFailure(3));
+        binding.btnDeathSaveReset.setOnClickListener(v -> viewModel.resetDeathSaves());
+        binding.btnRollDeathSave.setOnClickListener(v -> {
+            if (currentCharacter == null) {
+                return;
+            }
+            DeathSaveState.RollResult result = viewModel.rollDeathSave(currentCharacter);
+            String message;
+            switch (result.outcome) {
+                case NATURAL_20_REGAIN_HP:
+                    message = getString(R.string.combat_death_save_nat20);
+                    break;
+                case NATURAL_1_DOUBLE_FAILURE:
+                    message = getString(R.string.combat_death_save_nat1, result.nextState.failures);
+                    break;
+                case STABILIZED:
+                    message = getString(R.string.combat_death_save_stabilized, result.d20Roll);
+                    break;
+                case SUCCESS:
+                    message = getString(R.string.combat_death_save_success, result.d20Roll, result.nextState.successes);
+                    break;
+                case DEAD:
+                    message = getString(R.string.combat_death_save_dead, result.d20Roll);
+                    break;
+                case FAILURE:
+                default:
+                    message = getString(R.string.combat_death_save_failure, result.d20Roll, result.nextState.failures);
+                    break;
+            }
+            if (binding != null) {
+                Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void bindDeathSaves() {
+        if (binding == null) {
+            return;
+        }
+        boolean showCard = (currentCharacter != null && currentCharacter.currentHp <= 0)
+                || currentDeathSaves.hasAnyMarks();
+        binding.cardDeathSaves.setVisibility(showCard ? View.VISIBLE : View.GONE);
+        if (!showCard) {
+            return;
+        }
+
+        styleDeathSavePip(binding.btnDeathSuccess1, currentDeathSaves.successes >= 1,
+                R.color.heal_emerald_container, R.color.heal_emerald);
+        styleDeathSavePip(binding.btnDeathSuccess2, currentDeathSaves.successes >= 2,
+                R.color.heal_emerald_container, R.color.heal_emerald);
+        styleDeathSavePip(binding.btnDeathSuccess3, currentDeathSaves.successes >= 3,
+                R.color.heal_emerald_container, R.color.heal_emerald);
+
+        styleDeathSavePip(binding.btnDeathFailure1, currentDeathSaves.failures >= 1,
+                R.color.hp_crimson_container, R.color.hp_crimson);
+        styleDeathSavePip(binding.btnDeathFailure2, currentDeathSaves.failures >= 2,
+                R.color.hp_crimson_container, R.color.hp_crimson);
+        styleDeathSavePip(binding.btnDeathFailure3, currentDeathSaves.failures >= 3,
+                R.color.hp_crimson_container, R.color.hp_crimson);
+
+        if (currentDeathSaves.isDead()) {
+            binding.tvDeathSaveStatus.setVisibility(View.VISIBLE);
+            binding.tvDeathSaveStatus.setText(R.string.combat_death_saves_status_dead);
+            binding.tvDeathSaveStatus.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.hp_crimson_container));
+            binding.tvDeathSaveStatus.setTextColor(ContextCompat.getColor(requireContext(), R.color.hp_crimson));
+            binding.cardDeathSaves.setStrokeColor(ContextCompat.getColor(requireContext(), R.color.hp_crimson));
+        } else if (currentDeathSaves.isStabilized()) {
+            binding.tvDeathSaveStatus.setVisibility(View.VISIBLE);
+            binding.tvDeathSaveStatus.setText(R.string.combat_death_saves_status_stabilized);
+            binding.tvDeathSaveStatus.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.heal_emerald_container));
+            binding.tvDeathSaveStatus.setTextColor(ContextCompat.getColor(requireContext(), R.color.heal_emerald));
+            binding.cardDeathSaves.setStrokeColor(ContextCompat.getColor(requireContext(), R.color.heal_emerald));
+        } else {
+            binding.tvDeathSaveStatus.setVisibility(View.GONE);
+            binding.cardDeathSaves.setStrokeColor(ContextCompat.getColor(requireContext(), R.color.hp_crimson));
+        }
+
+        binding.btnDeathSaveReset.setEnabled(currentDeathSaves.hasAnyMarks());
+        binding.btnRollDeathSave.setEnabled(!currentDeathSaves.isStabilized() && !currentDeathSaves.isDead());
+    }
+
+    private void styleDeathSavePip(
+            @NonNull MaterialButton button,
+            boolean filled,
+            @ColorRes int filledBgColorRes,
+            @ColorRes int filledAccentColorRes
+    ) {
+        int bgColor = ContextCompat.getColor(requireContext(), filled ? filledBgColorRes : R.color.surface_card);
+        int strokeColor = ContextCompat.getColor(requireContext(), filled ? filledAccentColorRes : R.color.stroke_subtle);
+        int textColor = ContextCompat.getColor(requireContext(), filled ? filledAccentColorRes : R.color.text_secondary);
+        button.setBackgroundTintList(ColorStateList.valueOf(bgColor));
+        button.setStrokeColor(ColorStateList.valueOf(strokeColor));
+        button.setTextColor(textColor);
+        button.setSelected(filled);
+    }
+
+    private void showShortRestDialog(@NonNull CharacterEntity c) {
+        DialogShortRestBinding dialogBinding = DialogShortRestBinding.inflate(getLayoutInflater());
+
+        int maxHp = Math.max(1, c.maxHp);
+        int curHp = Math.max(0, c.currentHp);
+        int totalDice = Math.max(1, c.hitDiceTotal);
+        int remaining = Math.max(0, totalDice - c.hitDiceUsed);
+        int conMod = DndMath.abilityModifier(c.constitution);
+
+        final int[] selectedSides = {DndMath.hitDieSidesForClass(c.characterClass)};
+        final int[] diceToSpend = {remaining > 0 ? 1 : 0};
+
+        dialogBinding.tvShortRestSummary.setText(getString(
+                R.string.combat_short_rest_summary,
+                curHp,
+                maxHp,
+                remaining,
+                totalDice,
+                DndMath.formatModifier(conMod)
+        ));
+
+        if (selectedSides[0] == 6) {
+            dialogBinding.chipHitDieD6.setChecked(true);
+        } else if (selectedSides[0] == 10) {
+            dialogBinding.chipHitDieD10.setChecked(true);
+        } else if (selectedSides[0] == 12) {
+            dialogBinding.chipHitDieD12.setChecked(true);
+        } else {
+            dialogBinding.chipHitDieD8.setChecked(true);
+        }
+
+        final Button[] positiveButtonHolder = new Button[1];
+        Runnable updatePreview = () -> {
+            int count = diceToSpend[0];
+            dialogBinding.tvShortRestDiceCount.setText(String.valueOf(count));
+            dialogBinding.btnShortRestMinus.setEnabled(count > 0);
+            dialogBinding.btnShortRestPlus.setEnabled(count < remaining);
+            if (count > 0) {
+                String expr = DndMath.formatDiceExpression(count, selectedSides[0], conMod * count);
+                dialogBinding.tvShortRestFormula.setText(getString(R.string.combat_short_rest_formula_roll, expr));
+            } else {
+                dialogBinding.tvShortRestFormula.setText(R.string.combat_short_rest_formula_none);
+            }
+            if (positiveButtonHolder[0] != null) {
+                positiveButtonHolder[0].setText(
+                        count > 0 ? R.string.combat_short_rest_confirm : R.string.combat_short_rest_confirm_no_dice
+                );
+            }
+        };
+
+        dialogBinding.chipGroupShortRestDie.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            if (checkedIds.isEmpty()) {
+                return;
+            }
+            int checkedId = checkedIds.get(0);
+            if (checkedId == R.id.chip_hit_die_d6) {
+                selectedSides[0] = 6;
+            } else if (checkedId == R.id.chip_hit_die_d10) {
+                selectedSides[0] = 10;
+            } else if (checkedId == R.id.chip_hit_die_d12) {
+                selectedSides[0] = 12;
+            } else {
+                selectedSides[0] = 8;
+            }
+            updatePreview.run();
+        });
+
+        dialogBinding.btnShortRestMinus.setOnClickListener(v -> {
+            if (diceToSpend[0] > 0) {
+                diceToSpend[0]--;
+                updatePreview.run();
+            }
+        });
+        dialogBinding.btnShortRestPlus.setOnClickListener(v -> {
+            if (diceToSpend[0] < remaining) {
+                diceToSpend[0]++;
+                updatePreview.run();
+            }
+        });
+
+        updatePreview.run();
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.combat_short_rest_title)
+                .setView(dialogBinding.getRoot())
+                .setNegativeButton(R.string.action_cancel, null)
+                .setPositiveButton(R.string.combat_short_rest_confirm, (d, which) -> {
+                    CharacterEntity target = currentCharacter != null ? currentCharacter : c;
+                    ShortRestResult res = viewModel.takeShortRest(target, diceToSpend[0], selectedSides[0]);
+                    if (binding != null) {
+                        if (res.diceSpent > 0) {
+                            Snackbar.make(
+                                    binding.getRoot(),
+                                    getString(
+                                            R.string.combat_short_rest_healed,
+                                            res.breakdown,
+                                            res.totalHealed,
+                                            res.newCurrentHp,
+                                            Math.max(1, target.maxHp)
+                                    ),
+                                    Snackbar.LENGTH_LONG
+                            ).show();
+                        } else {
+                            Snackbar.make(
+                                    binding.getRoot(),
+                                    R.string.combat_short_rest_completed_none,
+                                    Snackbar.LENGTH_SHORT
+                            ).show();
+                        }
+                    }
+                })
+                .create();
+
+        dialog.setOnShowListener(d -> {
+            positiveButtonHolder[0] = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            updatePreview.run();
+        });
+
+        dialog.show();
     }
 
     private void bindSpellSlots(@NonNull CharacterEntity c) {

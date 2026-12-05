@@ -7,9 +7,12 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.example.dungeonlog.data.combat.DeathSaveState;
+import com.example.dungeonlog.data.combat.DeathSaveStore;
 import com.example.dungeonlog.data.combat.InitiativeCombatant;
 import com.example.dungeonlog.data.combat.InitiativeStore;
 import com.example.dungeonlog.data.combat.InitiativeTrackerState;
+import com.example.dungeonlog.data.combat.ShortRestResult;
 import com.example.dungeonlog.data.entity.CharacterEntity;
 import com.example.dungeonlog.data.repository.CharacterRepository;
 import com.example.dungeonlog.utils.DndMath;
@@ -22,9 +25,12 @@ public class CombatViewModel extends AndroidViewModel {
 
     private final CharacterRepository repository;
     private final InitiativeStore initiativeStore;
+    private final DeathSaveStore deathSaveStore;
     private final Random random = new Random();
     private final MutableLiveData<InitiativeTrackerState> initiativeState =
             new MutableLiveData<>(InitiativeTrackerState.empty());
+    private final MutableLiveData<DeathSaveState> deathSaveState =
+            new MutableLiveData<>(DeathSaveState.empty());
 
     private int activeCharacterId = -1;
 
@@ -32,6 +38,7 @@ public class CombatViewModel extends AndroidViewModel {
         super(application);
         this.repository = new CharacterRepository(application);
         this.initiativeStore = new InitiativeStore(application);
+        this.deathSaveStore = new DeathSaveStore(application);
     }
 
     public LiveData<CharacterEntity> getCharacterById(int id) {
@@ -45,6 +52,79 @@ public class CombatViewModel extends AndroidViewModel {
         }
         this.activeCharacterId = characterId;
         initiativeState.setValue(initiativeStore.load(characterId));
+        deathSaveState.setValue(deathSaveStore.load(characterId));
+    }
+
+    @NonNull
+    public LiveData<DeathSaveState> getDeathSaveState() {
+        return deathSaveState;
+    }
+
+    public void toggleDeathSaveSuccess(int pipIndex) {
+        DeathSaveState next = getCurrentDeathSaveState().toggleSuccessPip(pipIndex);
+        publishDeathSaveState(next);
+    }
+
+    public void toggleDeathSaveFailure(int pipIndex) {
+        DeathSaveState next = getCurrentDeathSaveState().toggleFailurePip(pipIndex);
+        publishDeathSaveState(next);
+    }
+
+    @NonNull
+    public DeathSaveState.RollResult rollDeathSave(@NonNull CharacterEntity c) {
+        DndMath.DiceResult roll = DndMath.rollDice(1, 20, 0, random);
+        DeathSaveState.RollResult result = getCurrentDeathSaveState().applyRoll(roll.total);
+        publishDeathSaveState(result.nextState);
+        if (result.hpRegained > 0) {
+            int newHp = DndMath.applyHealing(c.currentHp, c.maxHp, result.hpRegained);
+            repository.updateHp(c.id, newHp, c.tempHp);
+        }
+        return result;
+    }
+
+    public void resetDeathSaves() {
+        publishDeathSaveState(DeathSaveState.empty());
+    }
+
+    @NonNull
+    public ShortRestResult takeShortRest(@NonNull CharacterEntity c, int diceToSpend, int dieSides) {
+        int conMod = DndMath.abilityModifier(c.constitution);
+        ShortRestResult result = ShortRestResult.compute(
+                c.currentHp,
+                c.maxHp,
+                c.hitDiceTotal,
+                c.hitDiceUsed,
+                diceToSpend,
+                dieSides,
+                conMod,
+                random
+        );
+        if (result.diceSpent > 0 || result.newCurrentHp != c.currentHp) {
+            c.currentHp = result.newCurrentHp;
+            c.hitDiceUsed = result.newHitDiceUsed;
+            repository.update(c);
+        }
+        if (result.newCurrentHp > 0 && getCurrentDeathSaveState().hasAnyMarks()) {
+            publishDeathSaveState(DeathSaveState.empty());
+        }
+        return result;
+    }
+
+    @NonNull
+    private DeathSaveState getCurrentDeathSaveState() {
+        DeathSaveState value = deathSaveState.getValue();
+        return value != null ? value : DeathSaveState.empty();
+    }
+
+    private void publishDeathSaveState(@NonNull DeathSaveState nextState) {
+        deathSaveState.setValue(nextState);
+        if (activeCharacterId > 0) {
+            if (nextState.hasAnyMarks()) {
+                deathSaveStore.save(activeCharacterId, nextState);
+            } else {
+                deathSaveStore.clear(activeCharacterId);
+            }
+        }
     }
 
     @NonNull
@@ -142,6 +222,9 @@ public class CombatViewModel extends AndroidViewModel {
         }
         int newHp = DndMath.applyHealing(c.currentHp, c.maxHp, amount);
         repository.updateHp(c.id, newHp, c.tempHp);
+        if (newHp > 0 && getCurrentDeathSaveState().hasAnyMarks()) {
+            publishDeathSaveState(DeathSaveState.empty());
+        }
     }
 
     public void adjustTempHp(@NonNull CharacterEntity c, int delta) {
@@ -197,5 +280,8 @@ public class CombatViewModel extends AndroidViewModel {
         c.hitDiceUsed = Math.max(0, c.hitDiceUsed - recoverDice);
         c.spellSlotsUsed = "0,0,0,0,0,0,0,0,0";
         repository.update(c);
+        if (getCurrentDeathSaveState().hasAnyMarks()) {
+            publishDeathSaveState(DeathSaveState.empty());
+        }
     }
 }
