@@ -90,7 +90,7 @@ DungeonLog keeps everything players and Dungeon Masters need at the gaming table
 ## Screenshots
 
 > [!TIP]
-> All 14 views below were captured on a **Pixel 9 (Android 17 / API 37)** emulator using the built-in *Lyra Dawnbringer* sample hero. See [docs/QA_AND_SCREENSHOT_GUIDE.md](docs/QA_AND_SCREENSHOT_GUIDE.md) for the full QA checklist and capture workflow.
+> All 18 views below were captured on a **Pixel 9 (Android 17 / API 37)** emulator using the built-in *Lyra Dawnbringer* sample hero and live 5e SRD data. See [docs/QA_AND_SCREENSHOT_GUIDE.md](docs/QA_AND_SCREENSHOT_GUIDE.md) for the full QA checklist and capture workflow.
 
 | Screen | Dark Obsidian Navy (Default) | Light Parchment |
 | :--- | :---: | :---: |
@@ -101,6 +101,8 @@ DungeonLog keeps everything players and Dungeon Masters need at the gaming table
 | **Inventory & Currency** | ![Inventory Dark](docs/screenshots/inventory_dark.png) | ![Inventory Light](docs/screenshots/inventory_light.png) |
 | **Campaign Journal** | ![Campaign Journal Dark](docs/screenshots/campaign_journal_dark.png) | ![Campaign Journal Light](docs/screenshots/campaign_journal_light.png) |
 | **Dice Roller** | ![Dice Roller Dark](docs/screenshots/dice_roller_dark.png) | ![Dice Roller Light](docs/screenshots/dice_roller_light.png) |
+| **5e SRD Codex** | ![Codex Dark](docs/screenshots/codex_dark.png) | ![Codex Light](docs/screenshots/codex_light.png) |
+| **Codex Monster Stat Block** | ![Codex Monster Dark](docs/screenshots/codex_monster_dark.png) | ![Codex Monster Light](docs/screenshots/codex_monster_light.png) |
 
 ---
 

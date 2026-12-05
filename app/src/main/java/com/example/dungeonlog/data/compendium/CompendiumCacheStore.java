@@ -23,6 +23,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -47,6 +48,8 @@ public class CompendiumCacheStore {
 
     @Nullable
     private List<BookmarkRecord> cachedBookmarks;
+    @Nullable
+    private String cachedBookmarksRaw;
 
     public CompendiumCacheStore(@NonNull Context context) {
         Context appContext = context.getApplicationContext();
@@ -259,11 +262,11 @@ public class CompendiumCacheStore {
 
     @NonNull
     private List<BookmarkRecord> ensureBookmarksLoadedLocked() {
-        if (cachedBookmarks != null) {
+        String raw = prefs.getString(KEY_BOOKMARKS, null);
+        if (cachedBookmarks != null && Objects.equals(raw, cachedBookmarksRaw)) {
             return cachedBookmarks;
         }
         List<BookmarkRecord> loaded = new ArrayList<>();
-        String raw = prefs.getString(KEY_BOOKMARKS, null);
         if (raw != null && !raw.trim().isEmpty()) {
             try {
                 JsonElement root = JsonParser.parseString(raw);
@@ -302,6 +305,7 @@ public class CompendiumCacheStore {
             }
         }
         cachedBookmarks = loaded;
+        cachedBookmarksRaw = raw;
         return cachedBookmarks;
     }
 
@@ -315,7 +319,9 @@ public class CompendiumCacheStore {
             obj.addProperty(FIELD_SUBTITLE, record.subtitle);
             array.add(obj);
         }
-        prefs.edit().putString(KEY_BOOKMARKS, array.toString()).apply();
+        String serialized = array.toString();
+        cachedBookmarksRaw = serialized;
+        prefs.edit().putString(KEY_BOOKMARKS, serialized).apply();
     }
 
     @NonNull
