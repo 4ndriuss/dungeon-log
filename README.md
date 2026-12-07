@@ -4,6 +4,7 @@
 
 [![Android CI](https://github.com/4ndriuss/dungeon-log/actions/workflows/android-ci.yml/badge.svg)](https://github.com/4ndriuss/dungeon-log/actions/workflows/android-ci.yml)
 [![Release](https://img.shields.io/github/v/release/4ndriuss/dungeon-log?color=E0B054&label=Release)](https://github.com/4ndriuss/dungeon-log/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-E0B054.svg)](LICENSE)
 [![Java 11](https://img.shields.io/badge/Java-11-ED8B00?logo=openjdk&logoColor=white)](app/build.gradle.kts)
 [![Android API 24–37](https://img.shields.io/badge/Android-minSdk%2024%20%7C%20targetSdk%2037-3DDC84?logo=android&logoColor=white)](app/build.gradle.kts)
 [![Material 3](https://img.shields.io/badge/Material%203-1.14.0-6750A4?logo=materialdesign&logoColor=white)](gradle/libs.versions.toml)
@@ -30,6 +31,7 @@ DungeonLog keeps everything players and Dungeon Masters need at the gaming table
 - [Testing & QA](#testing--qa)
 - [Roadmap](#roadmap)
 - [Disclaimer](#disclaimer)
+- [License](#license)
 
 ---
 
@@ -417,3 +419,9 @@ For the full manual QA verification matrix (screen sizes, landscape rotation, th
 ## Disclaimer
 
 > **Dungeons & Dragons** (D&D) is a trademark of **Wizards of the Coast LLC**. DungeonLog is an unofficial, fan-made companion application and is not affiliated with, endorsed, sponsored, or specifically approved by Wizards of the Coast. All bundled sample data (including *Lyra Dawnbringer*, sample gear, spells, and campaign notes) is original placeholder content created specifically for demonstration; no copyrighted rulebook text or artwork is included.
+
+---
+
+## License
+
+This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
