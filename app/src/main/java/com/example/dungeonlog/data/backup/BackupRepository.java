@@ -7,12 +7,21 @@ import android.os.Looper;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.example.dungeonlog.data.character.AttackStore;
+import com.example.dungeonlog.data.character.CharacterAttack;
+import com.example.dungeonlog.data.combat.ClassFeatureCounter;
+import com.example.dungeonlog.data.combat.ClassFeatureStore;
+import com.example.dungeonlog.data.combat.ConcentrationState;
+import com.example.dungeonlog.data.combat.ConcentrationStore;
+import com.example.dungeonlog.data.combat.DeathSaveState;
+import com.example.dungeonlog.data.combat.DeathSaveStore;
 import com.example.dungeonlog.data.database.DungeonLogDatabase;
 import com.example.dungeonlog.data.entity.CharacterEntity;
 import com.example.dungeonlog.data.entity.ItemEntity;
 import com.example.dungeonlog.data.entity.JournalEntryEntity;
 import com.example.dungeonlog.data.entity.SpellEntity;
 
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -64,14 +73,26 @@ public class BackupRepository {
     }
 
     private final DungeonLogDatabase database;
+    @Nullable
+    private final Context appContext;
     private final Handler mainHandler;
 
     public BackupRepository(@NonNull Context context) {
-        this(DungeonLogDatabase.getInstance(context));
+        this(DungeonLogDatabase.getInstance(context), context);
     }
 
     public BackupRepository(@NonNull DungeonLogDatabase database) {
+        this(database, null);
+    }
+
+    public BackupRepository(@NonNull DungeonLogDatabase database, @Nullable Context context) {
         this.database = database;
+        if (context == null) {
+            this.appContext = null;
+        } else {
+            Context app = context.getApplicationContext();
+            this.appContext = app != null ? app : context;
+        }
         this.mainHandler = new Handler(Looper.getMainLooper());
     }
 
@@ -95,7 +116,41 @@ public class BackupRepository {
         List<ItemEntity> items = database.itemDao().getItemsForCharacterSync(characterId);
         List<SpellEntity> spells = database.spellDao().getSpellsForCharacterSync(characterId);
         List<JournalEntryEntity> journalEntries = database.journalDao().getEntriesForCharacterSync(characterId);
-        return new CharacterBackupPayload(character, items, spells, journalEntries);
+
+        List<ClassFeatureCounter> classFeatures = Collections.emptyList();
+        List<CharacterAttack> attacks = Collections.emptyList();
+        DeathSaveState deathSaves = DeathSaveState.empty();
+        ConcentrationState concentration = ConcentrationState.empty();
+
+        if (appContext != null) {
+            ClassFeatureStore featureStore = new ClassFeatureStore(appContext);
+            List<ClassFeatureCounter> loadedFeatures = featureStore.load(characterId);
+            if (featureStore.isInitialized(characterId) || !loadedFeatures.isEmpty()) {
+                classFeatures = loadedFeatures;
+            }
+
+            AttackStore attackStore = new AttackStore(appContext);
+            List<CharacterAttack> loadedAttacks = attackStore.load(characterId);
+            if (attackStore.isInitialized(characterId) || !loadedAttacks.isEmpty()) {
+                attacks = loadedAttacks;
+            }
+
+            deathSaves = new DeathSaveStore(appContext).load(characterId);
+            concentration = new ConcentrationStore(appContext).load(characterId);
+        }
+
+        return new CharacterBackupPayload(
+                CharacterBackupPayload.CURRENT_SCHEMA_VERSION,
+                System.currentTimeMillis(),
+                character,
+                items,
+                spells,
+                journalEntries,
+                classFeatures,
+                attacks,
+                deathSaves,
+                concentration
+        );
     }
 
     /**
@@ -131,7 +186,7 @@ public class BackupRepository {
         if (payload == null) {
             throw new IllegalArgumentException("Backup payload cannot be null");
         }
-        return database.runInTransaction(() -> {
+        ImportResult result = database.runInTransaction(() -> {
             CharacterEntity characterCopy = copyCharacterForInsert(payload.character);
             int newCharacterId = (int) database.characterDao().insert(characterCopy);
 
@@ -158,6 +213,23 @@ public class BackupRepository {
                     payload.journalEntries.size()
             );
         });
+
+        if (appContext != null) {
+            if (!payload.classFeatures.isEmpty()) {
+                new ClassFeatureStore(appContext).save(result.characterId, payload.classFeatures);
+            }
+            if (!payload.attacks.isEmpty()) {
+                new AttackStore(appContext).save(result.characterId, payload.attacks);
+            }
+            if (payload.deathSaves.hasAnyMarks()) {
+                new DeathSaveStore(appContext).save(result.characterId, payload.deathSaves);
+            }
+            if (payload.concentration.isActive()) {
+                new ConcentrationStore(appContext).save(result.characterId, payload.concentration);
+            }
+        }
+
+        return result;
     }
 
     /**

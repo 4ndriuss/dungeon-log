@@ -7,6 +7,14 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.example.dungeonlog.data.backup.BackupRepository;
+import com.example.dungeonlog.data.character.AttackStore;
+import com.example.dungeonlog.data.character.CharacterAttack;
+import com.example.dungeonlog.data.combat.ClassFeatureCounter;
+import com.example.dungeonlog.data.combat.ClassFeatureStore;
+import com.example.dungeonlog.data.combat.ConcentrationState;
+import com.example.dungeonlog.data.combat.ConcentrationStore;
+import com.example.dungeonlog.data.combat.DeathSaveState;
+import com.example.dungeonlog.data.combat.DeathSaveStore;
 import com.example.dungeonlog.data.database.DungeonLogDatabase;
 import com.example.dungeonlog.data.entity.CharacterEntity;
 import com.example.dungeonlog.data.entity.ItemEntity;
@@ -18,6 +26,8 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
@@ -35,12 +45,14 @@ import static org.junit.Assert.fail;
 @RunWith(AndroidJUnit4.class)
 public class CharacterBackupTest {
 
+    private Context context;
     private DungeonLogDatabase database;
     private BackupRepository backupRepository;
+    private final List<Integer> prefsCharacterIdsToCleanup = new ArrayList<>();
 
     @Before
     public void setUp() {
-        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         database = Room.inMemoryDatabaseBuilder(context, DungeonLogDatabase.class)
                 .allowMainThreadQueries()
                 .build();
@@ -49,7 +61,28 @@ public class CharacterBackupTest {
 
     @After
     public void tearDown() {
+        for (int characterId : prefsCharacterIdsToCleanup) {
+            clearStoresForCharacter(characterId);
+        }
+        prefsCharacterIdsToCleanup.clear();
         database.close();
+    }
+
+    private void clearStoresForCharacter(int characterId) {
+        context.getApplicationContext()
+                .getSharedPreferences(ClassFeatureStore.PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .remove("class_features_char_" + characterId)
+                .remove("class_features_init_char_" + characterId)
+                .commit();
+        context.getApplicationContext()
+                .getSharedPreferences(AttackStore.PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .remove("attacks_char_" + characterId)
+                .remove("attacks_init_char_" + characterId)
+                .commit();
+        new DeathSaveStore(context).clear(characterId);
+        new ConcentrationStore(context).clear(characterId);
     }
 
     @Test
@@ -254,5 +287,64 @@ public class CharacterBackupTest {
         } catch (IllegalArgumentException expected) {
             assertNotNull(expected.getMessage());
         }
+    }
+
+    @Test
+    public void exportAndReimportWithContext_restoresAllV2StoresUnderRemappedCharacterId() {
+        BackupRepository repoWithContext = new BackupRepository(database, context);
+
+        CharacterEntity hero = new CharacterEntity("Seraphina", "Half-Elf", "Cleric", "Acolyte", 6, 39, 44, 18);
+        int originalId = (int) database.characterDao().insert(hero);
+        prefsCharacterIdsToCleanup.add(originalId);
+
+        database.itemDao().insert(new ItemEntity(originalId, "Sunblade", 1, 3.0, true, "Radiant blade"));
+        database.spellDao().insert(new SpellEntity(originalId, "Spirit Guardians", 3, "Conjuration", "1 Action", "Self", "Concentration, 10 min", "V, S, M", "Radiant spirits", true));
+        database.journalDao().insert(new JournalEntryEntity(originalId, "Crypt Entry", "Cleared the lower vault.", JournalEntryEntity.CATEGORY_SESSION, "crypt"));
+
+        List<ClassFeatureCounter> expectedFeatures = Arrays.asList(
+                new ClassFeatureCounter("feat_cd", "Channel Divinity", 2, 1, ClassFeatureCounter.ResetType.SHORT_REST),
+                new ClassFeatureCounter("feat_divine", "Divine Favor", 1, 0, ClassFeatureCounter.ResetType.LONG_REST)
+        );
+        List<CharacterAttack> expectedAttacks = Arrays.asList(
+                new CharacterAttack("atk_sun", "Sunblade", 7, 1, 8, 4, "Radiant"),
+                new CharacterAttack("atk_bolt", "Guiding Bolt", 7, 4, 6, 0, "Radiant")
+        );
+        DeathSaveState expectedDeathSaves = new DeathSaveState(2, 1);
+        ConcentrationState expectedConcentration = ConcentrationState.of("Spirit Guardians");
+
+        ClassFeatureStore featureStore = new ClassFeatureStore(context);
+        AttackStore attackStore = new AttackStore(context);
+        DeathSaveStore deathSaveStore = new DeathSaveStore(context);
+        ConcentrationStore concentrationStore = new ConcentrationStore(context);
+
+        featureStore.save(originalId, expectedFeatures);
+        attackStore.save(originalId, expectedAttacks);
+        deathSaveStore.save(originalId, expectedDeathSaves);
+        concentrationStore.save(originalId, expectedConcentration);
+
+        String json = repoWithContext.exportCharacterJsonSync(originalId);
+        BackupRepository.ImportResult result = repoWithContext.importCharacterJsonSync(json);
+        prefsCharacterIdsToCleanup.add(result.characterId);
+
+        assertTrue(result.characterId > 0);
+        assertNotEquals(originalId, result.characterId);
+        assertEquals("Seraphina", result.characterName);
+        assertEquals(1, result.itemCount);
+        assertEquals(1, result.spellCount);
+        assertEquals(1, result.journalEntryCount);
+
+        // Verify all 4 v2 SharedPreferences stores were restored under the new remapped ID
+        assertTrue(featureStore.isInitialized(result.characterId));
+        assertEquals(expectedFeatures, featureStore.load(result.characterId));
+        assertTrue(attackStore.isInitialized(result.characterId));
+        assertEquals(expectedAttacks, attackStore.load(result.characterId));
+        assertEquals(expectedDeathSaves, deathSaveStore.load(result.characterId));
+        assertEquals(expectedConcentration, concentrationStore.load(result.characterId));
+
+        // Verify original character's stores remain untouched
+        assertEquals(expectedFeatures, featureStore.load(originalId));
+        assertEquals(expectedAttacks, attackStore.load(originalId));
+        assertEquals(expectedDeathSaves, deathSaveStore.load(originalId));
+        assertEquals(expectedConcentration, concentrationStore.load(originalId));
     }
 }

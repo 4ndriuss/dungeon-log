@@ -3,6 +3,10 @@ package com.example.dungeonlog.data.backup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.example.dungeonlog.data.character.CharacterAttack;
+import com.example.dungeonlog.data.combat.ClassFeatureCounter;
+import com.example.dungeonlog.data.combat.ConcentrationState;
+import com.example.dungeonlog.data.combat.DeathSaveState;
 import com.example.dungeonlog.data.entity.CharacterEntity;
 import com.example.dungeonlog.data.entity.ItemEntity;
 import com.example.dungeonlog.data.entity.JournalEntryEntity;
@@ -108,6 +112,30 @@ public final class CharacterBackupCodec {
         appendJsonString(sb, "journalEntries");
         sb.append(": ");
         appendJournalEntries(sb, payload.journalEntries, 1);
+        sb.append(",\n");
+
+        indent(sb, 1);
+        appendJsonString(sb, "classFeatures");
+        sb.append(": ");
+        appendClassFeatures(sb, payload.classFeatures, 1);
+        sb.append(",\n");
+
+        indent(sb, 1);
+        appendJsonString(sb, "attacks");
+        sb.append(": ");
+        appendAttacks(sb, payload.attacks, 1);
+        sb.append(",\n");
+
+        indent(sb, 1);
+        appendJsonString(sb, "deathSaves");
+        sb.append(": ");
+        appendDeathSaves(sb, payload.deathSaves, 1);
+        sb.append(",\n");
+
+        indent(sb, 1);
+        appendJsonString(sb, "concentration");
+        sb.append(": ");
+        appendConcentration(sb, payload.concentration, 1);
         sb.append("\n}\n");
         return sb.toString();
     }
@@ -134,7 +162,8 @@ public final class CharacterBackupCodec {
                 throw new IllegalArgumentException("Field 'schemaVersion' must be an integer");
             }
             long versionLong = versionNum.longValue();
-            if (versionLong < 1 || versionLong > CharacterBackupPayload.CURRENT_SCHEMA_VERSION) {
+            if (versionLong < CharacterBackupPayload.MIN_SUPPORTED_SCHEMA_VERSION
+                    || versionLong > CharacterBackupPayload.CURRENT_SCHEMA_VERSION) {
                 throw new IllegalArgumentException(
                         "Unsupported backup schemaVersion: " + versionLong
                 );
@@ -154,6 +183,10 @@ public final class CharacterBackupCodec {
         List<ItemEntity> items = parseItems(root.get("items"));
         List<SpellEntity> spells = parseSpells(root.get("spells"));
         List<JournalEntryEntity> journalEntries = parseJournalEntries(root.get("journalEntries"), now);
+        List<ClassFeatureCounter> classFeatures = parseClassFeatures(root.get("classFeatures"));
+        List<CharacterAttack> attacks = parseAttacks(root.get("attacks"));
+        DeathSaveState deathSaves = parseDeathSaves(root.get("deathSaves"));
+        ConcentrationState concentration = parseConcentration(root.get("concentration"));
 
         return new CharacterBackupPayload(
                 schemaVersion,
@@ -161,7 +194,11 @@ public final class CharacterBackupCodec {
                 character,
                 items,
                 spells,
-                journalEntries
+                journalEntries,
+                classFeatures,
+                attacks,
+                deathSaves,
+                concentration
         );
     }
 
@@ -298,6 +335,97 @@ public final class CharacterBackupCodec {
         }
         indent(sb, depth);
         sb.append(']');
+    }
+
+    private static void appendClassFeatures(
+            @NonNull StringBuilder sb,
+            @NonNull List<ClassFeatureCounter> features,
+            int depth
+    ) {
+        if (features.isEmpty()) {
+            sb.append("[]");
+            return;
+        }
+        sb.append("[\n");
+        int itemDepth = depth + 1;
+        int fieldDepth = depth + 2;
+        for (int i = 0; i < features.size(); i++) {
+            ClassFeatureCounter feature = features.get(i);
+            indent(sb, itemDepth);
+            sb.append("{\n");
+            appendStringField(sb, fieldDepth, "id", feature.id, true);
+            appendStringField(sb, fieldDepth, "name", feature.name, true);
+            appendIntField(sb, fieldDepth, "maxUses", feature.maxUses, true);
+            appendIntField(sb, fieldDepth, "remainingUses", feature.remainingUses, true);
+            appendStringField(sb, fieldDepth, "resetType", feature.resetType.name(), false);
+            indent(sb, itemDepth);
+            sb.append('}');
+            if (i + 1 < features.size()) {
+                sb.append(',');
+            }
+            sb.append('\n');
+        }
+        indent(sb, depth);
+        sb.append(']');
+    }
+
+    private static void appendAttacks(
+            @NonNull StringBuilder sb,
+            @NonNull List<CharacterAttack> attacks,
+            int depth
+    ) {
+        if (attacks.isEmpty()) {
+            sb.append("[]");
+            return;
+        }
+        sb.append("[\n");
+        int itemDepth = depth + 1;
+        int fieldDepth = depth + 2;
+        for (int i = 0; i < attacks.size(); i++) {
+            CharacterAttack attack = attacks.get(i);
+            indent(sb, itemDepth);
+            sb.append("{\n");
+            appendStringField(sb, fieldDepth, "id", attack.id, true);
+            appendStringField(sb, fieldDepth, "name", attack.name, true);
+            appendIntField(sb, fieldDepth, "attackBonus", attack.attackBonus, true);
+            appendIntField(sb, fieldDepth, "damageCount", attack.damageCount, true);
+            appendIntField(sb, fieldDepth, "damageSides", attack.damageSides, true);
+            appendIntField(sb, fieldDepth, "damageBonus", attack.damageBonus, true);
+            appendStringField(sb, fieldDepth, "damageType", attack.damageType, false);
+            indent(sb, itemDepth);
+            sb.append('}');
+            if (i + 1 < attacks.size()) {
+                sb.append(',');
+            }
+            sb.append('\n');
+        }
+        indent(sb, depth);
+        sb.append(']');
+    }
+
+    private static void appendDeathSaves(
+            @NonNull StringBuilder sb,
+            @NonNull DeathSaveState deathSaves,
+            int depth
+    ) {
+        sb.append("{\n");
+        int inner = depth + 1;
+        appendIntField(sb, inner, "successes", deathSaves.successes, true);
+        appendIntField(sb, inner, "failures", deathSaves.failures, false);
+        indent(sb, depth);
+        sb.append('}');
+    }
+
+    private static void appendConcentration(
+            @NonNull StringBuilder sb,
+            @NonNull ConcentrationState concentration,
+            int depth
+    ) {
+        sb.append("{\n");
+        int inner = depth + 1;
+        appendStringField(sb, inner, "activeSpellName", concentration.activeSpellName, false);
+        indent(sb, depth);
+        sb.append('}');
     }
 
     // -------------------------------------------------------------------------
@@ -448,6 +576,157 @@ public final class CharacterBackupCodec {
             return upper;
         }
         return JournalEntryEntity.CATEGORY_NOTE;
+    }
+
+    @NonNull
+    private static List<ClassFeatureCounter> parseClassFeatures(@Nullable Object raw) {
+        if (raw == null) {
+            return new ArrayList<>();
+        }
+        List<Object> array = requireArray(raw, "classFeatures");
+        List<ClassFeatureCounter> features = new ArrayList<>(array.size());
+        for (int i = 0; i < array.size(); i++) {
+            String path = "classFeatures[" + i + "]";
+            Map<String, Object> obj = requireObject(array.get(i), path);
+            String id = readOptionalString(obj, "id", path + ".id", "");
+            String name = readRequiredString(obj, "name", path + ".name");
+            int maxUses = readClampedInt(
+                    obj,
+                    "maxUses",
+                    path + ".maxUses",
+                    ClassFeatureCounter.MIN_MAX_USES,
+                    ClassFeatureCounter.MIN_MAX_USES,
+                    ClassFeatureCounter.MAX_MAX_USES
+            );
+            int remainingUses = readClampedInt(
+                    obj,
+                    "remainingUses",
+                    path + ".remainingUses",
+                    maxUses,
+                    0,
+                    maxUses
+            );
+            String rawResetType = readOptionalString(
+                    obj,
+                    "resetType",
+                    path + ".resetType",
+                    ClassFeatureCounter.ResetType.LONG_REST.name()
+            );
+            ClassFeatureCounter.ResetType resetType = parseResetType(rawResetType);
+            features.add(new ClassFeatureCounter(id, name, maxUses, remainingUses, resetType));
+        }
+        return features;
+    }
+
+    @NonNull
+    private static ClassFeatureCounter.ResetType parseResetType(@Nullable String raw) {
+        if (raw == null) {
+            return ClassFeatureCounter.ResetType.LONG_REST;
+        }
+        try {
+            return ClassFeatureCounter.ResetType.valueOf(raw.trim().toUpperCase(Locale.US));
+        } catch (IllegalArgumentException ignored) {
+            return ClassFeatureCounter.ResetType.LONG_REST;
+        }
+    }
+
+    @NonNull
+    private static List<CharacterAttack> parseAttacks(@Nullable Object raw) {
+        if (raw == null) {
+            return new ArrayList<>();
+        }
+        List<Object> array = requireArray(raw, "attacks");
+        List<CharacterAttack> attacks = new ArrayList<>(array.size());
+        for (int i = 0; i < array.size(); i++) {
+            String path = "attacks[" + i + "]";
+            Map<String, Object> obj = requireObject(array.get(i), path);
+            String id = readOptionalString(obj, "id", path + ".id", "");
+            String name = readRequiredString(obj, "name", path + ".name");
+            int attackBonus = readClampedInt(
+                    obj,
+                    "attackBonus",
+                    path + ".attackBonus",
+                    0,
+                    CharacterAttack.MIN_BONUS,
+                    CharacterAttack.MAX_BONUS
+            );
+            int damageCount = readClampedInt(
+                    obj,
+                    "damageCount",
+                    path + ".damageCount",
+                    CharacterAttack.MIN_DICE,
+                    CharacterAttack.MIN_DICE,
+                    CharacterAttack.MAX_DICE
+            );
+            int rawDamageSides = readClampedInt(
+                    obj,
+                    "damageSides",
+                    path + ".damageSides",
+                    8,
+                    Integer.MIN_VALUE,
+                    Integer.MAX_VALUE
+            );
+            int damageSides = CharacterAttack.sanitizeDamageSides(rawDamageSides);
+            int damageBonus = readClampedInt(
+                    obj,
+                    "damageBonus",
+                    path + ".damageBonus",
+                    0,
+                    CharacterAttack.MIN_BONUS,
+                    CharacterAttack.MAX_BONUS
+            );
+            String damageType = readOptionalString(obj, "damageType", path + ".damageType", "");
+            attacks.add(new CharacterAttack(
+                    id,
+                    name,
+                    attackBonus,
+                    damageCount,
+                    damageSides,
+                    damageBonus,
+                    damageType
+            ));
+        }
+        return attacks;
+    }
+
+    @NonNull
+    private static DeathSaveState parseDeathSaves(@Nullable Object raw) {
+        if (raw == null) {
+            return DeathSaveState.empty();
+        }
+        Map<String, Object> obj = requireObject(raw, "deathSaves");
+        int successes = readClampedInt(
+                obj,
+                "successes",
+                "deathSaves.successes",
+                0,
+                0,
+                DeathSaveState.MAX_MARKS
+        );
+        int failures = readClampedInt(
+                obj,
+                "failures",
+                "deathSaves.failures",
+                0,
+                0,
+                DeathSaveState.MAX_MARKS
+        );
+        return new DeathSaveState(successes, failures);
+    }
+
+    @NonNull
+    private static ConcentrationState parseConcentration(@Nullable Object raw) {
+        if (raw == null) {
+            return ConcentrationState.empty();
+        }
+        Map<String, Object> obj = requireObject(raw, "concentration");
+        String activeSpellName = readOptionalString(
+                obj,
+                "activeSpellName",
+                "concentration.activeSpellName",
+                ""
+        );
+        return ConcentrationState.of(activeSpellName);
     }
 
     // -------------------------------------------------------------------------
