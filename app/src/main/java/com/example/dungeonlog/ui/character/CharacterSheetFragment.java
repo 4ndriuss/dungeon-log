@@ -1,16 +1,22 @@
 package com.example.dungeonlog.ui.character;
 
+import android.content.res.ColorStateList;
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -18,19 +24,24 @@ import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
 
 import com.example.dungeonlog.R;
+import com.example.dungeonlog.data.character.CharacterAttack;
 import com.example.dungeonlog.data.character.LevelUpCalculator;
 import com.example.dungeonlog.data.entity.CharacterEntity;
+import com.example.dungeonlog.databinding.DialogAttackFormBinding;
 import com.example.dungeonlog.databinding.DialogLevelUpBinding;
 import com.example.dungeonlog.databinding.FragmentCharacterSheetBinding;
 import com.example.dungeonlog.utils.DndMath;
 import com.example.dungeonlog.utils.NavArgs;
 import com.example.dungeonlog.utils.PortraitManager;
 import com.example.dungeonlog.utils.PreferencesManager;
+import com.example.dungeonlog.utils.ValidationUtils;
 import com.example.dungeonlog.viewmodel.CharacterViewModel;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
+import java.util.List;
 import java.util.Set;
 
 public class CharacterSheetFragment extends Fragment {
@@ -76,8 +87,11 @@ public class CharacterSheetFragment extends Fragment {
                 return;
             }
             currentCharacter = character;
+            viewModel.ensureAttacksLoaded(character);
             bindCharacter(character);
         });
+
+        viewModel.getAttacks().observe(getViewLifecycleOwner(), this::bindAttacks);
 
         binding.btnSheetEdit.setOnClickListener(v -> navigateWithCharacterId(navController, R.id.action_characterSheet_to_characterForm));
         binding.btnSheetLevelUp.setOnClickListener(v -> {
@@ -88,10 +102,11 @@ public class CharacterSheetFragment extends Fragment {
         binding.btnSheetCombat.setOnClickListener(v -> navigateWithCharacterId(navController, R.id.action_characterSheet_to_combatTracker));
         binding.btnSheetSpellbook.setOnClickListener(v -> navigateWithCharacterId(navController, R.id.action_characterSheet_to_spellbook));
         binding.btnSheetInventory.setOnClickListener(v -> navigateWithCharacterId(navController, R.id.action_characterSheet_to_inventory));
+        binding.sectionAttacks.btnSheetAddAttack.setOnClickListener(v -> showAddAttackDialog());
 
         setupTapToRollControls();
 
-        binding.btnSheetDelete.setOnClickListener(v -> {
+        binding.sectionFooter.btnSheetDelete.setOnClickListener(v -> {
             if (currentCharacter != null) {
                 confirmDelete(currentCharacter, navController);
             }
@@ -249,12 +264,309 @@ public class CharacterSheetFragment extends Fragment {
         bindAbility(c.wisdom, binding.tvSheetWisMod, binding.tvSheetWisScore);
         bindAbility(c.charisma, binding.tvSheetChaMod, binding.tvSheetChaScore);
 
+        bindSpellcastingStats(c);
         bindSavingThrows(c);
         bindSkills(c);
 
-        binding.tvSheetCurrency.setText(
+        binding.sectionFooter.tvSheetCurrency.setText(
                 getString(R.string.format_currency_summary, c.pp, c.gp, c.ep, c.sp, c.cp)
         );
+    }
+
+    private void bindSpellcastingStats(@NonNull CharacterEntity c) {
+        CharacterAttack.SpellcastingStats stats = CharacterAttack.computeSpellcastingStats(c);
+        if (stats == null) {
+            binding.sectionAttacks.layoutSpellcastingStrip.setVisibility(View.GONE);
+            return;
+        }
+        binding.sectionAttacks.layoutSpellcastingStrip.setVisibility(View.VISIBLE);
+        binding.sectionAttacks.tvSpellSaveDc.setText(
+                getString(R.string.character_spell_save_dc, stats.spellSaveDc, stats.abilityKey)
+        );
+        binding.sectionAttacks.btnSpellAttackRoll.setText(
+                getString(R.string.character_spell_attack_btn, DndMath.formatModifier(stats.spellAttackBonus))
+        );
+        binding.sectionAttacks.btnSpellAttackRoll.setOnClickListener(v -> performSheetRoll(
+                getString(R.string.character_roll_label_spell_attack),
+                stats.spellAttackBonus
+        ));
+    }
+
+    private void bindAttacks(@Nullable List<CharacterAttack> attacks) {
+        if (binding == null) {
+            return;
+        }
+        LinearLayout container = binding.sectionAttacks.containerSheetAttacks;
+        container.removeAllViews();
+
+        if (attacks == null || attacks.isEmpty()) {
+            TextView empty = new TextView(requireContext());
+            empty.setText(R.string.character_attacks_empty);
+            empty.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_secondary));
+            empty.setTextSize(13f);
+            empty.setPadding(dp(8), dp(8), dp(8), dp(8));
+            container.addView(empty);
+            return;
+        }
+
+        int touchMin = dp(48);
+        for (int i = 0; i < attacks.size(); i++) {
+            final CharacterAttack attack = attacks.get(i);
+
+            LinearLayout row = new LinearLayout(requireContext());
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(dp(4), dp(6), dp(4), dp(6));
+
+            LinearLayout infoCol = new LinearLayout(requireContext());
+            infoCol.setOrientation(LinearLayout.VERTICAL);
+            infoCol.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+            TextView tvName = new TextView(requireContext());
+            tvName.setText(attack.name);
+            tvName.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_primary));
+            tvName.setTextSize(15f);
+            tvName.setTypeface(tvName.getTypeface(), Typeface.BOLD);
+            infoCol.addView(tvName);
+
+            if (!attack.damageType.isEmpty()) {
+                TextView tvType = new TextView(requireContext());
+                tvType.setText(attack.damageType);
+                tvType.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_secondary));
+                tvType.setTextSize(12f);
+                infoCol.addView(tvType);
+            }
+
+            MaterialButton btnHit = new MaterialButton(
+                    requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle
+            );
+            btnHit.setText(getString(R.string.character_attack_hit_button, DndMath.formatModifier(attack.attackBonus)));
+            btnHit.setContentDescription(getString(R.string.character_attack_cd_hit, attack.name));
+            btnHit.setTextColor(ContextCompat.getColor(requireContext(), R.color.accent_gold));
+            btnHit.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.accent_gold)));
+            btnHit.setTextSize(12f);
+            btnHit.setFontFeatureSettings("tnum");
+            btnHit.setMinHeight(touchMin);
+            btnHit.setMinimumHeight(touchMin);
+            btnHit.setPadding(dp(10), 0, dp(10), 0);
+            btnHit.setOnClickListener(v -> performWeaponAttackRoll(attack));
+
+            MaterialButton btnDmg = new MaterialButton(
+                    requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle
+            );
+            btnDmg.setText(attack.formatDamageExpression());
+            btnDmg.setContentDescription(getString(R.string.character_attack_cd_damage, attack.name));
+            btnDmg.setTextColor(ContextCompat.getColor(requireContext(), R.color.hp_crimson));
+            btnDmg.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.hp_crimson)));
+            btnDmg.setTextSize(12f);
+            btnDmg.setFontFeatureSettings("tnum");
+            btnDmg.setMinHeight(touchMin);
+            btnDmg.setMinimumHeight(touchMin);
+            btnDmg.setPadding(dp(10), 0, dp(10), 0);
+            LinearLayout.LayoutParams dmgLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            );
+            dmgLp.setMarginStart(dp(6));
+            btnDmg.setLayoutParams(dmgLp);
+            btnDmg.setOnClickListener(v -> performWeaponDamageRoll(attack, false));
+            btnDmg.setOnLongClickListener(v -> {
+                performWeaponDamageRoll(attack, true);
+                return true;
+            });
+
+            ImageButton btnDelete = new ImageButton(requireContext());
+            btnDelete.setImageResource(R.drawable.ic_delete);
+            btnDelete.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.text_secondary)));
+            btnDelete.setBackground(null);
+            btnDelete.setContentDescription(getString(R.string.character_attack_cd_delete, attack.name));
+            btnDelete.setLayoutParams(new LinearLayout.LayoutParams(touchMin, touchMin));
+            btnDelete.setOnClickListener(v -> confirmDeleteAttack(attack));
+
+            row.addView(infoCol);
+            row.addView(btnHit);
+            row.addView(btnDmg);
+            row.addView(btnDelete);
+            container.addView(row);
+
+            if (i < attacks.size() - 1) {
+                View divider = new View(requireContext());
+                divider.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1));
+                divider.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.stroke_subtle));
+                container.addView(divider);
+            }
+        }
+    }
+
+    private void performWeaponAttackRoll(@NonNull CharacterAttack attack) {
+        if (binding == null) {
+            return;
+        }
+        DndMath.DiceResult result = viewModel.rollWeaponAttack(attack, rollMode);
+        String message;
+        if (result.isNatural20) {
+            message = getString(R.string.character_roll_snackbar_nat20, attack.name, result.total, result.breakdown);
+        } else if (result.isNatural1) {
+            message = getString(R.string.character_roll_snackbar_nat1, attack.name, result.total, result.breakdown);
+        } else {
+            message = getString(R.string.character_roll_snackbar, attack.name, result.total, result.breakdown);
+        }
+        if (activeSnackbar != null && activeSnackbar.isShownOrQueued()) {
+            activeSnackbar.dismiss();
+        }
+        boolean isCrit = result.isNatural20;
+        activeSnackbar = Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG)
+                .setAction(
+                        isCrit ? R.string.character_attack_action_crit_dmg : R.string.character_attack_action_roll_dmg,
+                        v -> performWeaponDamageRoll(attack, isCrit)
+                );
+        activeSnackbar.show();
+    }
+
+    private void performWeaponDamageRoll(@NonNull CharacterAttack attack, boolean isCritical) {
+        if (binding == null) {
+            return;
+        }
+        DndMath.DiceResult result = viewModel.rollWeaponDamage(attack, isCritical);
+        String message;
+        if (isCritical) {
+            message = attack.damageType.isEmpty()
+                    ? getString(R.string.character_attack_crit_snackbar, attack.name, result.total, result.breakdown)
+                    : getString(R.string.character_attack_crit_snackbar_typed, attack.name, result.total, attack.damageType, result.breakdown);
+        } else {
+            message = attack.damageType.isEmpty()
+                    ? getString(R.string.character_attack_dmg_snackbar, attack.name, result.total, result.breakdown)
+                    : getString(R.string.character_attack_dmg_snackbar_typed, attack.name, result.total, attack.damageType, result.breakdown);
+        }
+        showSnackbar(message);
+    }
+
+    private void showAddAttackDialog() {
+        DialogAttackFormBinding dialogBinding = DialogAttackFormBinding.inflate(getLayoutInflater());
+        if (currentCharacter != null) {
+            int defaultBonus = Math.max(
+                    DndMath.abilityModifier(currentCharacter.strength),
+                    DndMath.abilityModifier(currentCharacter.dexterity)
+            );
+            dialogBinding.etAttackBonus.setText(String.valueOf(defaultBonus + currentCharacter.proficiencyBonus));
+            dialogBinding.etDamageBonus.setText(String.valueOf(defaultBonus));
+        }
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.character_attack_dialog_title)
+                .setView(dialogBinding.getRoot())
+                .setNegativeButton(R.string.action_cancel, null)
+                .setPositiveButton(R.string.action_save, null)
+                .create();
+
+        dialog.setOnShowListener(d -> {
+            Button saveBtn = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            saveBtn.setOnClickListener(v -> {
+                dialogBinding.tilAttackName.setError(null);
+                dialogBinding.tilAttackBonus.setError(null);
+                dialogBinding.tilDamageCount.setError(null);
+                dialogBinding.tilDamageBonus.setError(null);
+
+                String name = ValidationUtils.safeTrim(getText(dialogBinding.etAttackName));
+                if (name.isEmpty()) {
+                    dialogBinding.tilAttackName.setError(getString(R.string.error_required));
+                    dialogBinding.etAttackName.requestFocus();
+                    return;
+                }
+
+                Integer hitBonus = parseBoundedAttackInt(
+                        dialogBinding.etAttackBonus,
+                        CharacterAttack.MIN_BONUS,
+                        CharacterAttack.MAX_BONUS,
+                        0
+                );
+                if (hitBonus == null) {
+                    dialogBinding.tilAttackBonus.setError(
+                            getString(R.string.error_range_int, CharacterAttack.MIN_BONUS, CharacterAttack.MAX_BONUS)
+                    );
+                    dialogBinding.etAttackBonus.requestFocus();
+                    return;
+                }
+
+                Integer diceCount = parseBoundedAttackInt(
+                        dialogBinding.etDamageCount,
+                        CharacterAttack.MIN_DICE,
+                        CharacterAttack.MAX_DICE,
+                        1
+                );
+                if (diceCount == null) {
+                    dialogBinding.tilDamageCount.setError(
+                            getString(R.string.error_range_int, CharacterAttack.MIN_DICE, CharacterAttack.MAX_DICE)
+                    );
+                    dialogBinding.etDamageCount.requestFocus();
+                    return;
+                }
+
+                Integer dmgBonus = parseBoundedAttackInt(
+                        dialogBinding.etDamageBonus,
+                        CharacterAttack.MIN_BONUS,
+                        CharacterAttack.MAX_BONUS,
+                        0
+                );
+                if (dmgBonus == null) {
+                    dialogBinding.tilDamageBonus.setError(
+                            getString(R.string.error_range_int, CharacterAttack.MIN_BONUS, CharacterAttack.MAX_BONUS)
+                    );
+                    dialogBinding.etDamageBonus.requestFocus();
+                    return;
+                }
+
+                int checkedDieId = dialogBinding.chipGroupAttackDie.getCheckedChipId();
+                int dieSides;
+                if (checkedDieId == R.id.chip_atk_d4) {
+                    dieSides = 4;
+                } else if (checkedDieId == R.id.chip_atk_d6) {
+                    dieSides = 6;
+                } else if (checkedDieId == R.id.chip_atk_d10) {
+                    dieSides = 10;
+                } else if (checkedDieId == R.id.chip_atk_d12) {
+                    dieSides = 12;
+                } else {
+                    dieSides = 8;
+                }
+
+                String dmgType = ValidationUtils.safeTrim(getText(dialogBinding.etDamageType));
+                viewModel.addAttack(CharacterAttack.create(name, hitBonus, diceCount, dieSides, dmgBonus, dmgType));
+                dialog.dismiss();
+            });
+        });
+
+        dialog.show();
+    }
+
+    private void confirmDeleteAttack(@NonNull CharacterAttack attack) {
+        if (!preferencesManager.isConfirmDeleteEnabled()) {
+            viewModel.deleteAttack(attack.id);
+            return;
+        }
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.character_attack_delete_title)
+                .setMessage(getString(R.string.character_attack_delete_message, attack.name))
+                .setNegativeButton(R.string.action_cancel, null)
+                .setPositiveButton(R.string.action_delete, (d, which) -> viewModel.deleteAttack(attack.id))
+                .show();
+    }
+
+    @Nullable
+    private static Integer parseBoundedAttackInt(@NonNull EditText et, int min, int max, int defaultValue) {
+        String raw = ValidationUtils.safeTrim(getText(et));
+        if (raw.isEmpty()) {
+            return defaultValue;
+        }
+        Integer parsed = ValidationUtils.parseIntOrNull(raw);
+        if (parsed == null || !ValidationUtils.isInRange(parsed, min, max)) {
+            return null;
+        }
+        return parsed;
+    }
+
+    @NonNull
+    private static String getText(@NonNull EditText editText) {
+        return editText.getText() == null ? "" : editText.getText().toString();
     }
 
     private void bindAbility(int score, @NonNull TextView modView, @NonNull TextView scoreView) {

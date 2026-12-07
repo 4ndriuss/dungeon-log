@@ -641,6 +641,11 @@
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
+        <!-- Attacks & Spellcasting -->
+        <include
+            android:id="@+id/section_attacks"
+            layout="@layout/include_sheet_attacks" />
+
         <!-- Saving Throws -->
         <TextView
             style="@style/TextAppearance.DungeonLog.SectionHeader"
@@ -693,44 +698,10 @@
                 android:paddingVertical="@dimen/space_xs" />
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Currency Summary -->
-        <TextView
-            style="@style/TextAppearance.DungeonLog.SectionHeader"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xl"
-            android:layout_marginBottom="@dimen/space_sm"
-            android:text="@string/character_section_coin_pouch" />
-
-        <com.google.android.material.card.MaterialCardView
-            style="@style/Widget.DungeonLog.Card.Slate"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-
-            <TextView
-                android:id="@+id/tv_sheet_currency"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:fontFeatureSettings="tnum"
-                android:gravity="center"
-                android:padding="@dimen/space_lg"
-                android:textColor="@color/accent_gold"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-        </com.google.android.material.card.MaterialCardView>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_sheet_delete"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xl"
-            android:minHeight="@dimen/touch_target_min"
-            android:text="@string/character_action_delete"
-            android:textColor="@color/danger_red"
-            app:icon="@drawable/ic_delete"
-            app:iconGravity="textStart"
-            app:iconTint="@color/danger_red" />
+        <!-- Coin Pouch & Delete Footer -->
+        <include
+            android:id="@+id/section_footer"
+            layout="@layout/include_sheet_footer" />
 
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

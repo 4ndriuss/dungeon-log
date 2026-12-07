@@ -10,6 +10,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -21,20 +22,25 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.core.widget.NestedScrollView;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.dungeonlog.R;
+import com.example.dungeonlog.data.combat.ClassFeatureCounter;
 import com.example.dungeonlog.data.combat.ConcentrationState;
 import com.example.dungeonlog.data.combat.DeathSaveState;
+import com.example.dungeonlog.data.combat.EncounterPreset;
 import com.example.dungeonlog.data.combat.InitiativeCombatant;
 import com.example.dungeonlog.data.combat.InitiativeTrackerState;
 import com.example.dungeonlog.data.combat.ShortRestResult;
 import com.example.dungeonlog.data.entity.CharacterEntity;
 import com.example.dungeonlog.data.entity.SpellEntity;
 import com.example.dungeonlog.databinding.DialogAddCombatantBinding;
+import com.example.dungeonlog.databinding.DialogClassFeatureBinding;
 import com.example.dungeonlog.databinding.DialogConcentrationSetBinding;
+import com.example.dungeonlog.databinding.DialogEncounterPresetsBinding;
 import com.example.dungeonlog.databinding.DialogHpAmountBinding;
 import com.example.dungeonlog.databinding.DialogShortRestBinding;
 import com.example.dungeonlog.databinding.FragmentCombatTrackerBinding;
@@ -105,14 +111,18 @@ public class CombatTrackerFragment extends Fragment {
         setupInitiativeTracker();
         setupDeathSaves();
         setupConcentration();
+        setupClassFeatures();
 
         viewModel.getCharacterById(characterId).observe(getViewLifecycleOwner(), character -> {
             if (character == null) {
                 return;
             }
             currentCharacter = character;
+            viewModel.ensureClassFeaturesLoaded(character);
             bindCombatState(character);
         });
+
+        viewModel.getClassFeatures().observe(getViewLifecycleOwner(), this::bindClassFeatures);
 
         viewModel.getDeathSaveState().observe(getViewLifecycleOwner(), state -> {
             currentDeathSaves = state != null ? state : DeathSaveState.empty();
@@ -208,9 +218,13 @@ public class CombatTrackerFragment extends Fragment {
                     .setNegativeButton(R.string.action_cancel, null)
                     .setPositiveButton(R.string.combat_long_rest_confirm, (dialog, which) -> {
                         if (currentCharacter != null) {
-                            viewModel.takeLongRest(currentCharacter);
+                            int recharged = viewModel.takeLongRest(currentCharacter);
                             if (binding != null) {
-                                Snackbar.make(binding.getRoot(), R.string.combat_long_rest_completed, Snackbar.LENGTH_SHORT).show();
+                                String msg = getString(R.string.combat_long_rest_completed);
+                                if (recharged > 0) {
+                                    msg = msg + getString(R.string.combat_rest_recharged_suffix, recharged);
+                                }
+                                Snackbar.make(binding.getRoot(), msg, Snackbar.LENGTH_SHORT).show();
                             }
                         }
                     })
@@ -432,12 +446,13 @@ public class CombatTrackerFragment extends Fragment {
             }
         });
 
-        binding.rvInitiative.setLayoutManager(new LinearLayoutManager(requireContext()));
-        binding.rvInitiative.setAdapter(initiativeAdapter);
+        binding.sectionInitiative.rvInitiative.setLayoutManager(new LinearLayoutManager(requireContext()));
+        binding.sectionInitiative.rvInitiative.setAdapter(initiativeAdapter);
 
-        binding.btnInitiativeAdd.setOnClickListener(v -> showAddCombatantDialog());
-        binding.btnInitiativeClear.setOnClickListener(v -> confirmClearInitiative());
-        binding.btnInitiativeRollHero.setOnClickListener(v -> {
+        binding.sectionInitiative.btnInitiativePresets.setOnClickListener(v -> showEncounterPresetsDialog());
+        binding.sectionInitiative.btnInitiativeAdd.setOnClickListener(v -> showAddCombatantDialog());
+        binding.sectionInitiative.btnInitiativeClear.setOnClickListener(v -> confirmClearInitiative());
+        binding.sectionInitiative.btnInitiativeRollHero.setOnClickListener(v -> {
             if (currentCharacter == null) {
                 return;
             }
@@ -452,19 +467,345 @@ public class CombatTrackerFragment extends Fragment {
                     Snackbar.LENGTH_SHORT
             ).show();
         });
-        binding.btnInitiativePrev.setOnClickListener(v -> viewModel.previousInitiativeTurn());
-        binding.btnInitiativeNext.setOnClickListener(v -> viewModel.nextInitiativeTurn());
+        binding.sectionInitiative.btnInitiativePrev.setOnClickListener(v -> viewModel.previousInitiativeTurn());
+        binding.sectionInitiative.btnInitiativeNext.setOnClickListener(v -> viewModel.nextInitiativeTurn());
     }
 
     private void bindInitiativeState(@NonNull InitiativeTrackerState state) {
-        binding.tvInitiativeRound.setText(getString(R.string.combat_initiative_round_pill, state.round));
+        binding.sectionInitiative.tvInitiativeRound.setText(getString(R.string.combat_initiative_round_pill, state.round));
         boolean empty = state.isEmpty();
-        binding.tvInitiativeEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
-        binding.rvInitiative.setVisibility(empty ? View.GONE : View.VISIBLE);
-        binding.btnInitiativeClear.setEnabled(!empty);
-        binding.btnInitiativeNext.setEnabled(!empty);
-        binding.btnInitiativePrev.setEnabled(!empty && (state.round > 1 || state.activeIndex > 0));
+        binding.sectionInitiative.tvInitiativeEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
+        binding.sectionInitiative.rvInitiative.setVisibility(empty ? View.GONE : View.VISIBLE);
+        binding.sectionInitiative.btnInitiativeClear.setEnabled(!empty);
+        binding.sectionInitiative.btnInitiativeNext.setEnabled(!empty);
+        binding.sectionInitiative.btnInitiativePrev.setEnabled(!empty && (state.round > 1 || state.activeIndex > 0));
         initiativeAdapter.submitState(state);
+    }
+
+    private void setupClassFeatures() {
+        binding.sectionClassFeatures.btnAddClassFeature.setOnClickListener(v -> showAddClassFeatureDialog());
+    }
+
+    private void bindClassFeatures(@Nullable List<ClassFeatureCounter> features) {
+        if (binding == null) {
+            return;
+        }
+        LinearLayout container = binding.sectionClassFeatures.containerClassFeatures;
+        container.removeAllViews();
+
+        if (features == null || features.isEmpty()) {
+            TextView empty = new TextView(requireContext());
+            empty.setText(R.string.combat_feature_empty);
+            empty.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_secondary));
+            empty.setTextSize(13f);
+            empty.setPadding(dp(8), dp(8), dp(8), dp(8));
+            container.addView(empty);
+            return;
+        }
+
+        int touchMin = dp(48);
+        for (int i = 0; i < features.size(); i++) {
+            final ClassFeatureCounter feature = features.get(i);
+
+            LinearLayout row = new LinearLayout(requireContext());
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(dp(4), dp(6), dp(4), dp(6));
+
+            LinearLayout infoCol = new LinearLayout(requireContext());
+            infoCol.setOrientation(LinearLayout.VERTICAL);
+            infoCol.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+            TextView tvName = new TextView(requireContext());
+            tvName.setText(feature.name);
+            tvName.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_primary));
+            tvName.setTextSize(15f);
+            tvName.setTypeface(tvName.getTypeface(), Typeface.BOLD);
+
+            TextView tvReset = new TextView(requireContext());
+            int resetLabelRes;
+            int resetColorRes;
+            switch (feature.resetType) {
+                case SHORT_REST:
+                    resetLabelRes = R.string.combat_feature_reset_short;
+                    resetColorRes = R.color.accent_gold;
+                    break;
+                case LONG_REST:
+                    resetLabelRes = R.string.combat_feature_reset_long;
+                    resetColorRes = R.color.spell_violet;
+                    break;
+                case MANUAL:
+                default:
+                    resetLabelRes = R.string.combat_feature_reset_manual;
+                    resetColorRes = R.color.text_secondary;
+                    break;
+            }
+            tvReset.setText(resetLabelRes);
+            tvReset.setTextColor(ContextCompat.getColor(requireContext(), resetColorRes));
+            tvReset.setTextSize(11f);
+            tvReset.setTypeface(tvReset.getTypeface(), Typeface.BOLD);
+
+            infoCol.addView(tvName);
+            infoCol.addView(tvReset);
+
+            TextView tvCount = new TextView(requireContext());
+            tvCount.setText(getString(R.string.format_fraction_spaced, feature.remainingUses, feature.maxUses));
+            tvCount.setFontFeatureSettings("tnum");
+            tvCount.setTextColor(ContextCompat.getColor(
+                    requireContext(),
+                    feature.remainingUses > 0 ? R.color.accent_gold : R.color.text_secondary
+            ));
+            tvCount.setTextSize(15f);
+            tvCount.setTypeface(tvCount.getTypeface(), Typeface.BOLD);
+            tvCount.setPadding(dp(6), 0, dp(8), 0);
+
+            MaterialButton btnUse = new MaterialButton(
+                    requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle
+            );
+            btnUse.setText(R.string.symbol_minus);
+            btnUse.setContentDescription(getString(R.string.combat_feature_cd_use, feature.name));
+            btnUse.setInsetTop(0);
+            btnUse.setInsetBottom(0);
+            btnUse.setPadding(0, 0, 0, 0);
+            btnUse.setLayoutParams(new LinearLayout.LayoutParams(touchMin, touchMin));
+            btnUse.setEnabled(feature.remainingUses > 0);
+            btnUse.setOnClickListener(v -> viewModel.useClassFeature(feature.id));
+
+            MaterialButton btnRecover = new MaterialButton(
+                    requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle
+            );
+            btnRecover.setText(R.string.symbol_plus);
+            btnRecover.setContentDescription(getString(R.string.combat_feature_cd_recover, feature.name));
+            btnRecover.setInsetTop(0);
+            btnRecover.setInsetBottom(0);
+            btnRecover.setPadding(0, 0, 0, 0);
+            LinearLayout.LayoutParams recoverLp = new LinearLayout.LayoutParams(touchMin, touchMin);
+            recoverLp.setMarginStart(dp(4));
+            btnRecover.setLayoutParams(recoverLp);
+            btnRecover.setEnabled(feature.remainingUses < feature.maxUses);
+            btnRecover.setOnClickListener(v -> viewModel.recoverClassFeature(feature.id));
+
+            ImageButton btnDelete = new ImageButton(requireContext());
+            btnDelete.setImageResource(R.drawable.ic_delete);
+            btnDelete.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.text_secondary)));
+            btnDelete.setBackground(null);
+            btnDelete.setContentDescription(getString(R.string.combat_feature_cd_delete, feature.name));
+            btnDelete.setLayoutParams(new LinearLayout.LayoutParams(touchMin, touchMin));
+            btnDelete.setOnClickListener(v -> confirmDeleteClassFeature(feature));
+
+            row.addView(infoCol);
+            row.addView(tvCount);
+            row.addView(btnUse);
+            row.addView(btnRecover);
+            row.addView(btnDelete);
+            container.addView(row);
+
+            if (i < features.size() - 1) {
+                View divider = new View(requireContext());
+                divider.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1));
+                divider.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.stroke_subtle));
+                container.addView(divider);
+            }
+        }
+    }
+
+    private void showAddClassFeatureDialog() {
+        DialogClassFeatureBinding dialogBinding = DialogClassFeatureBinding.inflate(getLayoutInflater());
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.combat_feature_dialog_title)
+                .setView(dialogBinding.getRoot())
+                .setNegativeButton(R.string.action_cancel, null)
+                .setPositiveButton(R.string.action_save, null)
+                .create();
+
+        dialog.setOnShowListener(d -> {
+            Button saveBtn = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            saveBtn.setOnClickListener(v -> {
+                dialogBinding.tilFeatureName.setError(null);
+                dialogBinding.tilFeatureMax.setError(null);
+
+                String name = ValidationUtils.safeTrim(getText(dialogBinding.etFeatureName));
+                if (name.isEmpty()) {
+                    dialogBinding.tilFeatureName.setError(getString(R.string.error_required));
+                    dialogBinding.etFeatureName.requestFocus();
+                    return;
+                }
+
+                Integer maxUses = validateRequiredBoundedInt(
+                        dialogBinding.tilFeatureMax,
+                        dialogBinding.etFeatureMax,
+                        ClassFeatureCounter.MIN_MAX_USES,
+                        ClassFeatureCounter.MAX_MAX_USES
+                );
+                if (maxUses == null) {
+                    dialogBinding.etFeatureMax.requestFocus();
+                    return;
+                }
+
+                int checkedId = dialogBinding.chipGroupFeatureReset.getCheckedChipId();
+                ClassFeatureCounter.ResetType resetType;
+                if (checkedId == R.id.chip_feature_reset_long) {
+                    resetType = ClassFeatureCounter.ResetType.LONG_REST;
+                } else if (checkedId == R.id.chip_feature_reset_manual) {
+                    resetType = ClassFeatureCounter.ResetType.MANUAL;
+                } else {
+                    resetType = ClassFeatureCounter.ResetType.SHORT_REST;
+                }
+
+                viewModel.addClassFeature(name, maxUses, resetType);
+                dialog.dismiss();
+            });
+        });
+
+        dialog.show();
+    }
+
+    private void confirmDeleteClassFeature(@NonNull ClassFeatureCounter feature) {
+        if (!preferencesManager.isConfirmDeleteEnabled()) {
+            viewModel.deleteClassFeature(feature.id);
+            return;
+        }
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.combat_feature_delete_title)
+                .setMessage(getString(R.string.combat_feature_delete_message, feature.name))
+                .setNegativeButton(R.string.action_cancel, null)
+                .setPositiveButton(R.string.action_delete, (d, which) -> viewModel.deleteClassFeature(feature.id))
+                .show();
+    }
+
+    private void showEncounterPresetsDialog() {
+        DialogEncounterPresetsBinding dialogBinding = DialogEncounterPresetsBinding.inflate(getLayoutInflater());
+
+        int saveableCount = viewModel.countSaveableEncounterMembers();
+        boolean canSave = saveableCount > 0;
+        dialogBinding.btnSaveEncounterPreset.setEnabled(canSave);
+        dialogBinding.etEncounterPresetName.setEnabled(canSave);
+        dialogBinding.tvSavePresetHint.setText(canSave
+                ? getString(R.string.combat_presets_save_ready, saveableCount)
+                : getString(R.string.combat_presets_save_empty));
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.combat_presets_dialog_title)
+                .setView(dialogBinding.getRoot())
+                .setNegativeButton(R.string.action_cancel, null)
+                .create();
+
+        dialogBinding.btnSaveEncounterPreset.setOnClickListener(v -> {
+            dialogBinding.tilEncounterPresetName.setError(null);
+            String name = ValidationUtils.safeTrim(getText(dialogBinding.etEncounterPresetName));
+            if (name.isEmpty()) {
+                dialogBinding.tilEncounterPresetName.setError(getString(R.string.error_required));
+                dialogBinding.etEncounterPresetName.requestFocus();
+                return;
+            }
+            if (viewModel.saveCurrentEncounterAsPreset(name)) {
+                dialogBinding.etEncounterPresetName.setText("");
+                if (binding != null) {
+                    Snackbar.make(
+                            binding.getRoot(),
+                            getString(R.string.combat_presets_saved_snackbar, name),
+                            Snackbar.LENGTH_SHORT
+                    ).show();
+                }
+            }
+        });
+
+        Observer<List<EncounterPreset>> presetsObserver = presets -> {
+            LinearLayout list = dialogBinding.containerEncounterPresets;
+            list.removeAllViews();
+            boolean empty = presets == null || presets.isEmpty();
+            dialogBinding.tvEncounterPresetsEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
+            if (empty) {
+                return;
+            }
+
+            int touchMin = dp(48);
+            for (int i = 0; i < presets.size(); i++) {
+                final EncounterPreset preset = presets.get(i);
+
+                LinearLayout row = new LinearLayout(requireContext());
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setGravity(Gravity.CENTER_VERTICAL);
+                row.setPadding(0, dp(8), 0, dp(8));
+
+                LinearLayout textCol = new LinearLayout(requireContext());
+                textCol.setOrientation(LinearLayout.VERTICAL);
+                textCol.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+                TextView tvTitle = new TextView(requireContext());
+                tvTitle.setText(preset.name);
+                tvTitle.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_primary));
+                tvTitle.setTextSize(15f);
+                tvTitle.setTypeface(tvTitle.getTypeface(), Typeface.BOLD);
+
+                TextView tvSummary = new TextView(requireContext());
+                tvSummary.setText(preset.formatMemberSummary());
+                tvSummary.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_secondary));
+                tvSummary.setTextSize(12f);
+
+                textCol.addView(tvTitle);
+                textCol.addView(tvSummary);
+
+                MaterialButton btnLoad = new MaterialButton(
+                        requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle
+                );
+                btnLoad.setText(R.string.combat_presets_action_load);
+                btnLoad.setTextColor(ContextCompat.getColor(requireContext(), R.color.accent_gold));
+                btnLoad.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.accent_gold)));
+                btnLoad.setMinHeight(touchMin);
+                btnLoad.setMinimumHeight(touchMin);
+                btnLoad.setPadding(dp(10), 0, dp(10), 0);
+                btnLoad.setOnClickListener(v -> {
+                    int spawned = viewModel.loadEncounterPreset(preset);
+                    dialog.dismiss();
+                    if (binding != null && spawned > 0) {
+                        Snackbar.make(
+                                binding.getRoot(),
+                                getString(R.string.combat_presets_loaded_snackbar, preset.name, spawned),
+                                Snackbar.LENGTH_SHORT
+                        ).show();
+                    }
+                });
+
+                ImageButton btnDelete = new ImageButton(requireContext());
+                btnDelete.setImageResource(R.drawable.ic_delete);
+                btnDelete.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.danger_red)));
+                btnDelete.setBackground(null);
+                btnDelete.setContentDescription(getString(R.string.combat_presets_cd_delete, preset.name));
+                btnDelete.setLayoutParams(new LinearLayout.LayoutParams(touchMin, touchMin));
+                btnDelete.setOnClickListener(v -> confirmDeleteEncounterPreset(preset));
+
+                row.addView(textCol);
+                row.addView(btnLoad);
+                row.addView(btnDelete);
+                list.addView(row);
+
+                if (i < presets.size() - 1) {
+                    View divider = new View(requireContext());
+                    divider.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1));
+                    divider.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.stroke_subtle));
+                    list.addView(divider);
+                }
+            }
+        };
+
+        viewModel.getEncounterPresets().observe(getViewLifecycleOwner(), presetsObserver);
+        dialog.setOnDismissListener(d -> viewModel.getEncounterPresets().removeObserver(presetsObserver));
+        dialog.show();
+    }
+
+    private void confirmDeleteEncounterPreset(@NonNull EncounterPreset preset) {
+        if (!preferencesManager.isConfirmDeleteEnabled()) {
+            viewModel.deleteEncounterPreset(preset.id);
+            return;
+        }
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.combat_presets_delete_title)
+                .setMessage(getString(R.string.combat_presets_delete_message, preset.name))
+                .setNegativeButton(R.string.action_cancel, null)
+                .setPositiveButton(R.string.action_delete, (d, which) -> viewModel.deleteEncounterPreset(preset.id))
+                .show();
     }
 
     private void confirmClearInitiative() {
@@ -893,27 +1234,26 @@ public class CombatTrackerFragment extends Fragment {
                 .setNegativeButton(R.string.action_cancel, null)
                 .setPositiveButton(R.string.combat_short_rest_confirm, (d, which) -> {
                     CharacterEntity target = currentCharacter != null ? currentCharacter : c;
-                    ShortRestResult res = viewModel.takeShortRest(target, diceToSpend[0], selectedSides[0]);
+                    CombatViewModel.ShortRestOutcome outcome =
+                            viewModel.takeShortRest(target, diceToSpend[0], selectedSides[0]);
+                    ShortRestResult res = outcome.restResult;
                     if (binding != null) {
-                        if (res.diceSpent > 0) {
-                            Snackbar.make(
-                                    binding.getRoot(),
-                                    getString(
-                                            R.string.combat_short_rest_healed,
-                                            res.breakdown,
-                                            res.totalHealed,
-                                            res.newCurrentHp,
-                                            Math.max(1, target.maxHp)
-                                    ),
-                                    Snackbar.LENGTH_LONG
-                            ).show();
-                        } else {
-                            Snackbar.make(
-                                    binding.getRoot(),
-                                    R.string.combat_short_rest_completed_none,
-                                    Snackbar.LENGTH_SHORT
-                            ).show();
+                        String message = res.diceSpent > 0
+                                ? getString(
+                                        R.string.combat_short_rest_healed,
+                                        res.breakdown,
+                                        res.totalHealed,
+                                        res.newCurrentHp,
+                                        Math.max(1, target.maxHp)
+                                )
+                                : getString(R.string.combat_short_rest_completed_none);
+                        if (outcome.rechargedFeaturesCount > 0) {
+                            message = message + getString(
+                                    R.string.combat_rest_recharged_suffix,
+                                    outcome.rechargedFeaturesCount
+                            );
                         }
+                        Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG).show();
                     }
                 })
                 .create();

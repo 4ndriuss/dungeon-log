@@ -101,4 +101,32 @@
     <string name="character_portrait_cd">Character portrait</string>
     <string name="character_portrait_default_initials">\?</string>
     <string name="character_portrait_load_error">Could not load the selected image</string>
+
+    <!-- Attacks & Spellcasting -->
+    <string name="character_section_attacks">Attacks &amp; Spellcasting</string>
+    <string name="character_attack_action_add">Add</string>
+    <string name="character_attacks_hint">Tap Hit to roll attack · Tap Dmg to roll damage (long-press for Crit)</string>
+    <string name="character_spell_save_dc">Save DC %1$d (%2$s)</string>
+    <string name="character_spell_attack_btn">Spell Atk %1$s</string>
+    <string name="character_roll_label_spell_attack">Spell Attack</string>
+    <string name="character_attacks_empty">No weapon or spell attacks yet. Tap Add to create one-tap attack and damage rolls.</string>
+    <string name="character_attack_hit_button">Hit %1$s</string>
+    <string name="character_attack_cd_hit">Roll attack for %1$s</string>
+    <string name="character_attack_cd_damage">Roll damage for %1$s</string>
+    <string name="character_attack_cd_delete">Delete attack %1$s</string>
+    <string name="character_attack_action_roll_dmg">Roll Dmg</string>
+    <string name="character_attack_action_crit_dmg">Crit Dmg!</string>
+    <string name="character_attack_dmg_snackbar">%1$s Damage: %2$d (%3$s)</string>
+    <string name="character_attack_dmg_snackbar_typed">%1$s: %2$d %3$s (%4$s)</string>
+    <string name="character_attack_crit_snackbar">%1$s CRIT: %2$d (%3$s)</string>
+    <string name="character_attack_crit_snackbar_typed">%1$s CRIT: %2$d %3$s (%4$s)</string>
+    <string name="character_attack_dialog_title">Add Attack</string>
+    <string name="character_attack_hint_name">Weapon or Spell Name *</string>
+    <string name="character_attack_hint_hit_bonus">To Hit</string>
+    <string name="character_attack_hint_dice_count">Dice</string>
+    <string name="character_attack_hint_dmg_bonus">Dmg Mod</string>
+    <string name="character_attack_damage_die_label">Damage Die</string>
+    <string name="character_attack_hint_type">Damage Type (e.g. Slashing, Radiant)</string>
+    <string name="character_attack_delete_title">Delete Attack?</string>
+    <string name="character_attack_delete_message">Remove %1$s from Attacks &amp; Spellcasting?</string>
 </resources>

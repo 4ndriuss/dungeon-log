@@ -7,10 +7,14 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.example.dungeonlog.data.combat.ClassFeatureCounter;
+import com.example.dungeonlog.data.combat.ClassFeatureStore;
 import com.example.dungeonlog.data.combat.ConcentrationState;
 import com.example.dungeonlog.data.combat.ConcentrationStore;
 import com.example.dungeonlog.data.combat.DeathSaveState;
 import com.example.dungeonlog.data.combat.DeathSaveStore;
+import com.example.dungeonlog.data.combat.EncounterPreset;
+import com.example.dungeonlog.data.combat.EncounterPresetStore;
 import com.example.dungeonlog.data.combat.InitiativeCombatant;
 import com.example.dungeonlog.data.combat.InitiativeStore;
 import com.example.dungeonlog.data.combat.InitiativeTrackerState;
@@ -24,6 +28,8 @@ import com.example.dungeonlog.data.repository.SpellbookRepository;
 import com.example.dungeonlog.utils.DndMath;
 import com.example.dungeonlog.utils.ValidationUtils;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
@@ -77,10 +83,23 @@ public class CombatViewModel extends AndroidViewModel {
         }
     }
 
+    public static final class ShortRestOutcome {
+        @NonNull
+        public final ShortRestResult restResult;
+        public final int rechargedFeaturesCount;
+
+        public ShortRestOutcome(@NonNull ShortRestResult restResult, int rechargedFeaturesCount) {
+            this.restResult = restResult;
+            this.rechargedFeaturesCount = rechargedFeaturesCount;
+        }
+    }
+
     private final CharacterRepository repository;
     private final InitiativeStore initiativeStore;
     private final DeathSaveStore deathSaveStore;
     private final ConcentrationStore concentrationStore;
+    private final ClassFeatureStore classFeatureStore;
+    private final EncounterPresetStore encounterPresetStore;
     private final DiceRepository diceRepository;
     private final SpellbookRepository spellbookRepository;
     private final Random random = new Random();
@@ -90,8 +109,13 @@ public class CombatViewModel extends AndroidViewModel {
             new MutableLiveData<>(DeathSaveState.empty());
     private final MutableLiveData<ConcentrationState> concentrationState =
             new MutableLiveData<>(ConcentrationState.empty());
+    private final MutableLiveData<List<ClassFeatureCounter>> classFeatures =
+            new MutableLiveData<>(Collections.emptyList());
+    private final MutableLiveData<List<EncounterPreset>> encounterPresets =
+            new MutableLiveData<>(Collections.emptyList());
 
     private int activeCharacterId = -1;
+    private boolean featuresSeededForActive = false;
 
     public CombatViewModel(@NonNull Application application) {
         super(application);
@@ -99,8 +123,11 @@ public class CombatViewModel extends AndroidViewModel {
         this.initiativeStore = new InitiativeStore(application);
         this.deathSaveStore = new DeathSaveStore(application);
         this.concentrationStore = new ConcentrationStore(application);
+        this.classFeatureStore = new ClassFeatureStore(application);
+        this.encounterPresetStore = new EncounterPresetStore(application);
         this.diceRepository = new DiceRepository(application);
         this.spellbookRepository = new SpellbookRepository(application);
+        this.encounterPresets.setValue(encounterPresetStore.load());
     }
 
     public LiveData<CharacterEntity> getCharacterById(int id) {
@@ -113,9 +140,120 @@ public class CombatViewModel extends AndroidViewModel {
             return;
         }
         this.activeCharacterId = characterId;
+        this.featuresSeededForActive = false;
         initiativeState.setValue(initiativeStore.load(characterId));
         deathSaveState.setValue(deathSaveStore.load(characterId));
         concentrationState.setValue(concentrationStore.load(characterId));
+        if (classFeatureStore.isInitialized(characterId)) {
+            classFeatures.setValue(classFeatureStore.load(characterId));
+            featuresSeededForActive = true;
+        }
+    }
+
+    public void ensureClassFeaturesLoaded(@NonNull CharacterEntity character) {
+        if (character.id <= 0 || featuresSeededForActive) {
+            return;
+        }
+        featuresSeededForActive = true;
+        classFeatures.setValue(
+                classFeatureStore.loadOrSeedDefaults(character.id, character.characterClass, character.level)
+        );
+    }
+
+    @NonNull
+    public LiveData<List<ClassFeatureCounter>> getClassFeatures() {
+        return classFeatures;
+    }
+
+    public void addClassFeature(
+            @NonNull String name,
+            int maxUses,
+            @NonNull ClassFeatureCounter.ResetType resetType
+    ) {
+        List<ClassFeatureCounter> next = new ArrayList<>(getCurrentClassFeatures());
+        next.add(ClassFeatureCounter.create(name, maxUses, resetType));
+        publishClassFeatures(next);
+    }
+
+    public void useClassFeature(@NonNull String featureId) {
+        List<ClassFeatureCounter> next = new ArrayList<>();
+        for (ClassFeatureCounter c : getCurrentClassFeatures()) {
+            next.add(c.id.equals(featureId) ? c.useOne() : c);
+        }
+        publishClassFeatures(next);
+    }
+
+    public void recoverClassFeature(@NonNull String featureId) {
+        List<ClassFeatureCounter> next = new ArrayList<>();
+        for (ClassFeatureCounter c : getCurrentClassFeatures()) {
+            next.add(c.id.equals(featureId) ? c.recoverOne() : c);
+        }
+        publishClassFeatures(next);
+    }
+
+    public void deleteClassFeature(@NonNull String featureId) {
+        List<ClassFeatureCounter> next = new ArrayList<>();
+        for (ClassFeatureCounter c : getCurrentClassFeatures()) {
+            if (!c.id.equals(featureId)) {
+                next.add(c);
+            }
+        }
+        publishClassFeatures(next);
+    }
+
+    @NonNull
+    private List<ClassFeatureCounter> getCurrentClassFeatures() {
+        List<ClassFeatureCounter> value = classFeatures.getValue();
+        return value != null ? value : Collections.emptyList();
+    }
+
+    private void publishClassFeatures(@NonNull List<ClassFeatureCounter> next) {
+        List<ClassFeatureCounter> immutable = Collections.unmodifiableList(new ArrayList<>(next));
+        classFeatures.setValue(immutable);
+        if (activeCharacterId > 0) {
+            classFeatureStore.save(activeCharacterId, immutable);
+        }
+    }
+
+    @NonNull
+    public LiveData<List<EncounterPreset>> getEncounterPresets() {
+        return encounterPresets;
+    }
+
+    public int countSaveableEncounterMembers() {
+        int count = 0;
+        for (InitiativeCombatant c : getCurrentInitiativeState().combatants) {
+            if (c.characterId <= 0) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public boolean saveCurrentEncounterAsPreset(@NonNull String name) {
+        EncounterPreset preset = EncounterPreset.fromCombatants(name, getCurrentInitiativeState().combatants);
+        if (preset.members.isEmpty()) {
+            return false;
+        }
+        encounterPresets.setValue(encounterPresetStore.add(preset));
+        return true;
+    }
+
+    public int loadEncounterPreset(@NonNull EncounterPreset preset) {
+        List<InitiativeCombatant> spawned = preset.rollIntoCombatants(random);
+        if (spawned.isEmpty()) {
+            return 0;
+        }
+        InitiativeTrackerState state = getCurrentInitiativeState();
+        for (InitiativeCombatant combatant : spawned) {
+            state = state.addCombatant(combatant);
+        }
+        publishInitiativeState(state);
+        return spawned.size();
+    }
+
+    public void deleteEncounterPreset(@NonNull String presetId) {
+        encounterPresets.setValue(encounterPresetStore.remove(presetId));
     }
 
     public void refreshConcentration() {
@@ -211,7 +349,7 @@ public class CombatViewModel extends AndroidViewModel {
     }
 
     @NonNull
-    public ShortRestResult takeShortRest(@NonNull CharacterEntity c, int diceToSpend, int dieSides) {
+    public ShortRestOutcome takeShortRest(@NonNull CharacterEntity c, int diceToSpend, int dieSides) {
         int conMod = DndMath.abilityModifier(c.constitution);
         ShortRestResult result = ShortRestResult.compute(
                 c.currentHp,
@@ -231,7 +369,12 @@ public class CombatViewModel extends AndroidViewModel {
         if (result.newCurrentHp > 0 && getCurrentDeathSaveState().hasAnyMarks()) {
             publishDeathSaveState(DeathSaveState.empty());
         }
-        return result;
+        ClassFeatureStore.RechargeResult recharged =
+                ClassFeatureStore.rechargeForShortRest(getCurrentClassFeatures());
+        if (recharged.rechargedCount > 0) {
+            publishClassFeatures(recharged.updated);
+        }
+        return new ShortRestOutcome(result, recharged.rechargedCount);
     }
 
     @NonNull
@@ -409,7 +552,7 @@ public class CombatViewModel extends AndroidViewModel {
         repository.updateSpellSlots(c.id, DndMath.toIntArrayCsv(newMax), DndMath.toIntArrayCsv(usedSlots));
     }
 
-    public void takeLongRest(@NonNull CharacterEntity c) {
+    public int takeLongRest(@NonNull CharacterEntity c) {
         c.currentHp = Math.max(1, c.maxHp);
         c.tempHp = 0;
         int totalDice = Math.max(1, c.hitDiceTotal);
@@ -423,5 +566,11 @@ public class CombatViewModel extends AndroidViewModel {
         if (getCurrentConcentrationState().isActive()) {
             clearConcentration();
         }
+        ClassFeatureStore.RechargeResult recharged =
+                ClassFeatureStore.rechargeForLongRest(getCurrentClassFeatures());
+        if (recharged.rechargedCount > 0) {
+            publishClassFeatures(recharged.updated);
+        }
+        return recharged.rechargedCount;
     }
 }

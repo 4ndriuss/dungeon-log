@@ -143,4 +143,38 @@
     <string name="combat_dialog_hint_ac">AC (1–50)</string>
     <string name="combat_dialog_faction_enemy">Faction: Enemy</string>
     <string name="combat_dialog_faction_ally">Faction: Ally</string>
+
+    <!-- Class Feature Counters -->
+    <string name="combat_section_class_features">Class Features</string>
+    <string name="combat_feature_action_add">Add</string>
+    <string name="combat_feature_empty">No limited-use class features tracked yet. Tap Add to track Channel Divinity, Action Surge, Rage, or custom uses.</string>
+    <string name="combat_feature_dialog_title">Add Class Feature</string>
+    <string name="combat_feature_hint_name">Feature Name (e.g. Channel Divinity)</string>
+    <string name="combat_feature_hint_max_uses">Max Uses (1–99)</string>
+    <string name="combat_feature_reset_label">Recharges On</string>
+    <string name="combat_feature_reset_short">Short Rest</string>
+    <string name="combat_feature_reset_long">Long Rest</string>
+    <string name="combat_feature_reset_manual">Manual</string>
+    <string name="combat_feature_cd_use">Use one charge of %1$s</string>
+    <string name="combat_feature_cd_recover">Recover one charge of %1$s</string>
+    <string name="combat_feature_cd_delete">Delete feature %1$s</string>
+    <string name="combat_feature_delete_title">Delete Feature?</string>
+    <string name="combat_feature_delete_message">Remove %1$s from tracked class features?</string>
+    <string name="combat_rest_recharged_suffix" tools:ignore="PluralsCandidate"> · Recharged %1$d</string>
+
+    <!-- Saved Encounter Presets -->
+    <string name="combat_initiative_presets">Presets</string>
+    <string name="combat_presets_dialog_title">Encounter Presets</string>
+    <string name="combat_presets_save_section">Save Current Encounter</string>
+    <string name="combat_presets_hint_name">Preset Name (e.g. Goblin Ambush)</string>
+    <string name="combat_presets_save_ready" tools:ignore="PluralsCandidate">Saves %1$d non-hero combatant(s) from the current encounter.</string>
+    <string name="combat_presets_save_empty">Add at least one NPC or monster to Initiative to save it as a preset.</string>
+    <string name="combat_presets_saved_section">Saved Rosters</string>
+    <string name="combat_presets_empty">No saved encounter presets yet.</string>
+    <string name="combat_presets_action_load">Roll &amp; Load</string>
+    <string name="combat_presets_cd_delete">Delete encounter preset %1$s</string>
+    <string name="combat_presets_saved_snackbar">Saved encounter preset %1$s</string>
+    <string name="combat_presets_loaded_snackbar" tools:ignore="PluralsCandidate">Loaded %1$s (%2$d rolled into initiative)</string>
+    <string name="combat_presets_delete_title">Delete Encounter Preset?</string>
+    <string name="combat_presets_delete_message">Remove %1$s from saved encounter presets?</string>
 </resources>
