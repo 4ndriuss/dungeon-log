@@ -59,6 +59,32 @@
     <string name="combat_death_save_stabilized">Rolled %1$d — Stabilized at 3 successes!</string>
     <string name="combat_death_save_failure">Rolled %1$d — Death save failed (%2$d / 3).</string>
     <string name="combat_death_save_dead">Rolled %1$d — Three failures. Character has fallen.</string>
+
+    <!-- Concentration Tracker -->
+    <string name="combat_concentration_title">Concentration</string>
+    <string name="combat_concentration_status_active">ACTIVE</string>
+    <string name="combat_concentration_empty">Not concentrating on a spell</string>
+    <string name="combat_concentration_action_set">Set Spell</string>
+    <string name="combat_concentration_action_change">Change</string>
+    <string name="combat_concentration_action_con_save">CON Save</string>
+    <string name="combat_concentration_action_drop">Drop</string>
+
+    <string name="combat_concentration_dialog_set_title">Set Concentration Spell</string>
+    <string name="combat_concentration_dialog_change_title">Change Concentration Spell</string>
+    <string name="combat_concentration_dialog_known_spells">Concentration Spells</string>
+    <string name="combat_concentration_dialog_spell_hint">Spell name</string>
+    <string name="combat_concentration_started">Concentrating on %1$s</string>
+    <string name="combat_concentration_dropped">Dropped concentration on %1$s.</string>
+    <string name="combat_concentration_broken_zero_hp">Dropped to 0 HP — Concentration on %1$s lost.</string>
+
+    <string name="combat_concentration_check_title">Concentration Check</string>
+    <string name="combat_concentration_check_message" tools:ignore="PluralsCandidate">Concentrating on %1$s\nTook %2$d damage — make a DC %3$d Constitution saving throw.</string>
+    <string name="combat_concentration_check_roll">Roll CON Save</string>
+    <string name="combat_concentration_check_keep">Keep</string>
+    <string name="combat_concentration_check_drop">Drop</string>
+    <string name="combat_concentration_save_maintained" tools:ignore="PluralsCandidate">CON Save %1$d (%2$s) vs DC %3$d — Maintained!</string>
+    <string name="combat_concentration_save_lost" tools:ignore="PluralsCandidate">CON Save %1$d (%2$s) vs DC %3$d — Lost Concentration!</string>
+
     <string name="combat_section_spell_slots">Spell Slots</string>
     <string name="combat_action_configure">Configure</string>
     <string name="combat_section_conditions">Conditions</string>

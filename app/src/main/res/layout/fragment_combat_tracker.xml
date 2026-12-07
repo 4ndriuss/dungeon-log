@@ -392,6 +392,122 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- Concentration Card -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/card_concentration"
+            style="@style/Widget.DungeonLog.Card.Slate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md">
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="@dimen/space_lg">
+
+                <TextView
+                    android:id="@+id/tv_concentration_title"
+                    style="@style/TextAppearance.DungeonLog.SectionHeader"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/space_sm"
+                    android:text="@string/combat_concentration_title"
+                    app:layout_constraintEnd_toStartOf="@id/tv_concentration_status"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_goneMarginEnd="0dp" />
+
+                <TextView
+                    android:id="@+id/tv_concentration_status"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@color/spell_violet_container"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="4dp"
+                    android:text="@string/combat_concentration_status_active"
+                    android:textAllCaps="true"
+                    android:textColor="@color/spell_violet"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:visibility="gone"
+                    app:layout_constraintBottom_toBottomOf="@id/tv_concentration_title"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="@id/tv_concentration_title" />
+
+                <TextView
+                    android:id="@+id/tv_concentration_spell"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:text="@string/combat_concentration_empty"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="15sp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/tv_concentration_title" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/tv_concentration_spell">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_concentration_set"
+                        style="@style/Widget.DungeonLog.Button.Outlined"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:minHeight="@dimen/touch_target_min"
+                        android:paddingHorizontal="8dp"
+                        android:text="@string/combat_concentration_action_set"
+                        android:textSize="13sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_concentration_roll_save"
+                        style="@style/Widget.DungeonLog.Button.Outlined"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1.15"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:minHeight="@dimen/touch_target_min"
+                        android:paddingHorizontal="8dp"
+                        android:text="@string/combat_concentration_action_con_save"
+                        android:textColor="@color/accent_gold"
+                        android:textSize="13sp"
+                        android:visibility="gone"
+                        app:strokeColor="@color/accent_gold" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_concentration_drop"
+                        style="@style/Widget.DungeonLog.Button.Outlined"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="0.85"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:minHeight="@dimen/touch_target_min"
+                        android:paddingHorizontal="8dp"
+                        android:text="@string/combat_concentration_action_drop"
+                        android:textColor="@color/danger_red"
+                        android:textSize="13sp"
+                        android:visibility="gone"
+                        app:strokeColor="@color/danger_red" />
+                </LinearLayout>
+            </androidx.constraintlayout.widget.ConstraintLayout>
+        </com.google.android.material.card.MaterialCardView>
+
         <!-- Hit Dice & Rest Card -->
         <com.google.android.material.card.MaterialCardView
             style="@style/Widget.DungeonLog.Card.Slate"
@@ -405,31 +521,30 @@
                 android:orientation="vertical"
                 android:padding="@dimen/space_lg">
 
-                <LinearLayout
+                <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:baselineAligned="false"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:layout_height="wrap_content">
 
-                    <LinearLayout
+                    <TextView
+                        android:id="@+id/tv_hit_dice_label"
+                        style="@style/TextAppearance.DungeonLog.StatLabel"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
+                        android:layout_marginEnd="@dimen/space_sm"
+                        android:text="@string/combat_hit_dice_remaining"
+                        app:layout_constraintEnd_toStartOf="@id/btn_spend_hit_die"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
 
-                        <TextView
-                            style="@style/TextAppearance.DungeonLog.StatLabel"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/combat_hit_dice_remaining" />
-
-                        <TextView
-                            android:id="@+id/tv_hit_dice_count"
-                            style="@style/TextAppearance.DungeonLog.StatValue"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content" />
-                    </LinearLayout>
+                    <TextView
+                        android:id="@+id/tv_hit_dice_count"
+                        style="@style/TextAppearance.DungeonLog.StatValue"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/space_sm"
+                        app:layout_constraintEnd_toStartOf="@id/btn_spend_hit_die"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/tv_hit_dice_label" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_spend_hit_die"
@@ -438,7 +553,10 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="@dimen/space_sm"
                         android:paddingHorizontal="12dp"
-                        android:text="@string/combat_action_spend" />
+                        android:text="@string/combat_action_spend"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toStartOf="@id/btn_recover_hit_die"
+                        app:layout_constraintTop_toTopOf="parent" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_recover_hit_die"
@@ -446,8 +564,11 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:paddingHorizontal="12dp"
-                        android:text="@string/combat_action_recover" />
-                </LinearLayout>
+                        android:text="@string/combat_action_recover"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+                </androidx.constraintlayout.widget.ConstraintLayout>
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -558,11 +679,9 @@
                 android:padding="@dimen/space_lg">
 
                 <!-- Header Row: Round <N> Pill + Add + Clear -->
-                <LinearLayout
+                <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:layout_height="wrap_content">
 
                     <TextView
                         android:id="@+id/tv_initiative_round"
@@ -574,12 +693,10 @@
                         android:paddingVertical="6dp"
                         android:textColor="@color/accent_gold_on_container"
                         android:textSize="14sp"
-                        android:textStyle="bold" />
-
-                    <View
-                        android:layout_width="0dp"
-                        android:layout_height="0dp"
-                        android:layout_weight="1" />
+                        android:textStyle="bold"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_initiative_add"
@@ -592,7 +709,10 @@
                         android:paddingHorizontal="12dp"
                         android:text="@string/combat_initiative_add"
                         app:icon="@drawable/ic_add"
-                        app:iconTint="@color/accent_gold" />
+                        app:iconTint="@color/accent_gold"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toStartOf="@id/btn_initiative_clear"
+                        app:layout_constraintTop_toTopOf="parent" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_initiative_clear"
@@ -602,8 +722,11 @@
                         android:contentDescription="@string/combat_initiative_cd_clear"
                         android:minHeight="@dimen/touch_target_min"
                         android:text="@string/combat_initiative_clear"
-                        android:textColor="@color/danger_red" />
-                </LinearLayout>
+                        android:textColor="@color/danger_red"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+                </androidx.constraintlayout.widget.ConstraintLayout>
 
                 <!-- Quick Action Row: Roll Hero + Prev + Next Turn -->
                 <LinearLayout

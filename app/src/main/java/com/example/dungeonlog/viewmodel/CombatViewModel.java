@@ -7,6 +7,8 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.example.dungeonlog.data.combat.ConcentrationState;
+import com.example.dungeonlog.data.combat.ConcentrationStore;
 import com.example.dungeonlog.data.combat.DeathSaveState;
 import com.example.dungeonlog.data.combat.DeathSaveStore;
 import com.example.dungeonlog.data.combat.InitiativeCombatant;
@@ -14,23 +16,80 @@ import com.example.dungeonlog.data.combat.InitiativeStore;
 import com.example.dungeonlog.data.combat.InitiativeTrackerState;
 import com.example.dungeonlog.data.combat.ShortRestResult;
 import com.example.dungeonlog.data.entity.CharacterEntity;
+import com.example.dungeonlog.data.entity.DiceRollEntity;
+import com.example.dungeonlog.data.entity.SpellEntity;
 import com.example.dungeonlog.data.repository.CharacterRepository;
+import com.example.dungeonlog.data.repository.DiceRepository;
+import com.example.dungeonlog.data.repository.SpellbookRepository;
 import com.example.dungeonlog.utils.DndMath;
 import com.example.dungeonlog.utils.ValidationUtils;
 
+import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
 public class CombatViewModel extends AndroidViewModel {
 
+    public static final class DamageOutcome {
+        public final int damageApplied;
+        public final int newCurrentHp;
+        public final boolean concentrationBrokenByZeroHp;
+        public final boolean needsConcentrationCheck;
+        public final int concentrationCheckDc;
+        @NonNull
+        public final String concentratingSpellName;
+
+        public DamageOutcome(
+                int damageApplied,
+                int newCurrentHp,
+                boolean concentrationBrokenByZeroHp,
+                boolean needsConcentrationCheck,
+                int concentrationCheckDc,
+                @NonNull String concentratingSpellName
+        ) {
+            this.damageApplied = damageApplied;
+            this.newCurrentHp = newCurrentHp;
+            this.concentrationBrokenByZeroHp = concentrationBrokenByZeroHp;
+            this.needsConcentrationCheck = needsConcentrationCheck;
+            this.concentrationCheckDc = concentrationCheckDc;
+            this.concentratingSpellName = concentratingSpellName;
+        }
+    }
+
+    public static final class ConcentrationCheckResult {
+        @NonNull
+        public final DndMath.DiceResult roll;
+        public final int dc;
+        public final boolean succeeded;
+        @NonNull
+        public final String spellName;
+
+        public ConcentrationCheckResult(
+                @NonNull DndMath.DiceResult roll,
+                int dc,
+                boolean succeeded,
+                @NonNull String spellName
+        ) {
+            this.roll = roll;
+            this.dc = dc;
+            this.succeeded = succeeded;
+            this.spellName = spellName;
+        }
+    }
+
     private final CharacterRepository repository;
     private final InitiativeStore initiativeStore;
     private final DeathSaveStore deathSaveStore;
+    private final ConcentrationStore concentrationStore;
+    private final DiceRepository diceRepository;
+    private final SpellbookRepository spellbookRepository;
     private final Random random = new Random();
     private final MutableLiveData<InitiativeTrackerState> initiativeState =
             new MutableLiveData<>(InitiativeTrackerState.empty());
     private final MutableLiveData<DeathSaveState> deathSaveState =
             new MutableLiveData<>(DeathSaveState.empty());
+    private final MutableLiveData<ConcentrationState> concentrationState =
+            new MutableLiveData<>(ConcentrationState.empty());
 
     private int activeCharacterId = -1;
 
@@ -39,6 +98,9 @@ public class CombatViewModel extends AndroidViewModel {
         this.repository = new CharacterRepository(application);
         this.initiativeStore = new InitiativeStore(application);
         this.deathSaveStore = new DeathSaveStore(application);
+        this.concentrationStore = new ConcentrationStore(application);
+        this.diceRepository = new DiceRepository(application);
+        this.spellbookRepository = new SpellbookRepository(application);
     }
 
     public LiveData<CharacterEntity> getCharacterById(int id) {
@@ -53,6 +115,68 @@ public class CombatViewModel extends AndroidViewModel {
         this.activeCharacterId = characterId;
         initiativeState.setValue(initiativeStore.load(characterId));
         deathSaveState.setValue(deathSaveStore.load(characterId));
+        concentrationState.setValue(concentrationStore.load(characterId));
+    }
+
+    public void refreshConcentration() {
+        if (activeCharacterId <= 0) {
+            return;
+        }
+        concentrationState.setValue(concentrationStore.load(activeCharacterId));
+    }
+
+    @NonNull
+    public LiveData<ConcentrationState> getConcentrationState() {
+        return concentrationState;
+    }
+
+    @NonNull
+    public LiveData<List<SpellEntity>> getCharacterSpells(int characterId) {
+        return spellbookRepository.getSpellsForCharacter(characterId);
+    }
+
+    public void startConcentration(@NonNull String spellName) {
+        publishConcentrationState(ConcentrationState.of(spellName));
+    }
+
+    public void clearConcentration() {
+        publishConcentrationState(ConcentrationState.empty());
+    }
+
+    @NonNull
+    public ConcentrationCheckResult rollConcentrationSave(@NonNull CharacterEntity c, int dc) {
+        int conSaveBonus = DndMath.abilityModifier(c.constitution)
+                + (DndMath.parseCsvSet(c.proficientSaves).contains("CON") ? c.proficiencyBonus : 0);
+        DndMath.DiceResult roll = DndMath.rollDice(1, 20, conSaveBonus, random);
+        diceRepository.insert(new DiceRollEntity(
+                "CON Save (Conc.) · " + roll.expression,
+                roll.breakdown,
+                roll.modifier,
+                roll.total
+        ));
+        String spellName = getCurrentConcentrationState().activeSpellName;
+        boolean succeeded = dc <= 0 || roll.total >= dc;
+        if (dc > 0 && roll.total < dc) {
+            clearConcentration();
+        }
+        return new ConcentrationCheckResult(roll, dc, succeeded, spellName);
+    }
+
+    @NonNull
+    private ConcentrationState getCurrentConcentrationState() {
+        ConcentrationState value = concentrationState.getValue();
+        return value != null ? value : ConcentrationState.empty();
+    }
+
+    private void publishConcentrationState(@NonNull ConcentrationState nextState) {
+        concentrationState.setValue(nextState);
+        if (activeCharacterId > 0) {
+            if (nextState.isActive()) {
+                concentrationStore.save(activeCharacterId, nextState);
+            } else {
+                concentrationStore.clear(activeCharacterId);
+            }
+        }
     }
 
     @NonNull
@@ -208,12 +332,25 @@ public class CombatViewModel extends AndroidViewModel {
         }
     }
 
-    public void applyDamage(@NonNull CharacterEntity c, int amount) {
+    @NonNull
+    public DamageOutcome applyDamage(@NonNull CharacterEntity c, int amount) {
         if (amount <= 0) {
-            return;
+            return new DamageOutcome(0, c.currentHp, false, false, 0, "");
         }
         int[] updated = DndMath.applyDamage(c.currentHp, c.tempHp, amount);
         repository.updateHp(c.id, updated[0], updated[1]);
+
+        ConcentrationState current = getCurrentConcentrationState();
+        if (current.isActive()) {
+            String spellName = current.activeSpellName;
+            if (updated[0] <= 0) {
+                clearConcentration();
+                return new DamageOutcome(amount, updated[0], true, false, 0, spellName);
+            }
+            int dc = ConcentrationState.concentrationCheckDc(amount);
+            return new DamageOutcome(amount, updated[0], false, true, dc, spellName);
+        }
+        return new DamageOutcome(amount, updated[0], false, false, 0, "");
     }
 
     public void applyHealing(@NonNull CharacterEntity c, int amount) {
@@ -282,6 +419,9 @@ public class CombatViewModel extends AndroidViewModel {
         repository.update(c);
         if (getCurrentDeathSaveState().hasAnyMarks()) {
             publishDeathSaveState(DeathSaveState.empty());
+        }
+        if (getCurrentConcentrationState().isActive()) {
+            clearConcentration();
         }
     }
 }
