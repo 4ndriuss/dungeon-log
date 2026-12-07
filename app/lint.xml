@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!--
+        AGP 9.5.3 requires Gradle >= 9.6.0, whereas the repository wrapper is pinned to Gradle 9.5.0.
+        Keep AGP 9.3.3 until the Gradle wrapper is upgraded in a dedicated change.
+    -->
+    <issue id="AndroidGradlePluginVersion">
+        <ignore path="../gradle/libs.versions.toml" />
+        <ignore regexp=".*gradle/libs\.versions\.toml$" />
+    </issue>
+</lint>
