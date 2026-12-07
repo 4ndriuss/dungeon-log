@@ -41,7 +41,8 @@ DungeonLog keeps everything players and Dungeon Masters need at the gaming table
 ### Character Management & Character Sheet (`CharacterListFragment`, `CharacterFormFragment`, `CharacterSheetFragment`)
 - **Multi-Character Roster & Local Portraits**: Create, edit, switch active hero, and delete characters with Room-backed persistence, `ListAdapter` diffing, and local character portraits (`PortraitManager`, 512×512 center-cropped JPEG with EXIF handling, `LruCache`, and gold monogram fallbacks across Form, Sheet, List, and Dashboard).
 - **Validated Character Form**: Enforces tabletop bounds on Level (`1–20`, auto-calculating proficiency bonus on creation), Max HP (`1–999`), Current HP (`0–999`, clamped to Max HP), AC (`1–50`), Initiative (`-20–30`), Speed (`0–300`), Proficiency Bonus (`1–12`), and all six Ability Scores (`1–30`) with live modifier previews.
-- **Interactive Character Sheet**: Parchment-styled sheet displaying vitals, ability modifiers (`floorDiv(score - 10, 2)`), tappable saving-throw proficiency chips, all 18 D&D 5e skills with live proficiency toggling and recalculation, a 5-denomination coin readout, and direct links to Combat, Spellbook, and Inventory.
+- **Interactive Tap-to-Roll Character Sheet**: Parchment-styled sheet displaying vitals, ability modifiers (`floorDiv(score - 10, 2)`), a **Normal / Adv / Dis** roll-mode strip, tap-to-roll Initiative, Ability Checks, Saving Throws (long-press to toggle proficiency), and all 18 D&D 5e Skills (tap row to roll, tap `PRO` badge to toggle proficiency) logging directly into Roll History, plus a 5-denomination coin readout and direct links to Combat, Spellbook, and Inventory.
+- **Guided Level-Up Flow**: One-tap **Level Up** dialog (`Levels 1–20`) with class Hit Die auto-selection, **Take Average** (`die/2 + 1`) vs **Roll Hit Die** HP gain (`min 1 HP`), optional Ability Score Improvements (`+2` or `+1/+1` with ASI milestone highlights at levels `4/8/12/16/19`), retroactive CON-modifier HP scaling, DEX initiative sync, and automatic Proficiency Bonus & Hit Dice updates.
 
 ### Combat Tracker (`CombatTrackerFragment`)
 - **Tabletop-Sized HP Controls**: High-touch-target (`52dp`) quick adjustment buttons (`-5`, `-1`, `+1`, `+5`) alongside custom **Damage**, **Heal**, and **Temp HP** dialogs. Damage absorbs Temporary HP first before reducing Current HP (clamped at `0`), and healing clamps at Max HP.
@@ -51,10 +52,11 @@ DungeonLog keeps everything players and Dungeon Masters need at the gaming table
   - **Short Rest**: Interactive Hit Dice dialog that auto-selects your class Hit Die (`d6`/`d8`/`d10`/`d12`, with manual override), lets you spend `0..remaining` Hit Dice with a live rolling formula preview (`NdX + CON×N`), enforces D&D 5e's minimum `1 HP` per die, clamps HP at Max HP, clears Death Saves on recovery, and reports the per-die roll breakdown.
   - **Long Rest**: Confirmed one-tap recovery that restores HP to Max HP, clears Temporary HP, resets all used spell slots and Death Saves, and recovers half of total Hit Dice (minimum `1`).
 - **Death Saving Throws**: Automatically surfaces at `0 HP` (or while marks exist) with tappable `3` emerald Success pips and `3` crimson Failure pips, **Stabilized** / **Fallen** badges, persistent per-character state (`DeathSaveStore`), auto-reset on healing or rest, and a one-tap **Roll Death Save (d20)** button handling D&D 5e Natural 20 (`+1 HP` & reset), Natural 1 (`+2` failures), `10–19` (`+1` success), and `2–9` (`+1` failure).
+- **Concentration Tracker & Auto CON Saves**: Tracks the active concentrating spell (`ConcentrationStore`, synced live with Spellbook), provides one-tap **CON Save** rolling (`1d20 + CON save mod`), automatically prompts a **DC `max(10, floor(damage / 2))`** Concentration check when taking damage, and auto-clears Concentration at `0 HP` or on Long Rest.
 - **Encounter Initiative Tracker**: Integrated round & turn-order tracker with **Roll Hero** (`1d20 + initiative`), custom combatant dialog with built-in d20 roller, automatic initiative + Dex tie-breaking, active-turn highlighting, **Prev / Next Turn** round cycling, quick combatant HP adjustments, and persistent encounter state (`InitiativeStore`).
 
 ### Spellbook (`SpellbookFragment`)
-- **Full Spell CRUD**: Add, edit, and delete cantrips (`Level 0`) and leveled spells (`Levels 1–9`) with school, casting time, range, duration, components, description, and prepared status.
+- **Full Spell CRUD & One-Tap Casting**: Add, edit, and delete cantrips (`Level 0`) and leveled spells (`Levels 1–9`) with school, casting time, range, duration, components, description, `CONC` / `CONCENTRATING` badges, and prepared status. Tap **Cast** to spend a slot (with an instant upcasting slot chooser when higher-level slots are available) and automatically activate Concentration for concentration spells.
 - **Search, Filter & Expand**: Real-time filtering by name, school, or description combined with chip filters (`All`, `Prepared`, `Cantrips`, and `Level 1`–`Level 9`), plus tap-to-expand spell descriptions.
 - **Synced Spell Slots**: Compact Level `1–9` slot tiles with inline `−`/`+`, **Configure**, and **Reset Used** controls shared with the Combat Tracker.
 - **Open5e / 5e SRD Spell Lookup (Retrofit)**: Optional **Browse SRD** dialog powered by Retrofit + Gson targeting the open-licensed Open5e v1 SRD API (`wotc-srd`) with automatic fallback to the 5e SRD API (`dnd5eapi.co`), supporting search, level filtering, offline/retry handling, and one-tap offline import into Room.
@@ -70,8 +72,9 @@ DungeonLog keeps everything players and Dungeon Masters need at the gaming table
 - **Instant Search & Filtering**: Filter by category chips while searching across title, body content, and tags simultaneously.
 
 ### Dice Roller (`DiceRollerFragment`)
-- **Polyhedral Dice Set**: Roll `d4`, `d6`, `d8`, `d10`, `d12`, `d20`, and `d100` with dice count (`1–20`) and modifier (`-20` to `+20`, with one-tap reset).
-- **Animated Breakdown & Criticals**: Displays individual die results alongside the total with scale animation, highlighting **Natural 20** (emerald) and **Natural 1** (crimson) on single `1d20` rolls.
+- **Polyhedral Dice Set & Advantage / Disadvantage**: Roll `d4`, `d6`, `d8`, `d10`, `d12`, `d20`, and `d100` with dice count (`1–20`), modifier (`-20` to `+20`, with one-tap reset), and **Normal / Advantage / Disadvantage** roll modes for single `1d20` checks.
+- **Quick Roll Presets**: Pin custom named presets (`DicePresetStore`, e.g., *Attack Roll*, *Fireball*, *Healing Word*) as one-tap chips that roll immediately and log labeled entries into Roll History.
+- **Animated Breakdown & Criticals**: Displays individual die results alongside the total with scale animation, highlighting **Natural 20** (emerald) and **Natural 1** (crimson) on single `1d20` (and Adv/Dis kept-die) rolls.
 - **Persistent Roll History**: Stores recent rolls in Room (displaying the latest 50 with relative timestamps) with an optional confirmation dialog before clearing history.
 
 ### 5e SRD Compendium — Codex (`CompendiumFragment`, `CompendiumDetailFragment`)
@@ -357,7 +360,7 @@ Use `./gradlew` on macOS/Linux or `.\gradlew.bat` on Windows PowerShell:
 
 ## Testing & QA
 
-Local unit tests (`145` tests across `15` suites under `app/src/test/java/com/example/dungeonlog/`) and instrumented Room persistence tests (`14` tests across `3` suites under `app/src/androidTest/java/com/example/dungeonlog/`) verify core tabletop math, validation, filtering, JSON backup, initiative ordering, Short Rest & Death Saves, SRD mapping, Compendium parsing/filtering/actions, portrait helpers, and database integrity:
+Local unit tests (`166` tests across `16` suites under `app/src/test/java/com/example/dungeonlog/`) and instrumented Room persistence tests (`14` tests across `3` suites under `app/src/androidTest/java/com/example/dungeonlog/`) verify core tabletop math, validation, filtering, JSON backup, initiative ordering, Short Rest & Death Saves, Advantage/Disadvantage & presets, Concentration & spell casting, Level-Up rules, SRD mapping, Compendium parsing/filtering/actions, portrait helpers, and database integrity:
 
 - `CharacterBackupCodecTest` — pure-Java JSON round-trip serialization/deserialization, Unicode/escape handling, numeric clamping, and malformed payload rejection.
 - `CombatLogicTest` — damage/Temp HP absorption, healing clamping, Long Rest Hit Dice recovery and spell slot reset, condition toggling, and saving throw / skill modifier calculations.
@@ -373,6 +376,7 @@ Local unit tests (`145` tests across `15` suites under `app/src/test/java/com/ex
 - `PortraitManagerTest` — monogram initials generation, image downsample sizing, and deterministic portrait filenames.
 - `ShortRestAndDeathSaveTest` — class-based Hit Die selection, Death Saving Throw pip toggling, d20 Natural 20 / Natural 1 / threshold rules, Short Rest multi-die healing with minimum `1 HP` per die, HP clamping, and Hit Dice spending bounds.
 - `SrdSpellMapperTest` — Open5e SRD DTO mapping, level clamping, concentration/ritual formatting, higher-level text merging, and null safety.
+- `TabletopUpgradesTest` — Advantage/Disadvantage d20 rolls & kept-die criticals, Quick Dice Presets clamping & serialization, D&D 5e Concentration DC & duration detection, Guided Level-Up calculations (HP, ASI, retroactive CON HP, initiative delta, bounds), and Spellbook slot/upcast eligibility.
 - `ValidationUtilsTest` — blank checks, integer/double parsing (`NaN`/invalid input safety), clamping, and inclusive range validation.
 - `CharacterBackupTest`, `DungeonLogDatabaseTest` & `DungeonLogAppContextTest` (`androidTest`) — live Room persistence for all 5 entities, SQL carried-weight totals, foreign-key `CASCADE` / `SET NULL` integrity, dice roll ordering, and transactional JSON export/re-import with fresh ID remapping.
 

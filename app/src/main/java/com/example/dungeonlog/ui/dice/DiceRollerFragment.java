@@ -160,7 +160,9 @@ public class DiceRollerFragment extends Fragment {
                 viewModel.rollPreset(preset);
                 selectDieChip(preset.sides);
                 updateControls();
-                binding.tvLatestFormula.setText(preset.name + " · " + preset.formatExpression());
+                binding.tvLatestFormula.setText(
+                        getString(R.string.dice_preset_chip_label, preset.name, preset.formatExpression())
+                );
             });
             chip.setOnCloseIconClickListener(v -> confirmDeletePreset(preset));
             binding.chipGroupPresets.addView(chip);

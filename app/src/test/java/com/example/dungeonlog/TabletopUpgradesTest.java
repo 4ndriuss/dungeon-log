@@ -6,6 +6,7 @@ import com.example.dungeonlog.data.dice.DicePreset;
 import com.example.dungeonlog.data.dice.DicePresetStore;
 import com.example.dungeonlog.data.entity.CharacterEntity;
 import com.example.dungeonlog.utils.DndMath;
+import com.example.dungeonlog.viewmodel.SpellbookViewModel;
 
 import org.junit.Test;
 
@@ -639,5 +640,30 @@ public class TabletopUpgradesTest {
         assertEquals(LevelUpCalculator.MAX_HP, cappedPlan.newMaxHp);
         assertEquals(0, cappedPlan.totalHpGain);
         assertEquals(994, cappedPlan.newCurrentHp);
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. Spellbook One-Tap Cast Slot Eligibility & Upcasting
+    // -------------------------------------------------------------------------
+
+    @Test
+    public void availableSlotLevelsForSpell_handlesCantripsUpcastingAndExhaustedSlots() {
+        CharacterEntity cleric = createCharacter(5, 38, 38, 14, 12, 14, 8, 18, 13);
+        cleric.spellSlotsMax = "4,3,2,0,0,0,0,0,0";
+        cleric.spellSlotsUsed = "4,1,0,0,0,0,0,0,0";
+
+        // Cantrips require no spell slots
+        assertTrue(SpellbookViewModel.availableSlotLevelsForSpell(cleric, 0).isEmpty());
+        assertTrue(SpellbookViewModel.availableSlotLevelsForSpell(cleric, -1).isEmpty());
+
+        // Level 1 slots exhausted -> can still upcast with Level 2 or Level 3
+        assertEquals(Arrays.asList(2, 3), SpellbookViewModel.availableSlotLevelsForSpell(cleric, 1));
+
+        // Level 3 spell -> only Level 3 slot available
+        assertEquals(Collections.singletonList(3), SpellbookViewModel.availableSlotLevelsForSpell(cleric, 3));
+
+        // Level 4 spell -> no slots available
+        assertTrue(SpellbookViewModel.availableSlotLevelsForSpell(cleric, 4).isEmpty());
+        assertTrue(SpellbookViewModel.availableSlotLevelsForSpell(cleric, 10).isEmpty());
     }
 }
