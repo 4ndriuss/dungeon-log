@@ -2,6 +2,10 @@ package com.example.dungeonlog;
 
 import com.example.dungeonlog.data.backup.CharacterBackupCodec;
 import com.example.dungeonlog.data.backup.CharacterBackupPayload;
+import com.example.dungeonlog.data.character.CharacterAttack;
+import com.example.dungeonlog.data.combat.ClassFeatureCounter;
+import com.example.dungeonlog.data.combat.ConcentrationState;
+import com.example.dungeonlog.data.combat.DeathSaveState;
 import com.example.dungeonlog.data.entity.CharacterEntity;
 import com.example.dungeonlog.data.entity.ItemEntity;
 import com.example.dungeonlog.data.entity.JournalEntryEntity;
@@ -391,8 +395,9 @@ public class CharacterBackupCodecTest {
                 "{\"character\": {\"name\": \"\"}}",
                 "{\"character\": {\"name\": \"   \"}}",
                 "{\"character\": {\"name\": 42}}",
+                "{\"schemaVersion\": -1, \"character\": {\"name\": \"Lyra\"}}",
                 "{\"schemaVersion\": 0, \"character\": {\"name\": \"Lyra\"}}",
-                "{\"schemaVersion\": 2, \"character\": {\"name\": \"Lyra\"}}",
+                "{\"schemaVersion\": 3, \"character\": {\"name\": \"Lyra\"}}",
                 "{\"schemaVersion\": 1.5, \"character\": {\"name\": \"Lyra\"}}",
                 "{\"schemaVersion\": \"1\", \"character\": {\"name\": \"Lyra\"}}",
                 "{\"character\": {\"name\": \"Lyra\", \"level\": \"five\"}}",
@@ -422,6 +427,231 @@ public class CharacterBackupCodecTest {
         assertEquals("character_dungeonlog.json", CharacterBackupCodec.buildExportFileName(null));
         assertEquals("character_dungeonlog.json", CharacterBackupCodec.buildExportFileName("   "));
         assertEquals("character_dungeonlog.json", CharacterBackupCodec.buildExportFileName("!!!@@@###"));
+    }
+
+    @Test
+    public void roundTrip_v2FullState_preservesFeaturesAttacksDeathSavesAndConcentration() {
+        CharacterEntity lyra = new CharacterEntity();
+        lyra.name = "Lyra Dawnbringer";
+        lyra.characterClass = "Cleric";
+        lyra.level = 6;
+
+        List<ClassFeatureCounter> features = Arrays.asList(
+                new ClassFeatureCounter(
+                        "feat_cd",
+                        "Channel Divinity — \"Radiance\"",
+                        2,
+                        1,
+                        ClassFeatureCounter.ResetType.SHORT_REST
+                ),
+                new ClassFeatureCounter(
+                        "feat_divine",
+                        "Divine Intervention (魔法)",
+                        1,
+                        0,
+                        ClassFeatureCounter.ResetType.LONG_REST
+                ),
+                new ClassFeatureCounter(
+                        "feat_inspiration",
+                        "Heroic Inspiration",
+                        3,
+                        2,
+                        ClassFeatureCounter.ResetType.MANUAL
+                )
+        );
+
+        List<CharacterAttack> attacks = Arrays.asList(
+                new CharacterAttack("atk_mace", "Mace of \"Morning\"", 6, 1, 6, 3, "Bludgeoning"),
+                new CharacterAttack("atk_star", "Guiding Star — 光", 7, 4, 6, 0, "Radiant"),
+                new CharacterAttack("atk_cursed", "Cursed Touch", -2, 2, 12, -1, "Necrotic")
+        );
+
+        DeathSaveState deathSaves = new DeathSaveState(2, 1);
+        ConcentrationState concentration = ConcentrationState.of("Spirit \"Guardians\" — Radiant");
+
+        CharacterBackupPayload original = new CharacterBackupPayload(
+                CharacterBackupPayload.CURRENT_SCHEMA_VERSION,
+                1_700_000_999_000L,
+                lyra,
+                Collections.singletonList(new ItemEntity(1, "Holy Symbol", 1, 1.0, true, "Amulet")),
+                Collections.singletonList(new SpellEntity(1, "Spirit Guardians", 3, "Conjuration", "1 Action", "Self", "Concentration, 10 min", "V, S, M", "Radiant aura", true)),
+                Collections.singletonList(new JournalEntryEntity(1, "Session 5", "Entered the crypt.", JournalEntryEntity.CATEGORY_SESSION, "crypt")),
+                features,
+                attacks,
+                deathSaves,
+                concentration
+        );
+
+        String json = CharacterBackupCodec.serialize(original);
+        assertTrue(json.contains("\"schemaVersion\": 2"));
+        assertTrue(json.contains("\"classFeatures\""));
+        assertTrue(json.contains("\"attacks\""));
+        assertTrue(json.contains("\"deathSaves\""));
+        assertTrue(json.contains("\"concentration\""));
+
+        CharacterBackupPayload restored = CharacterBackupCodec.deserialize(json);
+        assertEquals(2, restored.schemaVersion);
+        assertEquals(1_700_000_999_000L, restored.exportedAt);
+        assertEquals(features, restored.classFeatures);
+        assertEquals(attacks, restored.attacks);
+        assertEquals(deathSaves, restored.deathSaves);
+        assertEquals(concentration, restored.concentration);
+    }
+
+    @Test
+    public void deserialize_v1BackupWithoutV2Keys_defaultsV2StateCleanly() {
+        String v1Json = "{\n"
+                + "  \"schemaVersion\": 1,\n"
+                + "  \"exportedAt\": 1700000111000,\n"
+                + "  \"character\": {\n"
+                + "    \"name\": \"Legacy Hero\",\n"
+                + "    \"species\": \"Human\",\n"
+                + "    \"characterClass\": \"Fighter\",\n"
+                + "    \"level\": 4,\n"
+                + "    \"currentHp\": 32,\n"
+                + "    \"maxHp\": 36\n"
+                + "  },\n"
+                + "  \"items\": [\n"
+                + "    {\"name\": \"Longsword\", \"quantity\": 1, \"weight\": 3.0, \"equipped\": true, \"description\": \"Steel\"}\n"
+                + "  ],\n"
+                + "  \"spells\": [],\n"
+                + "  \"journalEntries\": [\n"
+                + "    {\"title\": \"Session 1\", \"content\": \"Met in a tavern.\", \"category\": \"SESSION\", \"tags\": \"intro\"}\n"
+                + "  ]\n"
+                + "}";
+
+        CharacterBackupPayload restored = CharacterBackupCodec.deserialize(v1Json);
+        assertEquals(1, restored.schemaVersion);
+        assertEquals(1_700_000_111_000L, restored.exportedAt);
+        assertEquals("Legacy Hero", restored.character.name);
+        assertEquals(1, restored.items.size());
+        assertEquals(1, restored.journalEntries.size());
+        assertTrue(restored.classFeatures.isEmpty());
+        assertTrue(restored.attacks.isEmpty());
+        assertEquals(DeathSaveState.empty(), restored.deathSaves);
+        assertEquals(ConcentrationState.empty(), restored.concentration);
+
+        // Explicit null v2 keys also default cleanly
+        String nullV2Json = "{\n"
+                + "  \"schemaVersion\": 1,\n"
+                + "  \"character\": {\"name\": \"Null V2\"},\n"
+                + "  \"classFeatures\": null,\n"
+                + "  \"attacks\": null,\n"
+                + "  \"deathSaves\": null,\n"
+                + "  \"concentration\": null\n"
+                + "}";
+        CharacterBackupPayload nullRestored = CharacterBackupCodec.deserialize(nullV2Json);
+        assertEquals(1, nullRestored.schemaVersion);
+        assertTrue(nullRestored.classFeatures.isEmpty());
+        assertTrue(nullRestored.attacks.isEmpty());
+        assertEquals(DeathSaveState.empty(), nullRestored.deathSaves);
+        assertEquals(ConcentrationState.empty(), nullRestored.concentration);
+    }
+
+    @Test
+    public void deserialize_v2Fields_clampsBoundsAndNormalizesInvalidEnumsOrDice() {
+        String json = "{\n"
+                + "  \"schemaVersion\": 2,\n"
+                + "  \"character\": {\"name\": \"Clamped Hero\"},\n"
+                + "  \"classFeatures\": [\n"
+                + "    {\"id\": \"\", \"name\": \"Over Max\", \"maxUses\": 250, \"remainingUses\": 500, \"resetType\": \"UNKNOWN_RESET\"},\n"
+                + "    {\"id\": \"f2\", \"name\": \"Under Min\", \"maxUses\": -5, \"remainingUses\": -10, \"resetType\": \"short_rest\"},\n"
+                + "    {\"id\": \"f3\", \"name\": \"Manual Track\", \"maxUses\": 4, \"remainingUses\": 10, \"resetType\": \"manual\"}\n"
+                + "  ],\n"
+                + "  \"attacks\": [\n"
+                + "    {\"id\": \"\", \"name\": \"Wild Swing\", \"attackBonus\": 99, \"damageCount\": 50, \"damageSides\": 7, \"damageBonus\": 99, \"damageType\": \"  Slashing  \"},\n"
+                + "    {\"id\": \"a2\", \"name\": \"Feeble Jab\", \"attackBonus\": -99, \"damageCount\": 0, \"damageSides\": 999, \"damageBonus\": -50, \"damageType\": \"\"}\n"
+                + "  ],\n"
+                + "  \"deathSaves\": {\"successes\": 12, \"failures\": -3},\n"
+                + "  \"concentration\": {\"activeSpellName\": \"   Bless   \"}\n"
+                + "}";
+
+        CharacterBackupPayload restored = CharacterBackupCodec.deserialize(json);
+        assertEquals(2, restored.schemaVersion);
+
+        assertEquals(3, restored.classFeatures.size());
+        ClassFeatureCounter f0 = restored.classFeatures.get(0);
+        assertFalse(f0.id.isEmpty());
+        assertEquals("Over Max", f0.name);
+        assertEquals(ClassFeatureCounter.MAX_MAX_USES, f0.maxUses);
+        assertEquals(ClassFeatureCounter.MAX_MAX_USES, f0.remainingUses);
+        assertEquals(ClassFeatureCounter.ResetType.LONG_REST, f0.resetType);
+
+        ClassFeatureCounter f1 = restored.classFeatures.get(1);
+        assertEquals("f2", f1.id);
+        assertEquals(ClassFeatureCounter.MIN_MAX_USES, f1.maxUses);
+        assertEquals(0, f1.remainingUses);
+        assertEquals(ClassFeatureCounter.ResetType.SHORT_REST, f1.resetType);
+
+        ClassFeatureCounter f2 = restored.classFeatures.get(2);
+        assertEquals(4, f2.maxUses);
+        assertEquals(4, f2.remainingUses);
+        assertEquals(ClassFeatureCounter.ResetType.MANUAL, f2.resetType);
+
+        assertEquals(2, restored.attacks.size());
+        CharacterAttack a0 = restored.attacks.get(0);
+        assertFalse(a0.id.isEmpty());
+        assertEquals(CharacterAttack.MAX_BONUS, a0.attackBonus);
+        assertEquals(CharacterAttack.MAX_DICE, a0.damageCount);
+        assertEquals(8, a0.damageSides);
+        assertEquals(CharacterAttack.MAX_BONUS, a0.damageBonus);
+        assertEquals("Slashing", a0.damageType);
+
+        CharacterAttack a1 = restored.attacks.get(1);
+        assertEquals("a2", a1.id);
+        assertEquals(CharacterAttack.MIN_BONUS, a1.attackBonus);
+        assertEquals(CharacterAttack.MIN_DICE, a1.damageCount);
+        assertEquals(8, a1.damageSides);
+        assertEquals(CharacterAttack.MIN_BONUS, a1.damageBonus);
+        assertEquals("", a1.damageType);
+
+        assertEquals(3, restored.deathSaves.successes);
+        assertEquals(0, restored.deathSaves.failures);
+        assertEquals("Bless", restored.concentration.activeSpellName);
+        assertTrue(restored.concentration.isActive());
+
+        // Blank concentration string normalizes to inactive
+        CharacterBackupPayload blankConc = CharacterBackupCodec.deserialize(
+                "{\"schemaVersion\": 2, \"character\": {\"name\": \"Calm\"}, \"concentration\": {\"activeSpellName\": \"   \"}}"
+        );
+        assertFalse(blankConc.concentration.isActive());
+        assertEquals("", blankConc.concentration.activeSpellName);
+    }
+
+    @Test
+    public void deserialize_rejectsMalformedV2FieldTypes() {
+        String[] invalidV2Samples = {
+                "{\"schemaVersion\": 3, \"character\": {\"name\": \"Future\"}}",
+                "{\"schemaVersion\": 2, \"character\": {\"name\": \"Lyra\"}, \"classFeatures\": \"not-an-array\"}",
+                "{\"schemaVersion\": 2, \"character\": {\"name\": \"Lyra\"}, \"classFeatures\": {}}",
+                "{\"schemaVersion\": 2, \"character\": {\"name\": \"Lyra\"}, \"classFeatures\": [123]}",
+                "{\"schemaVersion\": 2, \"character\": {\"name\": \"Lyra\"}, \"classFeatures\": [{}]}",
+                "{\"schemaVersion\": 2, \"character\": {\"name\": \"Lyra\"}, \"classFeatures\": [{\"name\": \"   \"}]}",
+                "{\"schemaVersion\": 2, \"character\": {\"name\": \"Lyra\"}, \"classFeatures\": [{\"name\": \"Rage\", \"id\": 12}]}",
+                "{\"schemaVersion\": 2, \"character\": {\"name\": \"Lyra\"}, \"classFeatures\": [{\"name\": \"Rage\", \"maxUses\": \"two\"}]}",
+                "{\"schemaVersion\": 2, \"character\": {\"name\": \"Lyra\"}, \"classFeatures\": [{\"name\": \"Rage\", \"remainingUses\": true}]}",
+                "{\"schemaVersion\": 2, \"character\": {\"name\": \"Lyra\"}, \"classFeatures\": [{\"name\": \"Rage\", \"resetType\": 5}]}",
+                "{\"schemaVersion\": 2, \"character\": {\"name\": \"Lyra\"}, \"attacks\": \"not-an-array\"}",
+                "{\"schemaVersion\": 2, \"character\": {\"name\": \"Lyra\"}, \"attacks\": {}}",
+                "{\"schemaVersion\": 2, \"character\": {\"name\": \"Lyra\"}, \"attacks\": [\"Sword\"]}",
+                "{\"schemaVersion\": 2, \"character\": {\"name\": \"Lyra\"}, \"attacks\": [{}]}",
+                "{\"schemaVersion\": 2, \"character\": {\"name\": \"Lyra\"}, \"attacks\": [{\"name\": \"Mace\", \"attackBonus\": \"+5\"}]}",
+                "{\"schemaVersion\": 2, \"character\": {\"name\": \"Lyra\"}, \"attacks\": [{\"name\": \"Mace\", \"damageCount\": false}]}",
+                "{\"schemaVersion\": 2, \"character\": {\"name\": \"Lyra\"}, \"attacks\": [{\"name\": \"Mace\", \"damageSides\": \"d8\"}]}",
+                "{\"schemaVersion\": 2, \"character\": {\"name\": \"Lyra\"}, \"attacks\": [{\"name\": \"Mace\", \"damageBonus\": []}]}",
+                "{\"schemaVersion\": 2, \"character\": {\"name\": \"Lyra\"}, \"attacks\": [{\"name\": \"Mace\", \"damageType\": 42}]}",
+                "{\"schemaVersion\": 2, \"character\": {\"name\": \"Lyra\"}, \"deathSaves\": []}",
+                "{\"schemaVersion\": 2, \"character\": {\"name\": \"Lyra\"}, \"deathSaves\": \"2/1\"}",
+                "{\"schemaVersion\": 2, \"character\": {\"name\": \"Lyra\"}, \"deathSaves\": {\"successes\": \"two\"}}",
+                "{\"schemaVersion\": 2, \"character\": {\"name\": \"Lyra\"}, \"deathSaves\": {\"failures\": true}}",
+                "{\"schemaVersion\": 2, \"character\": {\"name\": \"Lyra\"}, \"concentration\": []}",
+                "{\"schemaVersion\": 2, \"character\": {\"name\": \"Lyra\"}, \"concentration\": \"Bless\"}",
+                "{\"schemaVersion\": 2, \"character\": {\"name\": \"Lyra\"}, \"concentration\": {\"activeSpellName\": 123}}"
+        };
+
+        for (String sample : invalidV2Samples) {
+            assertThrowsIllegalArgument(sample);
+        }
     }
 
     private static void assertThrowsIllegalArgument(String json) {
