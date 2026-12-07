@@ -17,6 +17,12 @@ public final class DndMath {
     public static final int SPELL_SLOT_LEVELS = 9;
     public static final int[] SUPPORTED_DICE = {4, 6, 8, 10, 12, 20, 100};
 
+    public enum RollMode {
+        NORMAL,
+        ADVANTAGE,
+        DISADVANTAGE
+    }
+
     private DndMath() {
     }
 
@@ -154,6 +160,46 @@ public final class DndMath {
             return base + " - " + Math.abs(modifier);
         }
         return base;
+    }
+
+    @NonNull
+    public static String formatD20Expression(int modifier, @NonNull RollMode mode) {
+        String base = formatDiceExpression(1, 20, modifier);
+        if (mode == RollMode.ADVANTAGE) {
+            return base + " (Adv)";
+        }
+        if (mode == RollMode.DISADVANTAGE) {
+            return base + " (Dis)";
+        }
+        return base;
+    }
+
+    @NonNull
+    public static DiceResult rollD20(int modifier, @NonNull RollMode mode, @NonNull Random random) {
+        if (mode == RollMode.NORMAL) {
+            return rollDice(1, 20, modifier, random);
+        }
+        int first = random.nextInt(20) + 1;
+        int second = random.nextInt(20) + 1;
+        int kept = (mode == RollMode.ADVANTAGE) ? Math.max(first, second) : Math.min(first, second);
+        int total = kept + modifier;
+        String expression = formatD20Expression(modifier, mode);
+        StringBuilder breakdown = new StringBuilder();
+        breakdown.append('[').append(first).append(", ").append(second).append("] -> ").append(kept);
+        if (modifier > 0) {
+            breakdown.append(" + ").append(modifier);
+        } else if (modifier < 0) {
+            breakdown.append(" - ").append(Math.abs(modifier));
+        }
+        return new DiceResult(
+                expression,
+                breakdown.toString(),
+                Collections.unmodifiableList(Arrays.asList(first, second)),
+                modifier,
+                total,
+                kept == 20,
+                kept == 1
+        );
     }
 
     @NonNull

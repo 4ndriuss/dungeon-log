@@ -26,4 +26,23 @@
     <string name="dice_cd_modifier_reset">Reset modifier to zero</string>
     <string name="dice_cd_modifier_minus">Decrease modifier</string>
     <string name="dice_cd_modifier_plus">Increase modifier</string>
+
+    <!-- Advantage / Disadvantage -->
+    <string name="dice_section_roll_mode">d20 Roll Mode</string>
+    <string name="dice_mode_normal">Normal</string>
+    <string name="dice_mode_advantage">Advantage</string>
+    <string name="dice_mode_disadvantage">Disadvantage</string>
+
+    <!-- Quick Roll Presets -->
+    <string name="dice_section_presets">Quick Presets</string>
+    <string name="dice_action_save_preset">Save Preset</string>
+    <string name="dice_presets_empty">Tap Save Preset to pin frequent attacks or spell rolls here.</string>
+    <string name="dice_preset_chip_label">%1$s · %2$s</string>
+    <string name="dice_preset_dialog_title">Save Quick Roll Preset</string>
+    <string name="dice_preset_hint_name">Preset Name (e.g. Longsword Attack)</string>
+    <string name="dice_preset_formula_preview">Formula: %1$s</string>
+    <string name="dice_preset_saved">Saved preset %1$s</string>
+    <string name="dice_preset_delete_title">Delete Preset?</string>
+    <string name="dice_preset_delete_message">Remove %1$s from your quick roll presets?</string>
+    <string name="dice_preset_cd_delete">Delete preset %1$s</string>
 </resources>

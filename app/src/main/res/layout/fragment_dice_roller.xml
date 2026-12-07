@@ -132,6 +132,52 @@
         </com.google.android.material.chip.ChipGroup>
 
         <LinearLayout
+            android:id="@+id/layout_roll_mode"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/TextAppearance.DungeonLog.SectionHeader"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/dice_section_roll_mode" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chip_group_roll_mode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs"
+                app:chipSpacingHorizontal="@dimen/space_sm"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip_mode_normal"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:checked="true"
+                    android:text="@string/dice_mode_normal" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip_mode_advantage"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:text="@string/dice_mode_advantage" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip_mode_disadvantage"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:text="@string/dice_mode_disadvantage" />
+            </com.google.android.material.chip.ChipGroup>
+        </LinearLayout>
+
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_lg"
@@ -241,6 +287,50 @@
             android:text="@string/dice_roll_button"
             app:icon="@drawable/ic_dice"
             app:iconGravity="textStart" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xl"
+            android:baselineAligned="false"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/TextAppearance.DungeonLog.SectionHeader"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/dice_section_presets" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_save_preset"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:text="@string/dice_action_save_preset"
+                android:textColor="@color/accent_gold"
+                app:icon="@drawable/ic_add"
+                app:iconTint="@color/accent_gold" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tv_empty_presets"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingVertical="@dimen/space_sm"
+            android:text="@string/dice_presets_empty"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chip_group_presets"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            app:chipSpacingHorizontal="@dimen/space_sm"
+            app:chipSpacingVertical="@dimen/space_xs" />
 
         <LinearLayout
             android:layout_width="match_parent"
