@@ -37,14 +37,19 @@
     <string name="character_vital_init">INIT</string>
     <string name="character_vital_speed">SPEED</string>
     <string name="character_vital_prof">PROF</string>
+    <string name="character_action_level_up">Level Up</string>
     <string name="character_action_combat">Combat</string>
     <string name="character_action_spells">Spells</string>
     <string name="character_action_pack">Pack</string>
     <string name="character_section_abilities">Ability Scores</string>
+    <string name="character_abilities_hint">Tap any ability card or INIT to roll a check</string>
+    <string name="character_roll_mode_normal">Normal</string>
+    <string name="character_roll_mode_adv">Adv</string>
+    <string name="character_roll_mode_dis">Dis</string>
     <string name="character_section_saves">Saving Throws</string>
-    <string name="character_saves_hint">Tap to toggle proficiency</string>
+    <string name="character_saves_hint">Tap to roll · Long-press to toggle proficiency</string>
     <string name="character_section_skills">Skills</string>
-    <string name="character_skills_hint">Tap any skill row to toggle proficiency</string>
+    <string name="character_skills_hint">Tap row to roll · Tap PRO/— to toggle proficiency</string>
     <string name="character_section_coin_pouch">Coin Pouch</string>
     <string name="character_action_delete">Delete Character</string>
     <string name="character_speed_ft">%1$dft</string>
@@ -52,6 +57,42 @@
     <string name="character_skill_label">%1$s (%2$s)</string>
     <string name="character_proficient_badge">PRO</string>
     <string name="character_unproficient_badge">—</string>
+
+    <!-- Character Sheet Tap-to-Roll -->
+    <string name="character_roll_label_initiative">Initiative</string>
+    <string name="character_roll_label_ability_check">%1$s Check</string>
+    <string name="character_roll_label_save">%1$s Save</string>
+    <string name="character_roll_snackbar">%1$s: %2$d (%3$s)</string>
+    <string name="character_roll_snackbar_nat20">%1$s: %2$d (%3$s) · Natural 20!</string>
+    <string name="character_roll_snackbar_nat1">%1$s: %2$d (%3$s) · Natural 1!</string>
+    <string name="character_cd_skill_prof_on">Remove %1$s proficiency</string>
+    <string name="character_cd_skill_prof_off">Add %1$s proficiency</string>
+
+    <!-- Guided Level-Up Flow -->
+    <string name="character_level_up_dialog_title">Level Up Character</string>
+    <string name="character_level_up_confirm">Level Up</string>
+    <string name="character_level_up_banner">Level %1$d → Level %2$d</string>
+    <string name="character_level_up_asi_badge">ASI Milestone Level!</string>
+    <string name="character_level_up_hit_die_label">Hit Die Size</string>
+    <string name="character_level_up_hp_mode_label">Hit Point Increase</string>
+    <string name="character_level_up_hp_avg">Take Average</string>
+    <string name="character_level_up_hp_roll">Roll Hit Die</string>
+    <string name="character_level_up_roll_button">Roll 1d%1$d</string>
+    <string name="character_level_up_roll_result">Rolled %1$d (1d%2$d)</string>
+    <string name="character_level_up_asi_section">Ability Score Improvement (Optional)</string>
+    <string name="character_level_up_asi_hint">Pick the same ability twice for +2, or two different for +1/+1</string>
+    <string name="character_level_up_asi_first">ASI +1 (First)</string>
+    <string name="character_level_up_asi_second">ASI +1 (Second)</string>
+    <string name="character_level_up_asi_none">None</string>
+    <string name="character_level_up_summary_label">Level-Up Summary</string>
+    <string name="character_level_up_summary_hp">Max HP: %1$d → %2$d (+%3$d)</string>
+    <string name="character_level_up_summary_hp_retro">Max HP: %1$d → %2$d (+%3$d, retroactive CON +%4$d)</string>
+    <string name="character_level_up_summary_prof">Proficiency: %1$s → %2$s</string>
+    <string name="character_level_up_summary_hit_dice">Hit Dice: %1$d → %2$d (d%3$d)</string>
+    <string name="character_level_up_summary_abilities">Abilities: %1$s</string>
+    <string name="character_level_up_ability_change">%1$s %2$d → %3$d</string>
+    <string name="character_level_up_summary_initiative">Initiative: %1$s → %2$s</string>
+    <string name="character_level_up_snackbar">%1$s reached Level %2$d! (Max HP +%3$d)</string>
 
     <!-- Character Portraits -->
     <string name="character_section_portrait">Portrait</string>
