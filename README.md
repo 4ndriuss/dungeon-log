@@ -92,7 +92,7 @@ DungeonLog keeps everything players and Dungeon Masters need at the gaming table
 - **Dual Fantasy Palettes**: Switch live between **Dark Obsidian** (`#111622` obsidian navy canvas, `#1F293B` slate cards, `#E0B054` gold accent, `#F3E8D2` warm parchment accents — default), **Light Parchment** (`#EFE6D4` daylight parchment canvas, `#FBF7EE` cards, `#8E5F14` bronze-gold accent), or **Follow Device System**.
 - **Destructive-Action Safeguard**: Toggleable *"Confirm before deleting characters, items, spells, or notes"* switch (enabled by default) respected across Characters, Inventory, Spellbook, Journal, and Dice History.
 - **Starter Hero Seeder**: One-tap insertion of **Lyra Dawnbringer** (Level 5 Half-Elf Cleric, Acolyte) preloaded with 5 inventory items, 5 spells, and 2 campaign journal entries for instant exploration or portfolio demos.
-- **Portable JSON Export & Import**: Export any character (including items, spells, and linked journal notes) to a portable `.json` file via Android Storage Access Framework (`CreateDocument`), and import `.json` backups (`OpenDocument`) inside a Room transaction with validated schema bounds and automatic ID remapping.
+- **Portable JSON Export & Import (Schema v2)**: Export any character—including items, spells, linked journal notes, **Class Feature Counters**, **Attacks**, **Death Saves**, and **Concentration**—to a portable `.json` file via Android Storage Access Framework (`CreateDocument`), and import v1 or v2 `.json` backups (`OpenDocument`) transactionally with validated schema bounds and automatic ID remapping.
 
 ---
 
@@ -316,7 +316,7 @@ app/src/main/java/com/example/dungeonlog/
 | Persistence | Room (`room-runtime`, `room-compiler`), SharedPreferences | `2.8.5` |
 | Architecture | Lifecycle (`viewmodel`, `livedata`, `common-java8`) | `2.11.1` |
 | Navigation | Navigation Component (`navigation-fragment`, `navigation-ui`) | `2.10.2` |
-| Networking (Optional SRD) | Retrofit + Gson Converter | `2.11.0` |
+| Networking (Optional SRD) | Retrofit + Gson Converter | `3.0.0` |
 | Testing | JUnit 4, AndroidX Test Ext JUnit, Espresso Core | `4.13.2` / `1.3.0` / `3.7.0` |
 
 ---
@@ -369,9 +369,9 @@ Use `./gradlew` on macOS/Linux or `.\gradlew.bat` on Windows PowerShell:
 
 ## Testing & QA
 
-Local unit tests (`175` tests across `17` suites under `app/src/test/java/com/example/dungeonlog/`) and instrumented Room persistence tests (`14` tests across `3` suites under `app/src/androidTest/java/com/example/dungeonlog/`) verify core tabletop math, validation, filtering, JSON backup, initiative ordering, Short Rest & Death Saves, Class Feature recharge, Attacks & Spellcasting, Saved Encounter Presets, Advantage/Disadvantage & presets, Concentration & spell casting, Level-Up rules, SRD mapping, Compendium parsing/filtering/actions, portrait helpers, and database integrity:
+Local unit tests (`179` tests across `17` suites under `app/src/test/java/com/example/dungeonlog/`) and instrumented Room persistence tests (`15` tests across `3` suites under `app/src/androidTest/java/com/example/dungeonlog/`) verify core tabletop math, validation, filtering, v1/v2 JSON backup, initiative ordering, Short Rest & Death Saves, Class Feature recharge, Attacks & Spellcasting, Saved Encounter Presets, Advantage/Disadvantage & presets, Concentration & spell casting, Level-Up rules, SRD mapping, Compendium parsing/filtering/actions, portrait helpers, and database integrity:
 
-- `CharacterBackupCodecTest` — pure-Java JSON round-trip serialization/deserialization, Unicode/escape handling, numeric clamping, and malformed payload rejection.
+- `CharacterBackupCodecTest` — pure-Java Schema v2 JSON round-trip serialization/deserialization (including Class Features, Attacks, Death Saves, Concentration), v1 backward compatibility, Unicode/escape handling, numeric clamping, and malformed payload rejection.
 - `CombatLogicTest` — damage/Temp HP absorption, healing clamping, Long Rest Hit Dice recovery and spell slot reset, condition toggling, and saving throw / skill modifier calculations.
 - `CompendiumActionMapperTest` — Monster → `InitiativeCombatant`, Item → `ItemEntity`, and Spell → `SpellEntity` mapping and clamping.
 - `CompendiumFilterTest` — case-insensitive search filtering across Compendium names, subtitles, and category labels.
