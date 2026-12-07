@@ -10,6 +10,8 @@ import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.example.dungeonlog.R;
+import com.example.dungeonlog.data.combat.ConcentrationState;
+import com.example.dungeonlog.data.combat.ConcentrationStore;
 import com.example.dungeonlog.data.entity.CharacterEntity;
 import com.example.dungeonlog.data.entity.SpellEntity;
 import com.example.dungeonlog.data.remote.Dnd5eApiService;
@@ -39,11 +41,34 @@ public class SpellbookViewModel extends AndroidViewModel {
     public static final int FILTER_PREPARED = -2;
 
     private final SpellbookRepository repository;
+    private final ConcentrationStore concentrationStore;
     private int characterId = -1;
 
     private LiveData<List<SpellEntity>> allSpells;
     private LiveData<CharacterEntity> character;
     private final MediatorLiveData<List<SpellEntity>> filteredSpells = new MediatorLiveData<>();
+    private final MutableLiveData<ConcentrationState> concentrationState =
+            new MutableLiveData<>(ConcentrationState.empty());
+
+    public static final class CastResult {
+        public final boolean success;
+        public final int slotLevelUsed;
+        public final boolean startedConcentration;
+        @Nullable
+        public final String replacedConcentrationSpell;
+
+        public CastResult(
+                boolean success,
+                int slotLevelUsed,
+                boolean startedConcentration,
+                @Nullable String replacedConcentrationSpell
+        ) {
+            this.success = success;
+            this.slotLevelUsed = slotLevelUsed;
+            this.startedConcentration = startedConcentration;
+            this.replacedConcentrationSpell = replacedConcentrationSpell;
+        }
+    }
 
     public static final class SrdUiState {
         public final boolean loading;
@@ -86,10 +111,12 @@ public class SpellbookViewModel extends AndroidViewModel {
     public SpellbookViewModel(@NonNull Application application) {
         super(application);
         this.repository = new SpellbookRepository(application);
+        this.concentrationStore = new ConcentrationStore(application);
     }
 
     public void init(int characterId) {
         if (this.characterId == characterId && allSpells != null) {
+            refreshConcentration();
             return;
         }
         if (allSpells != null) {
@@ -99,6 +126,7 @@ public class SpellbookViewModel extends AndroidViewModel {
         this.allSpells = repository.getSpellsForCharacter(characterId);
         this.character = repository.getCharacter(characterId);
         filteredSpells.addSource(allSpells, spells -> applyFilters());
+        concentrationState.setValue(concentrationStore.load(characterId));
     }
 
     public LiveData<List<SpellEntity>> getFilteredSpells() {
@@ -107,6 +135,24 @@ public class SpellbookViewModel extends AndroidViewModel {
 
     public LiveData<CharacterEntity> getCharacter() {
         return character;
+    }
+
+    @NonNull
+    public LiveData<ConcentrationState> getConcentrationState() {
+        return concentrationState;
+    }
+
+    public void refreshConcentration() {
+        if (characterId > 0) {
+            concentrationState.setValue(concentrationStore.load(characterId));
+        }
+    }
+
+    public void clearConcentration() {
+        if (characterId > 0) {
+            concentrationStore.clear(characterId);
+        }
+        concentrationState.setValue(ConcentrationState.empty());
     }
 
     public void setSearchQuery(@Nullable String query) {
@@ -161,6 +207,62 @@ public class SpellbookViewModel extends AndroidViewModel {
     public static int clampSlotUsed(int currentUsed, int maxSlots, int delta) {
         int safeMax = Math.max(0, maxSlots);
         return Math.max(0, Math.min(safeMax, currentUsed + delta));
+    }
+
+    @NonNull
+    public static List<Integer> availableSlotLevelsForSpell(@NonNull CharacterEntity c, int spellLevel) {
+        List<Integer> available = new ArrayList<>();
+        if (spellLevel <= 0 || spellLevel > DndMath.SPELL_SLOT_LEVELS) {
+            return available;
+        }
+        int[] maxSlots = DndMath.parseIntArrayCsv(c.spellSlotsMax, DndMath.SPELL_SLOT_LEVELS);
+        int[] usedSlots = DndMath.parseIntArrayCsv(c.spellSlotsUsed, DndMath.SPELL_SLOT_LEVELS);
+        for (int level = spellLevel; level <= DndMath.SPELL_SLOT_LEVELS; level++) {
+            int idx = level - 1;
+            if (maxSlots[idx] - usedSlots[idx] > 0) {
+                available.add(level);
+            }
+        }
+        return available;
+    }
+
+    @NonNull
+    public CastResult castSpell(@NonNull CharacterEntity c, @NonNull SpellEntity spell, int slotLevel) {
+        int usedSlotLevel = 0;
+        if (spell.level > 0) {
+            if (slotLevel < spell.level || slotLevel > DndMath.SPELL_SLOT_LEVELS) {
+                return new CastResult(false, 0, false, null);
+            }
+            int[] maxSlots = DndMath.parseIntArrayCsv(c.spellSlotsMax, DndMath.SPELL_SLOT_LEVELS);
+            int[] usedSlots = DndMath.parseIntArrayCsv(c.spellSlotsUsed, DndMath.SPELL_SLOT_LEVELS);
+            int idx = slotLevel - 1;
+            if (maxSlots[idx] - usedSlots[idx] <= 0) {
+                return new CastResult(false, 0, false, null);
+            }
+            adjustSpellSlotUsed(c, idx, 1);
+            usedSlotLevel = slotLevel;
+        }
+
+        boolean needsConc = ConcentrationState.requiresConcentration(spell.duration);
+        String replaced = null;
+        if (needsConc) {
+            int targetCharId = c.id > 0 ? c.id : characterId;
+            ConcentrationState prior = targetCharId > 0
+                    ? concentrationStore.load(targetCharId)
+                    : concentrationState.getValue();
+            String trimmedName = spell.name.trim();
+            if (prior != null && prior.isActive()
+                    && !prior.activeSpellName.equalsIgnoreCase(trimmedName)) {
+                replaced = prior.activeSpellName;
+            }
+            ConcentrationState next = ConcentrationState.of(trimmedName);
+            if (targetCharId > 0) {
+                concentrationStore.save(targetCharId, next);
+            }
+            concentrationState.setValue(next);
+        }
+
+        return new CastResult(true, usedSlotLevel, needsConc, replaced);
     }
 
     public void insertSpell(@NonNull SpellEntity spell) {

@@ -6,11 +6,14 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.dungeonlog.R;
+import com.example.dungeonlog.data.combat.ConcentrationState;
 import com.example.dungeonlog.data.entity.SpellEntity;
 import com.example.dungeonlog.databinding.ItemSpellBinding;
 
@@ -21,16 +24,31 @@ public class SpellAdapter extends ListAdapter<SpellEntity, SpellAdapter.SpellVie
 
     public interface SpellActionListener {
         void onTogglePrepared(@NonNull SpellEntity spell, boolean prepared);
+        void onCastSpell(@NonNull SpellEntity spell);
         void onEditSpell(@NonNull SpellEntity spell);
         void onDeleteSpell(@NonNull SpellEntity spell);
     }
 
     private final SpellActionListener listener;
     private final Set<Integer> expandedIds = new HashSet<>();
+    @NonNull
+    private String activeConcentrationSpell = "";
 
     public SpellAdapter(@NonNull SpellActionListener listener) {
         super(DIFF_CALLBACK);
         this.listener = listener;
+    }
+
+    public void setActiveConcentrationSpell(@Nullable String spellName) {
+        String normalized = spellName == null ? "" : spellName.trim();
+        if (activeConcentrationSpell.equals(normalized)) {
+            return;
+        }
+        activeConcentrationSpell = normalized;
+        int count = getItemCount();
+        if (count > 0) {
+            notifyItemRangeChanged(0, count);
+        }
     }
 
     @NonNull
@@ -48,7 +66,9 @@ public class SpellAdapter extends ListAdapter<SpellEntity, SpellAdapter.SpellVie
     public void onBindViewHolder(@NonNull SpellViewHolder holder, int position) {
         SpellEntity spell = getItem(position);
         boolean isExpanded = expandedIds.contains(spell.id);
-        holder.bind(spell, isExpanded, listener, () -> {
+        boolean isConcentrating = !activeConcentrationSpell.isEmpty()
+                && activeConcentrationSpell.equalsIgnoreCase(spell.name.trim());
+        holder.bind(spell, isExpanded, isConcentrating, listener, () -> {
             if (expandedIds.contains(spell.id)) {
                 expandedIds.remove(spell.id);
             } else {
@@ -72,6 +92,7 @@ public class SpellAdapter extends ListAdapter<SpellEntity, SpellAdapter.SpellVie
         void bind(
                 @NonNull SpellEntity spell,
                 boolean expanded,
+                boolean isConcentrating,
                 @NonNull SpellActionListener listener,
                 @NonNull Runnable onToggleExpand
         ) {
@@ -79,6 +100,30 @@ public class SpellAdapter extends ListAdapter<SpellEntity, SpellAdapter.SpellVie
             binding.tvSpellLevel.setText(spell.level == 0
                     ? context.getString(R.string.spellbook_cantrip_badge)
                     : context.getString(R.string.format_level_short_caps, spell.level));
+
+            boolean requiresConc = ConcentrationState.requiresConcentration(spell.duration);
+            if (isConcentrating) {
+                binding.tvSpellConcBadge.setVisibility(View.VISIBLE);
+                binding.tvSpellConcBadge.setText(R.string.spellbook_concentrating_badge);
+                binding.tvSpellConcBadge.setBackgroundColor(
+                        ContextCompat.getColor(context, R.color.spell_violet_container)
+                );
+                binding.tvSpellConcBadge.setTextColor(
+                        ContextCompat.getColor(context, R.color.spell_violet)
+                );
+            } else if (requiresConc) {
+                binding.tvSpellConcBadge.setVisibility(View.VISIBLE);
+                binding.tvSpellConcBadge.setText(R.string.spellbook_conc_badge);
+                binding.tvSpellConcBadge.setBackgroundColor(
+                        ContextCompat.getColor(context, R.color.accent_gold_container)
+                );
+                binding.tvSpellConcBadge.setTextColor(
+                        ContextCompat.getColor(context, R.color.accent_gold_on_container)
+                );
+            } else {
+                binding.tvSpellConcBadge.setVisibility(View.GONE);
+            }
+
             binding.tvSpellSchool.setText(spell.school);
             binding.tvSpellName.setText(spell.name);
 
@@ -103,6 +148,11 @@ public class SpellAdapter extends ListAdapter<SpellEntity, SpellAdapter.SpellVie
             binding.cbSpellPrepared.setOnCheckedChangeListener((buttonView, isChecked) ->
                     listener.onTogglePrepared(spell, isChecked)
             );
+
+            binding.btnCastSpell.setContentDescription(
+                    context.getString(R.string.spellbook_cd_cast_spell, spell.name)
+            );
+            binding.btnCastSpell.setOnClickListener(v -> listener.onCastSpell(spell));
 
             binding.getRoot().setOnClickListener(v -> onToggleExpand.run());
             binding.btnEditSpell.setOnClickListener(v -> listener.onEditSpell(spell));

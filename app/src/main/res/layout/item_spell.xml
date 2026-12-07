@@ -32,6 +32,21 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tv_spell_conc_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_xs"
+                android:background="@color/accent_gold_container"
+                android:maxLines="1"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="3dp"
+                android:text="@string/spellbook_conc_badge"
+                android:textColor="@color/accent_gold_on_container"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <TextView
                 android:id="@+id/tv_spell_school"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -88,14 +103,41 @@
             android:textSize="13sp"
             android:visibility="gone" />
 
-        <com.google.android.material.checkbox.MaterialCheckBox
-            android:id="@+id/cb_spell_prepared"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_xs"
-            android:minHeight="@dimen/touch_target_min"
-            android:text="@string/spellbook_prepared_label"
-            android:textColor="@color/accent_gold"
-            android:textSize="13sp" />
+            android:baselineAligned="false"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.checkbox.MaterialCheckBox
+                android:id="@+id/cb_spell_prepared"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minHeight="@dimen/touch_target_min"
+                android:text="@string/spellbook_prepared_label"
+                android:textColor="@color/accent_gold"
+                android:textSize="13sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_cast_spell"
+                style="@style/Widget.DungeonLog.Button.Outlined"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_sm"
+                android:minHeight="@dimen/touch_target_min"
+                android:paddingHorizontal="@dimen/space_md"
+                android:text="@string/spellbook_action_cast"
+                android:textColor="@color/spell_violet"
+                android:textSize="13sp"
+                app:icon="@drawable/ic_spellbook"
+                app:iconGravity="textStart"
+                app:iconPadding="6dp"
+                app:iconSize="16dp"
+                app:iconTint="@color/spell_violet"
+                app:strokeColor="@color/spell_violet" />
+        </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

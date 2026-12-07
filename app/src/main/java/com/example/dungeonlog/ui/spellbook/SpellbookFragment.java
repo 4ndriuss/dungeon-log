@@ -40,8 +40,11 @@ import com.example.dungeonlog.utils.ValidationUtils;
 import com.example.dungeonlog.viewmodel.SpellbookViewModel;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
+
+import java.util.List;
 
 public class SpellbookFragment extends Fragment {
 
@@ -86,6 +89,11 @@ public class SpellbookFragment extends Fragment {
             }
 
             @Override
+            public void onCastSpell(@NonNull SpellEntity spell) {
+                handleCastSpell(spell);
+            }
+
+            @Override
             public void onEditSpell(@NonNull SpellEntity spell) {
                 showSpellDialog(spell);
             }
@@ -112,6 +120,10 @@ public class SpellbookFragment extends Fragment {
                 bindSpellSlots(character);
             }
         });
+
+        viewModel.getConcentrationState().observe(getViewLifecycleOwner(), state ->
+                adapter.setActiveConcentrationSpell(state == null ? "" : state.activeSpellName)
+        );
 
         binding.etSpellSearch.addTextChangedListener(new TextWatcher() {
             @Override
@@ -175,6 +187,132 @@ public class SpellbookFragment extends Fragment {
 
         binding.fabAddSpell.setOnClickListener(v -> showSpellDialog(null));
         binding.btnBrowseSrd.setOnClickListener(v -> showSrdLookupDialog());
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (viewModel != null) {
+            viewModel.refreshConcentration();
+        }
+    }
+
+    private void handleCastSpell(@NonNull SpellEntity spell) {
+        if (currentCharacter == null) {
+            return;
+        }
+        if (spell.level <= 0) {
+            performCast(currentCharacter, spell, 0);
+            return;
+        }
+        List<Integer> available = SpellbookViewModel.availableSlotLevelsForSpell(
+                currentCharacter,
+                spell.level
+        );
+        if (available.isEmpty()) {
+            showCastSnackbar(getString(R.string.spellbook_cast_no_slots, spell.level));
+            return;
+        }
+        if (available.size() == 1) {
+            performCast(currentCharacter, spell, available.get(0));
+            return;
+        }
+
+        int[] maxSlots = DndMath.parseIntArrayCsv(
+                currentCharacter.spellSlotsMax,
+                DndMath.SPELL_SLOT_LEVELS
+        );
+        int[] usedSlots = DndMath.parseIntArrayCsv(
+                currentCharacter.spellSlotsUsed,
+                DndMath.SPELL_SLOT_LEVELS
+        );
+        CharSequence[] options = new CharSequence[available.size()];
+        for (int i = 0; i < available.size(); i++) {
+            int slotLevel = available.get(i);
+            int remaining = Math.max(0, maxSlots[slotLevel - 1] - usedSlots[slotLevel - 1]);
+            if (slotLevel > spell.level) {
+                options[i] = getString(
+                        R.string.spellbook_cast_slot_option_upcast,
+                        slotLevel,
+                        remaining
+                );
+            } else {
+                options[i] = getString(
+                        R.string.spellbook_cast_slot_option,
+                        slotLevel,
+                        remaining
+                );
+            }
+        }
+
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(getString(R.string.spellbook_cast_dialog_title, spell.name))
+                .setItems(options, (dialog, which) -> {
+                    if (currentCharacter != null && which >= 0 && which < available.size()) {
+                        performCast(currentCharacter, spell, available.get(which));
+                    }
+                })
+                .setNegativeButton(R.string.action_cancel, null)
+                .show();
+    }
+
+    private void performCast(
+            @NonNull CharacterEntity character,
+            @NonNull SpellEntity spell,
+            int slotLevel
+    ) {
+        SpellbookViewModel.CastResult result = viewModel.castSpell(character, spell, slotLevel);
+        if (binding == null) {
+            return;
+        }
+        if (!result.success) {
+            showCastSnackbar(getString(R.string.spellbook_cast_no_slots, Math.max(1, spell.level)));
+            return;
+        }
+
+        String message;
+        if (result.slotLevelUsed <= 0) {
+            if (result.replacedConcentrationSpell != null) {
+                message = getString(
+                        R.string.spellbook_cast_cantrip_replaced_conc,
+                        spell.name,
+                        result.replacedConcentrationSpell
+                );
+            } else if (result.startedConcentration) {
+                message = getString(R.string.spellbook_cast_cantrip_conc, spell.name);
+            } else {
+                message = getString(R.string.spellbook_cast_cantrip, spell.name);
+            }
+        } else {
+            if (result.replacedConcentrationSpell != null) {
+                message = getString(
+                        R.string.spellbook_cast_slot_replaced_conc,
+                        spell.name,
+                        result.slotLevelUsed,
+                        result.replacedConcentrationSpell
+                );
+            } else if (result.startedConcentration) {
+                message = getString(
+                        R.string.spellbook_cast_slot_conc,
+                        spell.name,
+                        result.slotLevelUsed
+                );
+            } else {
+                message = getString(
+                        R.string.spellbook_cast_slot,
+                        spell.name,
+                        result.slotLevelUsed
+                );
+            }
+        }
+        showCastSnackbar(message);
+    }
+
+    private void showCastSnackbar(@NonNull String message) {
+        if (binding == null) {
+            return;
+        }
+        Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_SHORT).show();
     }
 
     private void bindSpellSlots(@NonNull CharacterEntity c) {
