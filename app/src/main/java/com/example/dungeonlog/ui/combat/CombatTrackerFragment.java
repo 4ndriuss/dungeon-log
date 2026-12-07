@@ -1,6 +1,7 @@
 package com.example.dungeonlog.ui.combat;
 
 import android.content.res.ColorStateList;
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.Gravity;
@@ -25,12 +26,15 @@ import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.dungeonlog.R;
+import com.example.dungeonlog.data.combat.ConcentrationState;
 import com.example.dungeonlog.data.combat.DeathSaveState;
 import com.example.dungeonlog.data.combat.InitiativeCombatant;
 import com.example.dungeonlog.data.combat.InitiativeTrackerState;
 import com.example.dungeonlog.data.combat.ShortRestResult;
 import com.example.dungeonlog.data.entity.CharacterEntity;
+import com.example.dungeonlog.data.entity.SpellEntity;
 import com.example.dungeonlog.databinding.DialogAddCombatantBinding;
+import com.example.dungeonlog.databinding.DialogConcentrationSetBinding;
 import com.example.dungeonlog.databinding.DialogHpAmountBinding;
 import com.example.dungeonlog.databinding.DialogShortRestBinding;
 import com.example.dungeonlog.databinding.FragmentCombatTrackerBinding;
@@ -46,6 +50,9 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
+import java.util.Collections;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
 public class CombatTrackerFragment extends Fragment {
@@ -67,6 +74,8 @@ public class CombatTrackerFragment extends Fragment {
     private int characterId = -1;
     private CharacterEntity currentCharacter;
     private DeathSaveState currentDeathSaves = DeathSaveState.empty();
+    private ConcentrationState currentConcentration = ConcentrationState.empty();
+    private List<SpellEntity> characterSpells = Collections.emptyList();
 
     @Nullable
     @Override
@@ -95,6 +104,7 @@ public class CombatTrackerFragment extends Fragment {
         viewModel.initInitiative(characterId);
         setupInitiativeTracker();
         setupDeathSaves();
+        setupConcentration();
 
         viewModel.getCharacterById(characterId).observe(getViewLifecycleOwner(), character -> {
             if (character == null) {
@@ -109,6 +119,15 @@ public class CombatTrackerFragment extends Fragment {
             bindDeathSaves();
         });
 
+        viewModel.getConcentrationState().observe(getViewLifecycleOwner(), state -> {
+            currentConcentration = state != null ? state : ConcentrationState.empty();
+            bindConcentration();
+        });
+
+        viewModel.getCharacterSpells(characterId).observe(getViewLifecycleOwner(), spells -> {
+            characterSpells = spells != null ? spells : Collections.emptyList();
+        });
+
         viewModel.getInitiativeState().observe(getViewLifecycleOwner(), state -> {
             if (state != null) {
                 bindInitiativeState(state);
@@ -116,10 +135,14 @@ public class CombatTrackerFragment extends Fragment {
         });
 
         binding.btnHpMinus5.setOnClickListener(v -> {
-            if (currentCharacter != null) viewModel.applyDamage(currentCharacter, 5);
+            if (currentCharacter != null) {
+                handleDamageOutcome(viewModel.applyDamage(currentCharacter, 5));
+            }
         });
         binding.btnHpMinus1.setOnClickListener(v -> {
-            if (currentCharacter != null) viewModel.applyDamage(currentCharacter, 1);
+            if (currentCharacter != null) {
+                handleDamageOutcome(viewModel.applyDamage(currentCharacter, 1));
+            }
         });
         binding.btnHpPlus1.setOnClickListener(v -> {
             if (currentCharacter != null) viewModel.applyHealing(currentCharacter, 1);
@@ -135,7 +158,9 @@ public class CombatTrackerFragment extends Fragment {
                     R.string.combat_dialog_damage_hint,
                     1,
                     amount -> {
-                        if (currentCharacter != null) viewModel.applyDamage(currentCharacter, amount);
+                        if (currentCharacter != null) {
+                            handleDamageOutcome(viewModel.applyDamage(currentCharacter, amount));
+                        }
                     }
             );
         });
@@ -197,6 +222,201 @@ public class CombatTrackerFragment extends Fragment {
                 showConfigureSlotsDialog(currentCharacter);
             }
         });
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (viewModel != null) {
+            viewModel.refreshConcentration();
+        }
+    }
+
+    private void setupConcentration() {
+        binding.btnConcentrationSet.setOnClickListener(v -> showSetConcentrationDialog());
+        binding.btnConcentrationRollSave.setOnClickListener(v -> {
+            if (currentCharacter == null || !currentConcentration.isActive()) {
+                return;
+            }
+            CombatViewModel.ConcentrationCheckResult result =
+                    viewModel.rollConcentrationSave(currentCharacter, 10);
+            showConcentrationCheckResult(result);
+        });
+        binding.btnConcentrationDrop.setOnClickListener(v -> {
+            String spellName = currentConcentration.activeSpellName;
+            viewModel.clearConcentration();
+            if (binding != null && !spellName.isEmpty()) {
+                Snackbar.make(
+                        binding.getRoot(),
+                        getString(R.string.combat_concentration_dropped, spellName),
+                        Snackbar.LENGTH_SHORT
+                ).show();
+            }
+        });
+    }
+
+    private void bindConcentration() {
+        if (binding == null) {
+            return;
+        }
+        boolean active = currentConcentration.isActive();
+        binding.cardConcentration.setStrokeColor(ContextCompat.getColor(
+                requireContext(),
+                active ? R.color.spell_violet : R.color.stroke_subtle
+        ));
+        binding.tvConcentrationStatus.setVisibility(active ? View.VISIBLE : View.GONE);
+        if (active) {
+            binding.tvConcentrationSpell.setText(currentConcentration.activeSpellName);
+            binding.tvConcentrationSpell.setTextColor(ContextCompat.getColor(requireContext(), R.color.spell_violet));
+            binding.tvConcentrationSpell.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        } else {
+            binding.tvConcentrationSpell.setText(R.string.combat_concentration_empty);
+            binding.tvConcentrationSpell.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_secondary));
+            binding.tvConcentrationSpell.setTypeface(Typeface.DEFAULT, Typeface.NORMAL);
+        }
+        binding.btnConcentrationSet.setText(
+                active ? R.string.combat_concentration_action_change : R.string.combat_concentration_action_set
+        );
+        binding.btnConcentrationRollSave.setVisibility(active ? View.VISIBLE : View.GONE);
+        binding.btnConcentrationDrop.setVisibility(active ? View.VISIBLE : View.GONE);
+    }
+
+    private void showSetConcentrationDialog() {
+        DialogConcentrationSetBinding dialogBinding = DialogConcentrationSetBinding.inflate(getLayoutInflater());
+
+        if (currentConcentration.isActive()) {
+            dialogBinding.etConcSpellName.setText(currentConcentration.activeSpellName);
+            dialogBinding.etConcSpellName.setSelection(currentConcentration.activeSpellName.length());
+        }
+
+        Set<String> seenNames = new LinkedHashSet<>();
+        for (SpellEntity spell : characterSpells) {
+            if (spell == null || !ConcentrationState.requiresConcentration(spell.duration)) {
+                continue;
+            }
+            String trimmedName = ValidationUtils.safeTrim(spell.name);
+            if (!trimmedName.isEmpty()) {
+                seenNames.add(trimmedName);
+            }
+        }
+
+        if (!seenNames.isEmpty()) {
+            dialogBinding.tvConcSpellsLabel.setVisibility(View.VISIBLE);
+            dialogBinding.chipGroupConcSpells.setVisibility(View.VISIBLE);
+            for (String spellName : seenNames) {
+                Chip chip = new Chip(requireContext());
+                chip.setText(spellName);
+                boolean isCurrent = currentConcentration.isActive()
+                        && currentConcentration.activeSpellName.equalsIgnoreCase(spellName);
+                chip.setChipBackgroundColorResource(
+                        isCurrent ? R.color.spell_violet_container : R.color.surface_card
+                );
+                chip.setChipStrokeColorResource(
+                        isCurrent ? R.color.spell_violet : R.color.stroke_subtle
+                );
+                chip.setChipStrokeWidth(2f);
+                chip.setTextColor(ContextCompat.getColor(
+                        requireContext(),
+                        isCurrent ? R.color.spell_violet : R.color.text_primary
+                ));
+                chip.setOnClickListener(v -> {
+                    dialogBinding.etConcSpellName.setText(spellName);
+                    dialogBinding.etConcSpellName.setSelection(spellName.length());
+                    dialogBinding.tilConcSpellName.setError(null);
+                });
+                dialogBinding.chipGroupConcSpells.addView(chip);
+            }
+        }
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(currentConcentration.isActive()
+                        ? R.string.combat_concentration_dialog_change_title
+                        : R.string.combat_concentration_dialog_set_title)
+                .setView(dialogBinding.getRoot())
+                .setNegativeButton(R.string.action_cancel, null)
+                .setPositiveButton(R.string.action_confirm, null)
+                .create();
+
+        dialog.setOnShowListener(d -> {
+            Button confirmBtn = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            confirmBtn.setOnClickListener(v -> {
+                dialogBinding.tilConcSpellName.setError(null);
+                String name = ValidationUtils.safeTrim(getText(dialogBinding.etConcSpellName));
+                if (name.isEmpty()) {
+                    dialogBinding.tilConcSpellName.setError(getString(R.string.error_required));
+                    dialogBinding.etConcSpellName.requestFocus();
+                    return;
+                }
+                viewModel.startConcentration(name);
+                if (binding != null) {
+                    Snackbar.make(
+                            binding.getRoot(),
+                            getString(R.string.combat_concentration_started, name),
+                            Snackbar.LENGTH_SHORT
+                    ).show();
+                }
+                dialog.dismiss();
+            });
+        });
+
+        dialog.show();
+    }
+
+    private void handleDamageOutcome(@NonNull CombatViewModel.DamageOutcome outcome) {
+        if (outcome.concentrationBrokenByZeroHp) {
+            if (binding != null) {
+                Snackbar.make(
+                        binding.getRoot(),
+                        getString(R.string.combat_concentration_broken_zero_hp, outcome.concentratingSpellName),
+                        Snackbar.LENGTH_LONG
+                ).show();
+            }
+            return;
+        }
+        if (outcome.needsConcentrationCheck) {
+            new MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(R.string.combat_concentration_check_title)
+                    .setMessage(getString(
+                            R.string.combat_concentration_check_message,
+                            outcome.concentratingSpellName,
+                            outcome.damageApplied,
+                            outcome.concentrationCheckDc
+                    ))
+                    .setPositiveButton(R.string.combat_concentration_check_roll, (dialog, which) -> {
+                        if (currentCharacter == null) {
+                            return;
+                        }
+                        CombatViewModel.ConcentrationCheckResult result =
+                                viewModel.rollConcentrationSave(currentCharacter, outcome.concentrationCheckDc);
+                        showConcentrationCheckResult(result);
+                    })
+                    .setNeutralButton(R.string.combat_concentration_check_keep, null)
+                    .setNegativeButton(R.string.combat_concentration_check_drop, (dialog, which) -> {
+                        viewModel.clearConcentration();
+                        if (binding != null) {
+                            Snackbar.make(
+                                    binding.getRoot(),
+                                    getString(R.string.combat_concentration_dropped, outcome.concentratingSpellName),
+                                    Snackbar.LENGTH_SHORT
+                            ).show();
+                        }
+                    })
+                    .show();
+        }
+    }
+
+    private void showConcentrationCheckResult(@NonNull CombatViewModel.ConcentrationCheckResult result) {
+        if (binding == null) {
+            return;
+        }
+        int resId = result.succeeded
+                ? R.string.combat_concentration_save_maintained
+                : R.string.combat_concentration_save_lost;
+        Snackbar.make(
+                binding.getRoot(),
+                getString(resId, result.roll.total, result.roll.breakdown, result.dc),
+                Snackbar.LENGTH_LONG
+        ).show();
     }
 
     private void setupInitiativeTracker() {
