@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="spellbook_empty_title">No spells inscribed</string>
     <string name="spellbook_empty_body">Record cantrips and leveled spells to track preparations and spell slots during sessions.</string>
     <string name="spellbook_add_spell">Add Spell</string>
@@ -49,4 +49,19 @@
     <string name="srd_lookup_level_badge_cantrip">CANTRIP</string>
     <string name="srd_lookup_expand_cd">Expand or collapse spell description</string>
     <string name="srd_lookup_close">Close</string>
+
+    <string name="spellbook_action_cast">Cast</string>
+    <string name="spellbook_cd_cast_spell">Cast %1$s</string>
+    <string name="spellbook_conc_badge">CONC</string>
+    <string name="spellbook_concentrating_badge">CONCENTRATING</string>
+    <string name="spellbook_cast_dialog_title">Cast %1$s</string>
+    <string name="spellbook_cast_slot_option" tools:ignore="PluralsCandidate">Level %1$d (%2$d left)</string>
+    <string name="spellbook_cast_slot_option_upcast" tools:ignore="PluralsCandidate">Level %1$d (%2$d left) · Upcast</string>
+    <string name="spellbook_cast_no_slots">No Level %1$d+ spell slots remaining</string>
+    <string name="spellbook_cast_cantrip">Cast %1$s (Cantrip)</string>
+    <string name="spellbook_cast_cantrip_conc">Cast %1$s (Cantrip) · Concentrating</string>
+    <string name="spellbook_cast_cantrip_replaced_conc">Cast %1$s (Cantrip) · Replaced %2$s</string>
+    <string name="spellbook_cast_slot" tools:ignore="PluralsCandidate">Cast %1$s (Lv %2$d slot)</string>
+    <string name="spellbook_cast_slot_conc" tools:ignore="PluralsCandidate">Cast %1$s (Lv %2$d slot) · Concentrating</string>
+    <string name="spellbook_cast_slot_replaced_conc" tools:ignore="PluralsCandidate">Cast %1$s (Lv %2$d slot) · Replaced %3$s</string>
 </resources>
