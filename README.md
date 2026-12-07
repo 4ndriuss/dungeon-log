@@ -3,6 +3,7 @@
 **An offline-first Dungeons & Dragons 5e Campaign Companion for Android** — built with Java 11, XML + ViewBinding, Material 3, Room, MVVM, and Android Navigation Component.
 
 [![Android CI](https://github.com/4ndriuss/dungeon-log/actions/workflows/android-ci.yml/badge.svg)](https://github.com/4ndriuss/dungeon-log/actions/workflows/android-ci.yml)
+[![Release](https://img.shields.io/github/v/release/4ndriuss/dungeon-log?color=E0B054&label=Release)](https://github.com/4ndriuss/dungeon-log/releases)
 [![Java 11](https://img.shields.io/badge/Java-11-ED8B00?logo=openjdk&logoColor=white)](app/build.gradle.kts)
 [![Android API 24–37](https://img.shields.io/badge/Android-minSdk%2024%20%7C%20targetSdk%2037-3DDC84?logo=android&logoColor=white)](app/build.gradle.kts)
 [![Material 3](https://img.shields.io/badge/Material%203-1.14.0-6750A4?logo=materialdesign&logoColor=white)](gradle/libs.versions.toml)
@@ -363,7 +364,7 @@ Use `./gradlew` on macOS/Linux or `.\gradlew.bat` on Windows PowerShell:
 ```
 
 > [!NOTE]
-> Every push and pull request targeting `main` automatically runs `assembleDebug`, `testDebugUnitTest`, `lintDebug`, and minified `assembleRelease` via [`.github/workflows/android-ci.yml`](.github/workflows/android-ci.yml), archiving JUnit, Lint (HTML + SARIF), and R8 mapping artifacts.
+> Every push and pull request targeting `main` automatically runs `assembleDebug`, `testDebugUnitTest`, `lintDebug`, and minified `assembleRelease` via [`.github/workflows/android-ci.yml`](.github/workflows/android-ci.yml), archiving JUnit, Lint (HTML + SARIF), and R8 mapping artifacts. Pushing a `v*` tag triggers [`.github/workflows/release.yml`](.github/workflows/release.yml) to publish a verified GitHub Release with sideloadable & R8 APKs, mapping file, and SHA-256 checksums. See [CHANGELOG.md](CHANGELOG.md) for release history.
 
 ---
 
